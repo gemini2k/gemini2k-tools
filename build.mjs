@@ -104,7 +104,7 @@ function relatedKeys(cur){ // tool-shell.relatedHtml 와 동일 로직
 }
 function toolStrings(keys){ const p={}; for(const l of LANGS){ p[l]={}; for(const k of keys){
   const t=I18N[l]['tool.'+k+'.t'], d=I18N[l]['tool.'+k+'.d']; if(t!=null)p[l]['tool.'+k+'.t']=t; if(d!=null)p[l]['tool.'+k+'.d']=d; } } return p; }
-function subsetEntry(t){ return { key:t.key, h:t.h, ic:t.ic, chip:t.chip, cat:t.cat, related:t.related||[] }; }
+function subsetEntry(t){ const e = { key:t.key, h:t.h, ic:t.ic, chip:t.chip, cat:t.cat, related:t.related||[] }; if (t.save) e.save = 1; return e; }
 
 // 2.2) 카테고리 랜딩페이지 생성 (cat-<slug>.html, 레지스트리 기반·한국어 본문·크롤 가능)
 //   - 이후 i18n-opt/캐시버스팅/PWA/SEO 루프가 자동 처리(twitter 카드 등). breadcrumb 은 템플릿에 직접 baked.
