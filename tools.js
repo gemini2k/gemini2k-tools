@@ -359,4 +359,12 @@ window.TOOLS = [
   { key:'apdex',h:'apdex.html',ic:'🙂', chip:'c-green', cat:'감리·검증', k:'apdex 성능지수 사용자 체감 만족 허용 kpi 응답시간', related:['latencystats','perfanalyze','sla'] },
   { key:'vusizing',h:'vusizing.html',ic:'🚦', chip:'c-amber', cat:'감리·검증', k:'부하시험 가상사용자 vu 산정 동시접속 tps think time 부하 load', related:['littlelaw','k6gen','capacity'] },
   { key:'k6gen',h:'k6gen.html',ic:'🧾', chip:'c-rose', cat:'감리·검증', k:'k6 jmeter 부하 스크립트 생성 load test 성능시험 가상사용자', related:['vusizing','perfanalyze','capacity'] },
+  { key:'oldnew', h:'oldnew.html', ic:'🆚', chip:'c-violet', cat:'텍스트', k:'신구조문 대비표 신구대비표 조문 대비 개정 현행 개정안 법령 조례 규칙 규정 훈령 예규 밑줄 old new comparison table amendment provisions 新旧条文对照表 新旧対照表', related:['diff','docxgen','hwpx2txt'] },
+  { key:'attachcheck', h:'attachcheck.html', ic:'📨', chip:'c-amber', cat:'문서', k:'공문 공문서 붙임 첨부파일 첨부 점검 누락 끝 표시 기안 시행문 행정업무운영 편람 attachment check official letter 公文 附件 核对 公文書 添付 点検', related:['hwpx2txt','docxgen','lines'] },
+  { key:'kpirate', h:'kpirate.html', ic:'🎯', chip:'c-green', cat:'계산기', k:'성과지표 달성률 kpi 목표 실적 가중치 가중평균 가중점수 상향 하향 등급 성과관리 평가 achievement rate weighted score 绩效 达成率 成果指標 達成率', related:['percent','csvclean','gpa'] },
+  { key:'roster', h:'roster.html', ic:'👥', chip:'c-cyan', cat:'데이터', k:'참석자 명부 명단 정리 중복 제거 연번 서명부 서명란 회의 교육 행사 연락처 마스킹 attendee list roster sign-in sheet 参会 名册 出席者 名簿', related:['nameplate','csvclean','mask'] },
+  { key:'nameplate', h:'nameplate.html', ic:'🏷️', chip:'c-rose', cat:'생성기', k:'명찰 명패 탁상명패 이름표 좌석표 라벨 주소라벨 라벨지 우편 인쇄 a4 name badge table card place card address label print 胸牌 桌牌 标签 名札 席札 ラベル', related:['roster','barcode','signature'] },
+  { key:'hwpxtable', oss:1, h:'hwpxtable.html', ic:'📊', chip:'c-green', cat:'문서', k:'한글 hwpx hwp 표 엑셀 변환 xlsx csv 병합 셀 추출 한컴 table to excel hancom 韩文表格 ハングル表 한글표 한글엑셀 표추출', related:['hwpx2txt','csv2excel','xlsxview'] },
+  { key:'pdfgrep', oss:1, h:'pdfgrep.html', ic:'🔎', chip:'c-amber', cat:'PDF', k:'pdf 검색 찾기 여러 파일 일괄 키워드 정규식 문맥 페이지 grep search multiple pdf regex 搜索 検索 pdf검색 pdf찾기', related:['pdf2txt','pmerge','psplit'] },
+  { key:'pdfstamp', oss:1, h:'pdfstamp.html', ic:'🔴', chip:'c-rose', cat:'PDF', k:'pdf 도장 서명 사인 직인 인감 날인 찍기 전자도장 도장만들기 stamp seal signature sign pdf 盖章 签名 印鑑 判子 pdf도장 pdf서명', related:['signature','pdfedit','pmerge'] },
 ];

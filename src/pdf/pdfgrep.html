@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>여러 PDF에서 글자 찾기 — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="PDF 여러 개를 한꺼번에 올리고 검색어나 정규식으로 찾으면, 파일별·페이지별로 찾은 곳과 앞뒤 문맥을 보여 주고 CSV로 저장합니다. 띄어쓰기·대소문자 무시 검색 지원. 업로드 없이 브라우저에서만 처리됩니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/pdfgrep.html"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="여러 PDF에서 글자 찾기 — 빛의여행(gemini2k) 도구"/>
+<meta property="og:description" content="PDF 여러 개에서 검색어·정규식을 한 번에 찾아 파일·페이지·문맥별로 보여 주고 CSV로 저장. 브라우저에서만 처리."/>
+<meta property="og:url" content="https://gemini2k.co.kr/pdfgrep.html"/>
+<meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/>
+<link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="tools.js"></script>
+<style>
+  .drop{border:2px dashed var(--border);border-radius:14px;padding:1.6rem 1rem;text-align:center;color:var(--muted);cursor:pointer;transition:.15s;}
+  .drop:hover,.drop.over{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+  .drop .big{font-size:2rem;margin-bottom:.4rem;}
+  .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0;align-items:center;}
+  .meta{font-size:.85rem;color:var(--muted);margin:.5rem 0;}
+  .bar{height:8px;background:var(--accent-soft);border-radius:5px;overflow:hidden;margin:.5rem 0;}
+  .bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s;}
+  .note{margin-top:1.1rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+  .hide{display:none;}
+  .flist{list-style:none;margin:.7rem 0 0;padding:0;display:flex;flex-direction:column;gap:.35rem;}
+  .flist li{display:flex;align-items:center;gap:.5rem;font-size:.86rem;padding:.4rem .6rem;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);}
+  .flist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .flist .st{font-size:.76rem;color:var(--muted);white-space:nowrap;}
+  .flist .st.bad{color:#c2410c;}
+  [data-theme=dark] .flist .st.bad{color:#fb923c;}
+  .flist button{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:7px;padding:.1rem .45rem;cursor:pointer;}
+  .flist button:hover{color:var(--accent);border-color:var(--accent);}
+  .q{min-height:84px!important;font-family:var(--mono);font-size:.95rem!important;line-height:1.5!important;}
+  .grp{border:1px solid var(--border);border-radius:11px;margin-top:.7rem;background:var(--surface-2);overflow:hidden;}
+  .grp>summary{cursor:pointer;padding:.55rem .8rem;font-weight:700;font-size:.92rem;background:var(--surface);display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+  .grp>summary .cnt{font-weight:600;font-size:.8rem;color:var(--accent);font-family:var(--mono);}
+  .grp>summary .bad{font-weight:600;font-size:.78rem;color:var(--muted);}
+  .hits{list-style:none;margin:0;padding:0;}
+  .hits li{display:flex;gap:.6rem;padding:.4rem .8rem;border-top:1px solid var(--border);font-size:.86rem;line-height:1.55;}
+  .hits .pg{flex:0 0 auto;font-family:var(--mono);font-size:.78rem;color:var(--muted);min-width:3.4rem;padding-top:.1rem;}
+  .hits .ctx{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--text);}
+  mark{background:#fde68a;color:#111;border-radius:3px;padding:0 .1rem;}
+  [data-theme=dark] mark{background:#a16207;color:#fff;}
+  .err{color:#c2410c;font-size:.85rem;margin:.4rem 0;}
+  [data-theme=dark] .err{color:#fb923c;}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "여러 PDF에서 글자 찾기",
+  "description": "PDF 여러 개에서 검색어·정규식을 한 번에 찾아 파일·페이지별 위치와 문맥을 보여 주고 CSV로 저장합니다. 업로드 없이 브라우저에서만 처리.",
+  "url": "https://gemini2k.co.kr/pdfgrep.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "publisher": { "@type": "Organization", "name": "빛의여행(gemini2k) 도구", "url": "https://gemini2k.co.kr/" }
+}
+</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:880px;">
+  <h1 data-i18n="b_pdfgrep_title">여러 PDF에서 글자 찾기</h1>
+  <p class="sub" data-i18n="b_pdfgrep_sub">PDF 여러 개를 한꺼번에 올려 검색어가 나오는 파일·페이지와 앞뒤 문맥을 찾습니다.</p>
+
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_pdfgrep_howto_title">사용 방법</b><ol>
+    <li data-i18n="b_pdfgrep_howto_1">PDF 파일을 여러 개 끌어다 놓거나 클릭해 고릅니다</li>
+    <li data-i18n="b_pdfgrep_howto_2">검색어를 한 줄에 하나씩 적고 '찾기'를 누릅니다 (정규식도 가능)</li>
+    <li data-i18n="b_pdfgrep_howto_3">파일·페이지별 결과를 확인하고 필요하면 CSV로 저장합니다</li>
+  </ol></div></div>
+
+  <div class="card">
+    <div>
+      <div class="drop" id="drop"><div class="big">🔎</div><div><strong id="lbl-file" data-i18n="b_pdfgrep_drop_main">PDF 파일들을 끌어다 놓거나 클릭 (여러 개 가능)</strong></div><div style="font-size:.82rem;margin-top:.3rem;">.pdf</div></div>
+      <input aria-labelledby="lbl-file" type="file" id="file" accept=".pdf,application/pdf" multiple class="hide"/>
+    </div>
+    <div class="bar hide" id="barwrap"><i id="bar"></i></div>
+    <div class="meta hide" id="meta" role="status" aria-live="polite"></div>
+    <ul class="flist" id="flist"></ul>
+    <div class="actions hide" id="factions"><button class="btn btn-ghost" id="clear" type="button" data-i18n="b_pdfgrep_btn_clear">파일 모두 지우기</button></div>
+  </div>
+
+  <div class="card">
+    <label for="q" data-i18n="b_pdfgrep_lbl_q">검색어 (한 줄에 하나씩)</label>
+    <textarea id="q" class="q" spellcheck="false" data-i18n-ph="b_pdfgrep_ph_q" placeholder="예)&#10;개인정보&#10;위탁"></textarea>
+    <div class="checks" style="margin-top:.6rem;">
+      <label class="chk"><input type="checkbox" id="ns" checked/> <span data-i18n="b_pdfgrep_opt_ns">띄어쓰기 무시</span></label>
+      <label class="chk"><input type="checkbox" id="ci" checked/> <span data-i18n="b_pdfgrep_opt_ci">대소문자 무시</span></label>
+      <label class="chk"><input type="checkbox" id="re"/> <span data-i18n="b_pdfgrep_opt_re">정규식</span></label>
+      <label class="chk"><input type="checkbox" id="and"/> <span data-i18n="b_pdfgrep_opt_and">모든 검색어가 있는 페이지만</span></label>
+    </div>
+    <div class="err hide" id="qerr" role="alert"></div>
+    <div class="actions">
+      <button class="btn" id="go" type="button" data-i18n="b_pdfgrep_btn_go">🔎 찾기</button>
+      <button class="btn btn-ghost" id="csv" type="button" disabled data-i18n="b_pdfgrep_btn_csv">⬇️ 결과 CSV</button>
+    </div>
+    <div class="meta" id="sum" role="status" aria-live="polite"></div>
+    <div id="res"></div>
+    <div class="note" data-i18n="b_pdfgrep_note">PDF 안에 들어 있는 글자 정보(텍스트 레이어)에서 찾습니다. 스캔(이미지)으로 만든 PDF는 글자 정보가 없어 찾을 수 없으며 '텍스트 없음'으로 표시됩니다. 파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.</div>
+  </div>
+  <section class="toolhelp">
+    <h2>여러 PDF에서 글자 찾기 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>PDF 뷰어의 찾기 기능은 한 번에 한 파일만 봅니다. 이 도구는 고른 PDF 전부를 PDF.js로 열어 페이지마다 글자 정보를 한 번 읽어 두고, 검색어를 바꿀 때마다 그 글자들에서 바로 찾습니다. 찾은 곳은 「파일 → 페이지 → 앞뒤 문맥」으로 묶어 보여 주고, 같은 결과를 CSV 파일로 내려받을 수 있습니다. 글자 사이 간격이 넓으면 띄어쓰기로, 줄 높이가 바뀌면 줄바꿈으로 되살려 문맥이 자연스럽게 읽히도록 합니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>지침·규정 PDF 수십 개 중에서 특정 조항이나 용어가 나오는 문서를 찾을 때</li>
+      <li>계약서 묶음에서 「위약금」「손해배상」이 들어간 페이지만 빠르게 확인할 때</li>
+      <li>보고서들에 개인정보(주민등록번호 형식 등)가 남아 있는지 정규식으로 점검할 때</li>
+      <li>논문·자료 여러 편에서 인용할 문장을 페이지 번호와 함께 모아 둘 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>점선 상자를 클릭하거나 PDF 여러 개를 끌어다 놓습니다. 파일마다 페이지 수와 상태가 목록에 표시되며, 나중에 더 올리면 목록에 추가됩니다.</li>
+      <li>검색어를 한 줄에 하나씩 적습니다. 여러 줄이면 그중 하나라도 나오는 곳을 모두 찾습니다. 「모든 검색어가 있는 페이지만」을 켜면 모든 검색어가 함께 나오는 페이지로 좁힙니다.</li>
+      <li>「🔎 찾기」(또는 Ctrl+Enter)를 누르면 파일별 결과가 열립니다. 노란 표시가 찾은 글자입니다.</li>
+      <li>「⬇️ 결과 CSV」로 파일·페이지·검색어·찾은 글자·문맥을 표로 받습니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>파일 머리에 「12곳 · 5쪽」처럼 찾은 횟수와 페이지 수가 나옵니다. 「텍스트 없음(스캔 PDF 추정)」이 붙은 파일은 글자 정보가 없어 검색 대상이 아니며, 문자인식(OCR)을 거쳐야 찾을 수 있습니다. 「띄어쓰기 무시」를 켜면 <code>개인 정보</code>와 <code>개인정보</code>를 같은 말로 찾는데, PDF는 글자 사이 간격으로만 띄어쓰기를 표현하는 경우가 많아 한글 문서에서는 켜 두는 편이 빠뜨림이 적습니다. 정규식 예: <code>\d{6}-[1-4]\d{6}</code>(주민등록번호 형식), <code>제\s?\d+\s?조</code>(조문 번호).</p>
+    <h3>주의할 점</h3>
+    <ul>
+      <li>「띄어쓰기 무시」를 켠 채 정규식을 쓰면 공백을 뺀 글자에서 찾으므로 <code>\s</code>는 맞는 곳이 없습니다. 공백까지 따지려면 이 옵션을 끄세요.</li>
+      <li>다단 편집·표·머리말이 있는 PDF는 내부 글자 순서가 읽는 순서와 달라 문맥이 어색하게 보이거나, 두 줄에 걸친 단어를 놓칠 수 있습니다.</li>
+      <li>글꼴 문자 대응표가 깨진 PDF는 화면에는 보여도 글자가 기호로 읽혀 검색되지 않습니다.</li>
+      <li>열기 암호가 걸린 PDF는 읽지 못하고 「암호 PDF」로 표시됩니다. 화면에는 결과를 최대 1,000곳까지만 보여 주며 CSV에는 모두 들어갑니다.</li>
+    </ul>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>파일 수나 크기 제한이 있나요?</dt>
+      <dd>정해진 제한은 없지만 모든 글자를 브라우저 메모리에 들고 있으므로 수천 쪽이 넘으면 느려질 수 있습니다. 읽기는 한 번만 하고 검색은 즉시 다시 할 수 있습니다.</dd>
+      <dt>검색어에 쉼표를 써도 되나요?</dt>
+      <dd>됩니다. 검색어는 줄바꿈으로만 나누므로 쉼표·괄호가 들어간 문구도 그대로 찾습니다.</dd>
+      <dt>PDF가 서버로 올라가나요?</dt>
+      <dd>아닙니다. 파일 읽기와 검색, CSV 생성 모두 브라우저 안에서 이루어집니다.</dd>
+    </dl>
+  </section>
+</div>
+
+<script src="tool-shell.js"></script>
+<script src="/vendor/pdfjs-3.11.174/pdf.min.js"></script>
+<script src="csvutil.js"></script>
+<script>
+  // ── 검색 핵심(순수 함수, DOM·pdf.js 의존 없음) ──
+  var PdfGrep=(function(){
+    // pdf.js textContent.items → 페이지 글자. 간격이 넓으면 공백, 줄 높이가 바뀌면 줄바꿈을 되살린다
+    function pageText(items){
+      var out='', prev=null, nl=false;
+      for(var i=0;i<items.length;i++){ var it=items[i], s=it.str||'';
+        if(!s){ if(it.hasEOL) nl=true; continue; }
+        if(prev){
+          var tr=it.transform||[1,0,0,1,0,0], pt=prev.transform||[1,0,0,1,0,0];
+          var fh=Math.abs(tr[3])||Math.abs(it.height)||10;
+          if(nl || prev.hasEOL || Math.abs(tr[5]-pt[5])>fh*0.5) out+='\n';
+          else if(tr[4]-(pt[4]+(prev.width||0))>fh*0.15 && !/\s$/.test(out) && !/^\s/.test(s)) out+=' ';
+        }
+        out+=s; prev=it; nl=false;
+      }
+      return out.normalize ? out.normalize('NFC') : out;
+    }
+    // 검색용 정규화: 공백 제거·소문자화하면서 원래 위치 대응표(map)를 만든다
+    function normalize(text,ci,ns){
+      var n='', map=[];
+      for(var i=0;i<text.length;i++){ var ch=text[i];
+        if(ns && /\s/.test(ch)) continue;
+        if(ci){ var l=ch.toLowerCase(); if(l.length===1) ch=l; }
+        n+=ch; map.push(i);
+      }
+      map.push(text.length);
+      return {n:n,map:map};
+    }
+    // 검색어 준비. 오류면 {error}를 돌려준다
+    function compile(query,opt){
+      var lines=String(query||'').split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+      if(!lines.length) return {error:'empty'};
+      var terms=[];
+      for(var i=0;i<lines.length;i++){ var q=lines[i].normalize?lines[i].normalize('NFC'):lines[i];
+        if(opt.re){ try{ terms.push({label:lines[i],re:new RegExp(q,'g'+(opt.ci?'i':''))}); }catch(e){ return {error:'regex',detail:lines[i]+' — '+e.message}; } }
+        else { var k=normalize(q,opt.ci,opt.ns).n; if(k) terms.push({label:lines[i],str:k}); }
+      }
+      if(!terms.length) return {error:'empty'};
+      return {terms:terms,opt:opt};
+    }
+    // 한 페이지에서 찾기 → [{term, s, e}] (s,e = 원문 위치)
+    function findInPage(text,c,limit){
+      var nm=normalize(text,c.opt.ci,c.opt.ns), n=nm.n, map=nm.map, hits=[], found={};
+      limit=limit||500;
+      c.terms.forEach(function(tm,ti){
+        if(tm.str){ var from=0, idx;
+          while((idx=n.indexOf(tm.str,from))>=0 && hits.length<limit){ hits.push({term:ti,s:map[idx],e:map[idx+tm.str.length-1]+1}); found[ti]=1; from=idx+tm.str.length; }
+        } else { tm.re.lastIndex=0; var m;
+          while((m=tm.re.exec(n)) && hits.length<limit){
+            if(!m[0].length){ tm.re.lastIndex++; continue; }
+            hits.push({term:ti,s:map[m.index],e:map[m.index+m[0].length-1]+1}); found[ti]=1;
+          }
+        }
+      });
+      if(c.opt.and && Object.keys(found).length<c.terms.length) return [];
+      hits.sort(function(a,b){ return a.s-b.s || a.term-b.term; });
+      return hits;
+    }
+    function snippet(text,h,radius){
+      radius=radius||40;
+      var a=Math.max(0,h.s-radius), b=Math.min(text.length,h.e+radius);
+      function clean(s){ return s.replace(/\s+/g,' '); }
+      return {pre:(a>0?'…':'')+clean(text.slice(a,h.s)), hit:clean(text.slice(h.s,h.e)), post:clean(text.slice(h.e,b))+(b<text.length?'…':'')};
+    }
+    return {pageText:pageText,normalize:normalize,compile:compile,findInPage:findInPage,snippet:snippet};
+  })();
+  // ── 검색 핵심 끝 ──
+
+  var $=function(id){return document.getElementById(id);};
+  function toast(m){ var el=$('toast'); if(!el) return; el.textContent=m; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},1600); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function loc(){ return {ko:'ko-KR',en:'en-US',zh:'zh-CN',ja:'ja-JP'}[window.curLang?curLang():'ko']; }
+  if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdfjs-3.11.174/pdf.worker.min.js';
+  var docs=[], queue=[], busy=false, results=null, MAX_SHOW=1000, uid=0;
+
+  function addFiles(list){
+    Array.prototype.forEach.call(list,function(f){
+      if(!(/\.pdf$/i.test(f.name) || f.type==='application/pdf')) return;
+      var d={id:++uid,name:f.name,file:f,status:'wait',pages:[],chars:0}; docs.push(d); queue.push(d);
+    });
+    renderFiles(); pump();
+  }
+  function pump(){
+    if(busy) return; var d=queue.shift(); if(!d){ $('barwrap').classList.add('hide'); if(results) run(true); return; }
+    busy=true; d.status='read'; renderFiles(); $('barwrap').classList.remove('hide'); $('bar').style.width='0';
+    d.file.arrayBuffer().then(function(buf){ return pdfjsLib.getDocument({data:buf}).promise; }).then(function(pdf){
+      var n=pdf.numPages, i=0;
+      function next(){
+        if(docs.indexOf(d)<0){ pdf.destroy(); done(); return; }        // 읽는 중 목록에서 지워짐
+        if(i>=n){ d.status = d.chars ? 'ok' : 'scan'; pdf.destroy(); done(); return; }
+        i++;
+        pdf.getPage(i).then(function(p){ return p.getTextContent(); }).then(function(tc){
+          var s=PdfGrep.pageText(tc.items); d.pages.push(s); d.chars+=s.replace(/\s/g,'').length;
+        }).catch(function(){ d.pages.push(''); }).then(function(){
+          $('bar').style.width=Math.round(i/n*100)+'%';
+          $('meta').classList.remove('hide'); $('meta').textContent=t('b_pdfgrep_reading').replace('{f}',d.name).replace('{i}',i).replace('{n}',n);
+          next();
+        });
+      }
+      next();
+    }).catch(function(e){ d.status = (e && e.name==='PasswordException') ? 'enc' : 'err'; done(); });
+    function done(){ busy=false; renderFiles(); pump(); }
+  }
+  function statusText(d){
+    if(d.status==='wait') return t('b_pdfgrep_st_wait');
+    if(d.status==='read') return t('b_pdfgrep_st_read');
+    if(d.status==='enc') return t('b_pdfgrep_st_enc');
+    if(d.status==='err') return t('b_pdfgrep_st_err');
+    if(d.status==='scan') return t('b_pdfgrep_st_scan').replace('{p}',d.pages.length);
+    return t('b_pdfgrep_st_ok').replace('{p}',d.pages.length).replace('{c}',d.chars.toLocaleString(loc()));
+  }
+  function renderFiles(){
+    $('flist').innerHTML=docs.map(function(d){ var bad=/enc|err|scan/.test(d.status);
+      return '<li><span class="nm" title="'+esc(d.name)+'">📄 '+esc(d.name)+'</span><span class="st'+(bad?' bad':'')+'">'+esc(statusText(d))+'</span>'
+        +'<button type="button" data-id="'+d.id+'" aria-label="'+esc(t('b_pdfgrep_remove'))+'" title="'+esc(t('b_pdfgrep_remove'))+'">✕</button></li>'; }).join('');
+    $('factions').classList.toggle('hide',!docs.length);
+    var ready=docs.filter(function(d){ return d.status==='ok'||d.status==='scan'; });
+    var pages=ready.reduce(function(a,d){ return a+d.pages.length; },0);
+    $('meta').classList.toggle('hide',!docs.length);
+    if(!busy) $('meta').textContent=t('b_pdfgrep_files_meta').replace('{f}',docs.length).replace('{p}',pages.toLocaleString(loc()));
+  }
+  $('flist').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var id=+b.dataset.id;
+    docs=docs.filter(function(d){ return d.id!==id; }); queue=queue.filter(function(d){ return d.id!==id; }); renderFiles(); if(results) run(true); });
+  $('clear').addEventListener('click',function(){ docs=[]; queue=[]; results=null; renderFiles(); $('res').innerHTML=''; $('sum').textContent=''; $('csv').disabled=true; });
+
+  function run(silent){
+    $('qerr').classList.add('hide');
+    var opt={ci:$('ci').checked,ns:$('ns').checked,re:$('re').checked,and:$('and').checked};
+    var c=PdfGrep.compile($('q').value,opt);
+    if(c.error){ results=null; $('res').innerHTML=''; $('sum').textContent=''; $('csv').disabled=true;
+      if(!silent){ $('qerr').textContent = c.error==='regex' ? t('b_pdfgrep_err_regex')+' '+c.detail : t('b_pdfgrep_err_empty'); $('qerr').classList.remove('hide'); }
+      return; }
+    if(!docs.length){ if(!silent) toast(t('b_pdfgrep_err_nofile')); return; }
+    var out=[];
+    docs.forEach(function(d){
+      var g={doc:d,hits:[],pages:0};
+      d.pages.forEach(function(text,pi){ var hs=PdfGrep.findInPage(text,c); if(hs.length){ g.pages++; hs.forEach(function(h){ g.hits.push({page:pi+1,term:c.terms[h.term].label,h:h,text:text}); }); } });
+      out.push(g);
+    });
+    results={groups:out,terms:c.terms};
+    renderResults();
+  }
+  function renderResults(){
+    if(!results) return;
+    var total=0, pages=0, files=0, shown=0, html='';
+    results.groups.forEach(function(g){ total+=g.hits.length; pages+=g.pages; if(g.hits.length) files++; });
+    results.groups.forEach(function(g){
+      var d=g.doc, bad=d.status!=='ok';
+      if(!g.hits.length && !bad) return;
+      html+='<details class="grp"'+(g.hits.length?' open':'')+'><summary>📄 '+esc(d.name)
+        +(g.hits.length?' <span class="cnt">'+esc(t('b_pdfgrep_grp_cnt').replace('{n}',g.hits.length.toLocaleString(loc())).replace('{p}',g.pages))+'</span>':'')
+        +(bad?' <span class="bad">'+esc(statusText(d))+'</span>':'')+'</summary>';
+      if(g.hits.length){ html+='<ul class="hits">';
+        g.hits.forEach(function(x){ if(shown>=MAX_SHOW) return; shown++; var sn=PdfGrep.snippet(x.text,x.h);
+          html+='<li><span class="pg">'+esc(t('b_pdfgrep_page').replace('{n}',x.page))+'</span><span class="ctx">'+esc(sn.pre)+'<mark>'+esc(sn.hit)+'</mark>'+esc(sn.post)+'</span></li>'; });
+        html+='</ul>'; }
+      html+='</details>';
+    });
+    $('res').innerHTML=html;
+    var ready=docs.filter(function(d){ return d.status==='ok'||d.status==='scan'; }).length;
+    $('sum').textContent = total
+      ? t('b_pdfgrep_sum').replace('{f}',files).replace('{all}',ready).replace('{p}',pages.toLocaleString(loc())).replace('{n}',total.toLocaleString(loc()))+(total>MAX_SHOW?' · '+t('b_pdfgrep_sum_cap').replace('{n}',MAX_SHOW.toLocaleString(loc())):'')
+      : t('b_pdfgrep_sum_none').replace('{all}',ready)+(queue.length||busy?' · '+t('b_pdfgrep_sum_pending'):'');
+    $('csv').disabled=!total;
+  }
+  function exportCsv(){
+    if(!results) return;
+    var rows=[[t('b_pdfgrep_csv_file'),t('b_pdfgrep_csv_page'),t('b_pdfgrep_csv_term'),t('b_pdfgrep_csv_match'),t('b_pdfgrep_csv_ctx')]];
+    results.groups.forEach(function(g){ g.hits.forEach(function(x){ var sn=PdfGrep.snippet(x.text,x.h); rows.push([g.doc.name,x.page,x.term,sn.hit,sn.pre+'['+sn.hit+']'+sn.post]); }); });
+    var blob=new Blob(['﻿'+CSV.toText(rows)],{type:'text/csv;charset=utf-8'}), a=document.createElement('a');
+    var d=new Date(), p=function(n){ return (n<10?'0':'')+n; };
+    a.href=URL.createObjectURL(blob); a.download='pdfgrep_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },150);
+  }
+
+  $('go').addEventListener('click',function(){ run(false); });
+  $('q').addEventListener('keydown',function(e){ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); run(false); } });
+  ['ns','ci','re','and'].forEach(function(id){ $(id).addEventListener('change',function(){ if(results) run(true); }); });
+  $('csv').addEventListener('click',exportCsv);
+  window.onI18n=function(){ renderFiles(); renderResults(); };
+  $('drop').addEventListener('click',function(){ $('file').click(); });
+  $('file').addEventListener('change',function(e){ addFiles(e.target.files); e.target.value=''; });
+  ['dragover','dragenter'].forEach(function(ev){ $('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.add('over');}); });
+  ['dragleave','drop'].forEach(function(ev){ $('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.remove('over');}); });
+  $('drop').addEventListener('drop',function(e){ if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+</script>
+</body>
+</html>

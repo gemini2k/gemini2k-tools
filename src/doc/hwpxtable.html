@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>한글(HWPX) 표 → 엑셀 변환기 — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="한글 문서(.hwpx) 안의 표를 모두 찾아 엑셀(XLSX)이나 CSV로 저장합니다. 병합된 칸(셀 합치기)도 그대로 살리고, 원하는 표만 골라 내보낼 수 있습니다. 한컴오피스 없이 브라우저 안에서만 처리됩니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/hwpxtable.html"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="한글(HWPX) 표 → 엑셀 변환기 — 빛의여행(gemini2k) 도구"/>
+<meta property="og:description" content="한글(.hwpx) 문서의 표를 병합 칸까지 살려 엑셀·CSV로 저장. 업로드 없이 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/hwpxtable.html"/>
+<meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/>
+<link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="tools.js"></script>
+<style>
+  .drop{border:2px dashed var(--border);border-radius:14px;padding:2rem 1rem;text-align:center;color:var(--muted);cursor:pointer;transition:.15s;}
+  .drop:hover,.drop.over{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+  .drop .big{font-size:2rem;margin-bottom:.4rem;}
+  .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0;align-items:center;}
+  .meta{font-size:.85rem;color:var(--muted);margin:.5rem 0;}
+  .warn{margin:.6rem 0;font-size:.84rem;line-height:1.6;color:var(--text);background:#fff5e6;border:1px solid #f0c674;border-radius:10px;padding:.7rem .9rem;}
+  [data-theme=dark] .warn{background:#3a2f1a;border-color:#7a5e2a;}
+  .note{margin-top:1.1rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+  .hide{display:none;}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem 1rem;margin:.4rem 0 .2rem;}
+  .opts select{padding:.55rem .7rem;font-size:.92rem;}
+  .tlist{display:flex;flex-direction:column;gap:.8rem;margin-top:.8rem;}
+  .tbox{border:1px solid var(--border);border-radius:11px;background:var(--surface-2);overflow:hidden;}
+  .tbox.off{opacity:.55;}
+  .thead{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.55rem .8rem;border-bottom:1px solid var(--border);background:var(--surface);}
+  .thead .chk{font-weight:700;font-size:.92rem;}
+  .thead .dim{font-size:.8rem;color:var(--muted);font-family:var(--mono);}
+  .thead .tag{font-size:.72rem;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 .35rem;}
+  .tscroll{overflow:auto;max-height:340px;}
+  .tscroll table{border-collapse:collapse;font-size:.82rem;min-width:100%;}
+  .tscroll td{border:1px solid var(--border);padding:.3rem .45rem;vertical-align:top;white-space:pre-wrap;color:var(--text);background:var(--surface);max-width:260px;overflow-wrap:anywhere;}
+  .tscroll td.mg{background:var(--accent-soft);}
+  .more{font-size:.78rem;color:var(--muted);padding:.4rem .8rem;}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "한글(HWPX) 표 → 엑셀 변환기",
+  "description": "한글 문서(.hwpx) 안의 표를 병합된 칸까지 살려 엑셀(XLSX)·CSV로 저장합니다. 업로드 없이 브라우저에서만 처리.",
+  "url": "https://gemini2k.co.kr/hwpxtable.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "publisher": { "@type": "Organization", "name": "빛의여행(gemini2k) 도구", "url": "https://gemini2k.co.kr/" }
+}
+</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:900px;">
+  <h1 data-i18n="b_hwpxtable_title">한글(HWPX) 표 → 엑셀 변환기</h1>
+  <p class="sub" data-i18n="b_hwpxtable_sub">한글 문서(.hwpx) 안의 표를 모두 찾아 엑셀(XLSX)이나 CSV로 저장합니다. 병합된 칸도 그대로 살립니다.</p>
+
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_hwpxtable_howto_title">사용 방법</b><ol>
+    <li data-i18n-html="b_hwpxtable_howto_1">한글 파일을 <b>.hwpx</b>로 저장합니다 (한글에서 '다른 이름으로 저장 → HWPX')</li>
+    <li data-i18n="b_hwpxtable_howto_2">파일을 올리면 문서 안의 표가 미리보기로 나열됩니다</li>
+    <li data-i18n="b_hwpxtable_howto_3">내보낼 표를 체크하고 형식(XLSX·CSV)을 골라 저장합니다</li>
+  </ol></div></div>
+
+  <div class="card">
+    <div class="warn" data-i18n-html="b_hwpxtable_warn">⚠️ <b>구형 .hwp는 한컴 독점 이진 형식</b>이라 브라우저에서 읽을 수 없습니다. 한글에서 <b>다른 이름으로 저장 → 한글 표준 문서(.hwpx)</b>로 저장한 뒤 올려 주세요.</div>
+    <div>
+      <div class="drop" id="drop"><div class="big">📊</div><div><strong id="lbl-file" data-i18n="b_hwpxtable_drop_main">한글 파일(.hwpx)을 끌어다 놓거나 클릭</strong></div><div style="font-size:.82rem;margin-top:.3rem;" data-i18n="b_hwpxtable_drop_sub">.hwpx (구형 .hwp는 .hwpx로 저장 후)</div></div>
+      <input aria-labelledby="lbl-file" type="file" id="file" accept=".hwpx,.hwp" class="hide"/>
+    </div>
+    <div class="meta hide" id="meta" role="status" aria-live="polite"></div>
+
+    <div class="hide" id="panel">
+      <div class="opts">
+        <div><label for="fmt" data-i18n="b_hwpxtable_lbl_fmt">저장 형식</label>
+          <select id="fmt">
+            <option value="xlsx" data-i18n="b_hwpxtable_fmt_xlsx">엑셀 (.xlsx)</option>
+            <option value="csv" data-i18n="b_hwpxtable_fmt_csv">CSV (표가 여러 개면 .zip)</option>
+          </select></div>
+        <div><label for="layout" data-i18n="b_hwpxtable_lbl_layout">시트 구성</label>
+          <select id="layout">
+            <option value="each" data-i18n="b_hwpxtable_layout_each">표마다 시트 하나</option>
+            <option value="one" data-i18n="b_hwpxtable_layout_one">한 시트에 이어 붙이기</option>
+          </select></div>
+        <div><label for="merge" data-i18n="b_hwpxtable_lbl_merge">병합된 칸</label>
+          <select id="merge">
+            <option value="keep" data-i18n="b_hwpxtable_merge_keep">병합 유지 (첫 칸에만 값)</option>
+            <option value="fill" data-i18n="b_hwpxtable_merge_fill">병합 풀고 모든 칸에 값 채우기</option>
+          </select></div>
+      </div>
+      <div class="checks" style="margin:.5rem 0 .2rem;">
+        <label class="chk"><input type="checkbox" id="num" checked/> <span data-i18n="b_hwpxtable_opt_num">숫자처럼 보이는 칸은 숫자로 (1,234 → 1234)</span></label>
+        <label class="chk"><input type="checkbox" id="nested" checked/> <span data-i18n="b_hwpxtable_opt_nested">표 안의 표도 따로 목록에 표시</span></label>
+      </div>
+      <div class="actions">
+        <button class="btn" id="save" type="button" data-i18n="b_hwpxtable_btn_save">⬇️ 선택한 표 저장</button>
+        <button class="btn btn-ghost" id="all" type="button" data-i18n="b_hwpxtable_btn_all">모두 선택</button>
+        <button class="btn btn-ghost" id="none" type="button" data-i18n="b_hwpxtable_btn_none">모두 해제</button>
+        <span class="meta" id="selinfo"></span>
+      </div>
+      <div class="tlist" id="tlist"></div>
+    </div>
+    <div class="note" data-i18n="b_hwpxtable_note">.hwpx 본문(섹션)에 들어 있는 표(&lt;hp:tbl&gt;)를 문서 순서대로 찾아 칸 주소·병합 정보까지 읽습니다. 글꼴·색·테두리 같은 서식은 옮기지 않고 글자만 옮깁니다. 파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.</div>
+  </div>
+  <section class="toolhelp">
+    <h2>한글(HWPX) 표 → 엑셀 변환기 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>HWPX는 국가 표준(KS X 6101) OWPML 규격의 XML 파일을 ZIP으로 묶은 한글 문서 형식입니다. 표는 본문 구역 파일(<code>Contents/section0.xml</code> …) 안에 <code>hp:tbl</code>(표) → <code>hp:tr</code>(행) → <code>hp:tc</code>(칸) 구조로 저장되고, 칸마다 자기 위치(<code>cellAddr</code>)와 합친 범위(<code>cellSpan</code>의 colSpan·rowSpan)가 기록됩니다. 이 도구는 그 정보를 그대로 읽어 행×열 격자를 다시 만들고, 엑셀의 셀 병합으로 옮기거나 CSV로 내보냅니다. 한컴오피스가 없어도 문서 속 표를 엑셀에서 바로 계산·정렬할 수 있습니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>공문·보고서 HWPX에 붙은 예산표·현황표를 엑셀로 옮겨 합계를 다시 계산할 때</li>
+      <li>기관에서 받은 HWPX 서식의 명단 표를 엑셀 목록으로 정리할 때</li>
+      <li>여러 쪽에 걸친 표를 한글에서 복사하다가 칸이 밀리거나 병합이 깨질 때</li>
+      <li>문서 한 개에 표가 수십 개라 필요한 것만 골라 시트별로 받고 싶을 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>구형 .hwp라면 한글에서 「다른 이름으로 저장」으로 .hwpx를 먼저 만듭니다.</li>
+      <li>점선 상자를 클릭하거나 파일을 끌어다 놓으면 찾은 표가 「표 1 · 5행 × 4열」처럼 미리보기와 함께 나열됩니다. 연한 색 칸은 병합된 칸입니다.</li>
+      <li>내보낼 표만 체크합니다. 처음에는 모든 표가 선택되어 있습니다.</li>
+      <li>저장 형식, 시트 구성(표마다 시트 / 한 시트에 이어 붙이기), 병합 칸 처리 방식을 고른 뒤 「⬇️ 선택한 표 저장」을 누릅니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>「병합 유지」로 저장하면 엑셀에서도 같은 범위가 셀 병합되고 값은 왼쪽 위 칸에만 들어갑니다. 피벗이나 정렬을 할 표라면 「병합 풀고 모든 칸에 값 채우기」가 편합니다. 예를 들어 「구분」 칸이 세로로 세 줄 합쳐져 있으면 세 행 모두에 같은 「구분」 값이 들어가 필터가 제대로 걸립니다. 「숫자처럼 보이는 칸은 숫자로」를 켜면 <code>1,234</code>·<code>-5.5</code> 같은 칸은 숫자가 되고, <code>007</code>·<code>010-1234-5678</code>처럼 앞자리 0이나 하이픈이 있는 값은 글자 그대로 둡니다. 표 안에 또 표가 있으면 바깥 표의 해당 칸에는 안쪽 표 글자가 「 | 」로 이어져 들어가고, 옵션을 켜 두면 안쪽 표도 「중첩」 표시와 함께 따로 나옵니다.</p>
+    <h3>주의할 점</h3>
+    <ul>
+      <li>글꼴·색·테두리·칸 너비·그림은 옮기지 않습니다. 칸 너비는 글자 수를 보고 대략 맞춥니다.</li>
+      <li>한글의 계산식 칸은 저장된 결과 값만 글자로 옮겨지며 수식은 따라오지 않습니다.</li>
+      <li>CSV는 병합 개념이 없어 「병합 유지」여도 첫 칸에만 값이 들어갑니다. CSV는 엑셀에서 한글이 깨지지 않도록 UTF-8(BOM)으로 저장하고, <code>=</code>·<code>+</code>·<code>@</code>로 시작하는 값은 수식으로 실행되지 않게 앞에 <code>'</code>를 붙입니다.</li>
+      <li>암호가 걸린 문서와 구형 .hwp는 읽지 못합니다.</li>
+    </ul>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>「표를 찾을 수 없습니다」가 나와요.</dt>
+      <dd>표처럼 보이지만 실제로는 글상자·그림으로 만든 경우이거나, 표가 머리말·바탕쪽에만 있는 경우입니다. 한글에서 해당 부분이 「표」로 선택되는지 확인해 보세요.</dd>
+      <dt>여러 쪽으로 나뉜 표는 어떻게 되나요?</dt>
+      <dd>한글에서 쪽이 넘어가도 표 하나로 저장되어 있으면 한 시트로 이어서 나옵니다. 처음부터 표 두 개로 나눠 만든 경우에는 두 표로 나오므로 「한 시트에 이어 붙이기」를 고르면 됩니다.</dd>
+      <dt>문서가 서버로 올라가나요?</dt>
+      <dd>아닙니다. 압축 해제와 표 분석, 엑셀 파일 생성 모두 브라우저 안에서 이루어집니다.</dd>
+    </dl>
+  </section>
+</div>
+
+<script src="tool-shell.js"></script>
+<script src="/vendor/jszip-3.10.1/jszip.min.js"></script>
+<script src="/vendor/xlsx-0.18.5/xlsx.full.min.js"></script>
+<script src="csvutil.js"></script>
+<script>
+  // ── HWPX 표 파서(순수 함수, DOM 의존 없음) ──
+  var HwpxTable=(function(){
+    var ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
+    function decode(s){
+      return s.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/g,function(all,e){
+        if(e[0]==='#'){ var cp=(e[1]==='x'||e[1]==='X')?parseInt(e.slice(2),16):parseInt(e.slice(1),10); try{ return String.fromCodePoint(cp); }catch(x){ return all; } }
+        return ENT[e];
+      });
+    }
+    function num(attrs,name){ var m=new RegExp('\\b'+name+'="(\\d+)"').exec(attrs||''); return m? +m[1] : null; }
+    // 주소(cellAddr)가 없는 칸은 그 행에서 비어 있는 가장 왼쪽 열에 둔다
+    function place(cells){
+      var used={};
+      function mark(c){ for(var r=c.row;r<c.row+c.rs;r++){ var u=used[r]||(used[r]={}); for(var k=c.col;k<c.col+c.cs;k++) u[k]=1; } }
+      cells.forEach(function(c){ if(c.col===null) return; mark(c); });
+      cells.forEach(function(c){ if(c.col!==null) return; var k=0, u=used[c.row]||{}; while(u[k]) k++; c.col=k; mark(c); });
+      return cells;
+    }
+    function toGrid(t){
+      var cells=place(t.cells), rows=t.rowCnt||0, cols=t.colCnt||0;
+      cells.forEach(function(c){ rows=Math.max(rows,c.row+c.rs); cols=Math.max(cols,c.col+c.cs); });
+      var grid=[], merges=[];
+      for(var r=0;r<rows;r++){ var line=[]; for(var k=0;k<cols;k++) line.push(null); grid.push(line); }
+      cells.forEach(function(c){
+        var o={text:c.text,r0:c.row,c0:c.col,rs:c.rs,cs:c.cs};
+        for(var r=c.row;r<c.row+c.rs;r++) for(var k=c.col;k<c.col+c.cs;k++) grid[r][k]=o;
+        if(c.rs>1||c.cs>1) merges.push({s:{r:c.row,c:c.col},e:{r:c.row+c.rs-1,c:c.col+c.cs-1}});
+      });
+      return {rows:rows,cols:cols,grid:grid,merges:merges,cellCount:cells.length};
+    }
+    function tidy(s){ return s.replace(/[ \t]+\n/g,'\n').replace(/\n{2,}/g,'\n').replace(/^\n+|\n+$/g,'').trim(); }
+    // 표를 글자로 납작하게(바깥 표의 칸 안에 넣을 때): 행은 줄바꿈, 칸은 ' | '
+    function flat(g){ return g.grid.map(function(line){ var seen=[]; return line.filter(function(o){ if(!o||seen.indexOf(o)>=0) return false; seen.push(o); return true; }).map(function(o){ return o.text.replace(/\n/g,' '); }).join(' | '); }).join('\n'); }
+
+    // xml: 구역 XML 문자열, sec: 구역 번호 → [{rows,cols,grid,merges,depth,section,order}]
+    function extract(xml,sec){
+      var re=/<(\/?)(?:[A-Za-z_][\w.\-]*:)?([A-Za-z_][\w.\-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>|([^<]+)/g;
+      var stack=[], out=[], inT=0, order=0, m;
+      while((m=re.exec(xml))){
+        var cur=stack.length? stack[stack.length-1] : null;
+        if(m[5]!==undefined){ if(inT>0 && cur && cur.cell) cur.cell.text+=decode(m[5]); continue; }
+        var close=m[1]==='/', name=m[2], attrs=m[3], self=m[4]==='/';
+        if(name==='tbl'){
+          if(close){ var tb=stack.pop(); if(!tb) continue;
+            var g=toGrid(tb); g.depth=stack.length; g.section=sec; g.order=tb.order;
+            if(g.cellCount) out.push(g);
+            var parent=stack.length? stack[stack.length-1] : null;
+            if(parent && parent.cell && g.cellCount) parent.cell.text+=flat(g)+'\n';
+          } else if(!self){ stack.push({rowCnt:num(attrs,'rowCnt'),colCnt:num(attrs,'colCnt'),cells:[],row:-1,cell:null,order:order++}); }
+          continue;
+        }
+        if(!cur) continue;
+        if(name==='tr'){ if(!close) cur.row++; }
+        else if(name==='tc'){
+          if(close){ if(cur.cell){ cur.cell.text=tidy(cur.cell.text); cur.cells.push(cur.cell); cur.cell=null; } }
+          else { cur.cell={row:Math.max(0,cur.row),col:null,rs:1,cs:1,text:''}; if(self){ cur.cells.push(cur.cell); cur.cell=null; } }
+        }
+        else if(!cur.cell) continue;
+        else if(name==='cellAddr' && !close){ var ca=num(attrs,'colAddr'), ra=num(attrs,'rowAddr'); if(ca!==null) cur.cell.col=ca; if(ra!==null) cur.cell.row=ra; }
+        else if(name==='cellSpan' && !close){ cur.cell.cs=Math.max(1,num(attrs,'colSpan')||1); cur.cell.rs=Math.max(1,num(attrs,'rowSpan')||1); }
+        else if(name==='t'){ if(self) continue; if(close) inT=Math.max(0,inT-1); else inT++; }
+        else if(name==='p' && close){ cur.cell.text+='\n'; }
+        else if(name==='lineBreak' && inT){ cur.cell.text+='\n'; }
+        else if(name==='tab' && inT){ cur.cell.text+='\t'; }
+      }
+      out.sort(function(a,b){ return a.order-b.order; });
+      return out;
+    }
+    // 숫자로 바꿔도 안전한 값만 숫자로: 1,234 / -5.5 / 0.25 (앞자리 0·하이픈 구분 값은 글자 유지)
+    function toNumber(s){
+      var v=String(s).trim();
+      if(!/^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(v)) return null;
+      var plain=v.replace(/,/g,''), digits=plain.replace(/^-/,'').split('.')[0];
+      if(digits.length>1 && digits[0]==='0') return null;
+      if(digits.length>15) return null;
+      return +plain;
+    }
+    // 격자 → 2차원 배열. fill=true면 병합 범위의 모든 칸에 값 복사
+    function toAoa(g,fill,numeric){
+      return g.grid.map(function(line,r){ return line.map(function(o,k){
+        if(!o) return '';
+        if(!fill && (o.r0!==r||o.c0!==k)) return '';
+        if(numeric){ var n=toNumber(o.text); if(n!==null) return n; }
+        return o.text;
+      }); });
+    }
+    return {extract:extract,toAoa:toAoa,toNumber:toNumber,decode:decode};
+  })();
+  // ── 파서 끝 ──
+
+  var $=function(id){return document.getElementById(id);};
+  function toast(m){ var el=$('toast'); if(!el) return; el.textContent=m; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},1600); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var tables=[], baseName='document', lastSecCount=0, PREVIEW_ROWS=30;
+
+  function fail(m){ $('meta').classList.remove('hide'); $('meta').textContent=m; $('panel').classList.add('hide'); tables=[]; }
+  function isOle(buf){ var b=new Uint8Array(buf,0,Math.min(4,buf.byteLength)); return b.length===4 && b[0]===0xD0 && b[1]===0xCF && b[2]===0x11 && b[3]===0xE0; }
+
+  function readFile(f){ if(!f) return; baseName=f.name.replace(/\.[^.]+$/,'')||'document';
+    if(/\.hwp$/i.test(f.name)){ fail(t('b_hwpxtable_err_hwp')); return; }
+    if(!/\.hwpx$/i.test(f.name)){ fail(t('b_hwpxtable_err_ext')); return; }
+    $('meta').classList.remove('hide'); $('meta').textContent=t('b_hwpxtable_reading');
+    f.arrayBuffer().then(function(buf){
+      if(isOle(buf)) throw new Error('hwp');
+      return JSZip.loadAsync(buf);
+    }).then(function(zip){
+      var names=Object.keys(zip.files).filter(function(n){ return /^Contents\/section\d+\.xml$/i.test(n); });
+      if(!names.length) throw new Error('nosec');
+      names.sort(function(a,b){ return (+a.match(/section(\d+)/i)[1]) - (+b.match(/section(\d+)/i)[1]); });
+      lastSecCount=names.length;
+      return Promise.all(names.map(function(n){ return zip.file(n).async('string'); }));
+    }).then(function(xmls){
+      tables=[];
+      xmls.forEach(function(x,i){ HwpxTable.extract(x,i).forEach(function(g){ g.on=true; tables.push(g); }); });
+      if(!tables.length){ fail(t('b_hwpxtable_err_notable')); return; }
+      render();
+    }).catch(function(e){
+      var k= e&&e.message==='hwp' ? 'b_hwpxtable_err_hwp' : e&&e.message==='nosec' ? 'b_hwpxtable_err_nosec' : 'b_hwpxtable_err_read';
+      fail(t(k));
+    });
+  }
+
+  function visible(){ var nested=$('nested').checked; return tables.filter(function(g){ return nested || g.depth===0; }); }
+
+  function previewHtml(g){
+    var h='<table>', n=Math.min(g.rows,PREVIEW_ROWS);
+    for(var r=0;r<n;r++){ h+='<tr>';
+      for(var k=0;k<g.cols;k++){ var o=g.grid[r][k];
+        if(!o){ h+='<td></td>'; continue; }
+        if(o.r0!==r||o.c0!==k) continue;
+        var rs=Math.min(o.rs,n-r), mg=(o.rs>1||o.cs>1);
+        h+='<td'+(rs>1?' rowspan="'+rs+'"':'')+(o.cs>1?' colspan="'+o.cs+'"':'')+(mg?' class="mg"':'')+'>'+esc(o.text)+'</td>';
+      }
+      h+='</tr>'; }
+    return h+'</table>';
+  }
+
+  function render(){
+    var list=visible(), loc={ko:'ko-KR',en:'en-US',zh:'zh-CN',ja:'ja-JP'}[window.curLang?curLang():'ko'];
+    var nested=tables.filter(function(g){ return g.depth>0; }).length;
+    $('meta').classList.remove('hide');
+    $('meta').textContent=t('b_hwpxtable_meta').replace('{n}',tables.length.toLocaleString(loc)).replace('{s}',lastSecCount)+(nested? ' · '+t('b_hwpxtable_meta_nested').replace('{n}',nested) : '');
+    $('panel').classList.remove('hide');
+    $('tlist').innerHTML=list.map(function(g){ var i=tables.indexOf(g), no=list.indexOf(g)+1;
+      return '<div class="tbox'+(g.on?'':' off')+'" data-i="'+i+'"><div class="thead">'
+        +'<label class="chk"><input type="checkbox" data-i="'+i+'"'+(g.on?' checked':'')+'/> '+esc(t('b_hwpxtable_table_n').replace('{n}',no))+'</label>'
+        +'<span class="dim">'+esc(t('b_hwpxtable_dim').replace('{r}',g.rows).replace('{c}',g.cols))+'</span>'
+        +'<span class="dim">'+esc(t('b_hwpxtable_section_n').replace('{n}',g.section+1))+'</span>'
+        +(g.merges.length?'<span class="tag">'+esc(t('b_hwpxtable_tag_merged').replace('{n}',g.merges.length))+'</span>':'')
+        +(g.depth>0?'<span class="tag">'+esc(t('b_hwpxtable_tag_nested'))+'</span>':'')
+        +'</div><div class="tscroll">'+previewHtml(g)+'</div>'
+        +(g.rows>PREVIEW_ROWS?'<div class="more">'+esc(t('b_hwpxtable_more').replace('{n}',g.rows-PREVIEW_ROWS))+'</div>':'')
+        +'</div>';
+    }).join('');
+    selInfo();
+  }
+  function selected(){ return visible().filter(function(g){ return g.on; }); }
+  function selInfo(){ var s=selected().length; $('selinfo').textContent=t('b_hwpxtable_selinfo').replace('{n}',s).replace('{t}',visible().length); $('save').disabled=!s; $('layout').disabled=$('fmt').value!=='xlsx'; }
+
+  $('tlist').addEventListener('change',function(e){ var c=e.target; if(c.type!=='checkbox') return; var g=tables[+c.dataset.i]; g.on=c.checked; c.closest('.tbox').classList.toggle('off',!g.on); selInfo(); });
+  $('all').addEventListener('click',function(){ visible().forEach(function(g){ g.on=true; }); render(); });
+  $('none').addEventListener('click',function(){ visible().forEach(function(g){ g.on=false; }); render(); });
+  $('nested').addEventListener('change',function(){ if(tables.length) render(); });
+  $('fmt').addEventListener('change',selInfo);
+
+  function colWidths(aoa){
+    var w=[]; aoa.forEach(function(row){ row.forEach(function(v,k){ var s=String(v), len=0;
+      s.split('\n').forEach(function(line){ var l=0; for(var i=0;i<line.length;i++) l+= line.charCodeAt(i)>0x2E7F ? 2 : 1; if(l>len) len=l; });
+      w[k]=Math.max(w[k]||6,Math.min(60,len+2)); }); });
+    return w.map(function(x){ return {wch:x||6}; });
+  }
+  function sheetName(i,used){ var base=t('b_hwpxtable_table_n').replace('{n}',i).replace(/[\[\]:*?\/\\]/g,'').slice(0,28)||('T'+i), n=base, k=2; while(used[n]) n=base+'_'+(k++); used[n]=1; return n; }
+  function download(blob,name){ var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },150); }
+
+  function save(){
+    var sel=selected(); if(!sel.length){ toast(t('b_hwpxtable_none_sel')); return; }
+    var fill=$('merge').value==='fill', numeric=$('num').checked, list=visible();
+    try{
+      if($('fmt').value==='xlsx'){
+        var wb=XLSX.utils.book_new(), used={};
+        if($('layout').value==='each'){
+          sel.forEach(function(g){ var aoa=HwpxTable.toAoa(g,fill,numeric), ws=XLSX.utils.aoa_to_sheet(aoa);
+            if(!fill && g.merges.length) ws['!merges']=g.merges.map(function(m){ return {s:{r:m.s.r,c:m.s.c},e:{r:m.e.r,c:m.e.c}}; });
+            ws['!cols']=colWidths(aoa);
+            XLSX.utils.book_append_sheet(wb,ws,sheetName(list.indexOf(g)+1,used)); });
+        } else {
+          var all=[], merges=[];
+          sel.forEach(function(g){ all.push([t('b_hwpxtable_table_n').replace('{n}',list.indexOf(g)+1)]); var off=all.length;
+            HwpxTable.toAoa(g,fill,numeric).forEach(function(r){ all.push(r); });
+            if(!fill) g.merges.forEach(function(m){ merges.push({s:{r:m.s.r+off,c:m.s.c},e:{r:m.e.r+off,c:m.e.c}}); });
+            all.push([]); });
+          var ws1=XLSX.utils.aoa_to_sheet(all); if(merges.length) ws1['!merges']=merges; ws1['!cols']=colWidths(all);
+          XLSX.utils.book_append_sheet(wb,ws1,(t('b_hwpxtable_sheet_all').replace(/[\[\]:*?\/\\]/g,'').slice(0,31))||'Tables');
+        }
+        var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+        download(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),baseName+'_tables.xlsx');
+      } else {
+        var files=sel.map(function(g){ var no=list.indexOf(g)+1; return {name:baseName+'_table'+no+'.csv', text:'﻿'+CSV.toText(HwpxTable.toAoa(g,fill,false))}; });
+        if(files.length===1){ download(new Blob([files[0].text],{type:'text/csv;charset=utf-8'}),files[0].name); }
+        else { var zip=new JSZip(); files.forEach(function(f){ zip.file(f.name,f.text); });
+          zip.generateAsync({type:'blob'}).then(function(b){ download(b,baseName+'_tables.zip'); }); }
+      }
+      toast(t('b_hwpxtable_saved').replace('{n}',sel.length));
+    }catch(e){ toast(t('b_hwpxtable_err_save')); }
+  }
+  $('save').addEventListener('click',save);
+
+  window.onI18n=function(){ if(tables.length) render(); };
+  $('drop').addEventListener('click',function(){ $('file').click(); });
+  $('file').addEventListener('change',function(e){ if(e.target.files[0]) readFile(e.target.files[0]); e.target.value=''; });
+  ['dragover','dragenter'].forEach(function(ev){ $('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.add('over');}); });
+  ['dragleave','drop'].forEach(function(ev){ $('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.remove('over');}); });
+  $('drop').addEventListener('drop',function(e){ if(e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); });
+</script>
+</body>
+</html>

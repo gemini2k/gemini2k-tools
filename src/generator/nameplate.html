@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>명찰·명패·라벨 만들기 (A4 인쇄, 글자 크기 자동 맞춤) — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="명단을 붙여 넣으면 A4 용지에 명찰(여러 칸), 반으로 접는 탁상 명패, 주소 라벨을 배치해 바로 인쇄합니다. 칸 크기에 맞춰 글자 크기를 자동으로 줄이고, 라벨지 규격(mm)과 시작 칸을 직접 정할 수 있습니다. 업로드 없이 브라우저에서만 처리됩니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/nameplate.html"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="명찰·명패·라벨 만들기 — 빛의여행(gemini2k) 도구"/>
+<meta property="og:description" content="명단으로 A4 명찰·접이식 탁상 명패·주소 라벨 인쇄. 글자 크기 자동 맞춤, 라벨 규격 mm 지정. 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/nameplate.html"/>
+<meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/>
+<link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="tools.js"></script>
+<style>
+  textarea{width:100%;min-height:150px;padding:.7rem .8rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:var(--font);font-size:.88rem;line-height:1.6;color:var(--text);resize:vertical;}
+  .lbl{display:block;font-weight:700;font-size:.85rem;margin:0 0 .3rem;}
+  .modes{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .9rem;}
+  .modes button{padding:.5rem .85rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font-family:inherit;font-weight:700;cursor:pointer;font-size:.88rem;}
+  .modes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .opts{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem;align-items:center;margin:.7rem 0;font-size:.85rem;}
+  .opts label{display:inline-flex;gap:.35rem;align-items:center;font-weight:600;}
+  .opts label>span{white-space:nowrap;}
+  .opts select,.opts input[type=number]{padding:.45rem .55rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.85rem;}
+  .opts input[type=number]{width:5.2rem;}
+  details.spec{border:1px solid var(--border);border-radius:10px;padding:.5rem .8rem;margin:.6rem 0;background:var(--surface-2);}
+  details.spec summary{cursor:pointer;font-weight:700;font-size:.85rem;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem .8rem;margin:.6rem 0 .2rem;font-size:.82rem;}
+  .grid label{display:flex;flex-direction:column;gap:.2rem;font-weight:600;color:var(--muted);}
+  .grid input{padding:.4rem .5rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;}
+  .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0;}
+  .meta{font-size:.84rem;color:var(--muted);margin:.4rem 0;}
+  .warn{font-size:.84rem;color:#B45309;margin:.3rem 0;}
+  :root[data-theme="dark"] .warn{color:#FBBF24;}
+  #preview{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:.6rem;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);}
+  .pvbox{position:relative;overflow:hidden;box-shadow:var(--shadow-lg);}
+  /* 미리보기 종이는 실제 출력과 같게 항상 흰 바탕(다크 모드에서도) */
+  .pvbox .pg{transform-origin:top left;position:absolute;left:0;top:0;}
+  .note{margin-top:1.1rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+  /* 인쇄 페이지 공용 스타일(미리보기·인쇄 iframe 동일) */
+  .pg{background:#fff;color:#000;position:relative;overflow:hidden;}
+  .pg .cell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;box-sizing:border-box;}
+  .pg .cell.cut{outline:0.2mm dashed #999;outline-offset:-0.1mm;}
+  .pg .ln{white-space:nowrap;line-height:1.18;}
+  .pg .half{position:absolute;left:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;}
+  .pg .half.flip{transform:rotate(180deg);}
+  .pg .fold{position:absolute;left:0;width:100%;border-top:0.3mm dashed #aaa;}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "명찰·명패·라벨 만들기",
+  "description": "명단으로 A4 명찰(여러 칸), 반으로 접는 탁상 명패, 주소 라벨을 배치해 인쇄합니다. 글자 크기 자동 맞춤, 라벨 규격(mm)·시작 칸 지정. 브라우저에서만 처리.",
+  "url": "https://gemini2k.co.kr/nameplate.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "publisher": { "@type": "Organization", "name": "빛의여행(gemini2k) 도구", "url": "https://gemini2k.co.kr/" }
+}
+</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:900px;">
+  <h1 data-i18n="b_nameplate_title">명찰·명패·라벨 만들기</h1>
+  <p class="sub" data-i18n="b_nameplate_sub">명단을 붙여 넣으면 A4 용지에 명찰, 반으로 접는 탁상 명패, 주소 라벨을 배치하고 칸 크기에 맞춰 글자 크기를 자동으로 맞춥니다.</p>
+
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_nameplate_howto_title">사용 방법</b><ol>
+    <li data-i18n="b_nameplate_howto_1">명찰·명패·라벨 중 하나를 고르고 명단을 붙여 넣습니다</li>
+    <li data-i18n="b_nameplate_howto_2">칸 배치(규격)와 글꼴·자르는 선을 고르고 미리보기를 확인합니다</li>
+    <li data-i18n="b_nameplate_howto_3">'인쇄'를 누르고 인쇄 창에서 A4·배율 100%·여백 없음으로 출력합니다</li>
+  </ol></div></div>
+
+  <div class="card">
+    <div class="modes" role="group" aria-label="mode" data-i18n-aria="b_nameplate_mode_aria">
+      <button type="button" data-mode="badge" aria-pressed="true" data-i18n="b_nameplate_mode_badge">🪪 명찰</button>
+      <button type="button" data-mode="tent" aria-pressed="false" data-i18n="b_nameplate_mode_tent">📛 탁상 명패</button>
+      <button type="button" data-mode="label" aria-pressed="false" data-i18n="b_nameplate_mode_label">🏷 주소·라벨</button>
+    </div>
+    <label class="lbl" for="src" id="srclbl" data-i18n="b_nameplate_label_src">명단</label>
+    <textarea id="src" spellcheck="false" data-i18n-ph="b_nameplate_ph_src" placeholder="이름, 소속, 직위"></textarea>
+    <div class="meta" id="srchint"></div>
+    <div class="opts">
+      <label><span data-i18n="b_nameplate_opt_fmt">입력 형식</span>
+        <select id="fmt"><option value="line" data-i18n="b_nameplate_fmt_line">한 줄 = 한 사람 (쉼표·탭으로 칸 구분)</option><option value="block" data-i18n="b_nameplate_fmt_block">빈 줄로 나눈 묶음 (줄마다 한 줄씩)</option></select></label>
+      <label id="presetwrap"><span data-i18n="b_nameplate_opt_preset">칸 배치</span> <select id="preset"></select></label>
+      <label><span data-i18n="b_nameplate_opt_font">글꼴</span>
+        <select id="font"><option value="sans" data-i18n="b_nameplate_font_sans">고딕</option><option value="serif" data-i18n="b_nameplate_font_serif">명조</option></select></label>
+    </div>
+    <div class="opts">
+      <label id="cutwrap"><input type="checkbox" id="cut" checked/> <span data-i18n="b_nameplate_opt_cut">자르는 선</span></label>
+      <label id="spacewrap"><input type="checkbox" id="spaced"/> <span data-i18n="b_nameplate_opt_spaced">이름 자간 넓게</span></label>
+      <label id="flipwrap"><input type="checkbox" id="flip" checked/> <span data-i18n="b_nameplate_opt_flip">양면(위쪽 거꾸로 인쇄)</span></label>
+      <label id="sufwrap"><span data-i18n="b_nameplate_opt_suffix">이름 뒤</span>
+        <select id="suffix"><option value="" data-i18n="b_nameplate_suffix_none">없음</option><option value=" 님">님</option><option value=" 귀하">귀하</option></select></label>
+      <label><span data-i18n="b_nameplate_opt_repeat">항목마다 반복</span> <input type="number" id="repeat" min="1" max="200" value="1"/></label>
+      <label id="skipwrap"><span data-i18n="b_nameplate_opt_skip">시작 칸</span> <input type="number" id="skip" min="1" max="200" value="1"/></label>
+    </div>
+    <details class="spec" id="specbox">
+      <summary data-i18n="b_nameplate_spec_title">세부 규격 (mm) — 라벨지 포장에 적힌 값으로 고칠 수 있습니다</summary>
+      <div class="grid">
+        <label><span data-i18n="b_nameplate_spec_cols">가로 칸 수</span><input type="number" id="s_cols" min="1" max="10" step="1"/></label>
+        <label><span data-i18n="b_nameplate_spec_rows">세로 칸 수</span><input type="number" id="s_rows" min="1" max="20" step="1"/></label>
+        <label><span data-i18n="b_nameplate_spec_w">칸 가로</span><input type="number" id="s_w" min="10" max="210" step="0.1"/></label>
+        <label><span data-i18n="b_nameplate_spec_h">칸 세로</span><input type="number" id="s_h" min="5" max="297" step="0.1"/></label>
+        <label><span data-i18n="b_nameplate_spec_top">위 여백</span><input type="number" id="s_top" min="0" max="100" step="0.1"/></label>
+        <label><span data-i18n="b_nameplate_spec_left">왼쪽 여백</span><input type="number" id="s_left" min="0" max="100" step="0.1"/></label>
+        <label><span data-i18n="b_nameplate_spec_gx">칸 사이 가로</span><input type="number" id="s_gx" min="0" max="50" step="0.1"/></label>
+        <label><span data-i18n="b_nameplate_spec_gy">칸 사이 세로</span><input type="number" id="s_gy" min="0" max="50" step="0.1"/></label>
+      </div>
+    </details>
+    <div class="actions">
+      <button class="btn" id="print" type="button" data-i18n="b_nameplate_btn_print">🖨 인쇄</button>
+      <button class="btn btn-ghost" id="sample" type="button" data-i18n="b_nameplate_btn_sample">예시 넣기</button>
+      <button class="btn btn-ghost" id="clear" type="button" data-i18n="b_nameplate_btn_clear">지우기</button>
+    </div>
+    <div class="meta" id="meta" role="status" aria-live="polite"></div>
+    <div id="warns"></div>
+    <div id="preview" aria-label="preview" data-i18n-aria="b_nameplate_preview_aria"></div>
+    <div class="note" data-i18n="b_nameplate_note">글자 크기는 칸 너비에 맞춰 줄마다 자동으로 줄입니다. 인쇄 창에서 용지 A4, 배율 100%(실제 크기), 여백 없음을 고르세요. 프린터마다 가장자리 인쇄 가능 영역이 달라 라벨이 조금 밀릴 수 있으니 일반 용지에 먼저 시험 인쇄해 겹쳐 보는 것을 권합니다. 모든 처리는 브라우저에서만 이루어집니다.</div>
+  </div>
+
+  <section class="toolhelp">
+    <h2>명찰·명패·라벨 만들기 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>회의·교육·행사에 쓸 명찰, 회의 탁자에 세우는 탁상 명패, 우편 발송용 주소 라벨을 명단 한 번 붙여 넣기로 A4 인쇄물로 만드는 도구입니다. 명찰은 A4 한 장에 여러 칸(2×4, 2×5, 3×6)을 나눠 소속·이름·직위를 넣고, 탁상 명패는 A4 가로 한 장을 반으로 접어 세우는 형태로 앞뒤 어느 쪽에서도 이름이 바로 보이게 위쪽을 거꾸로 찍습니다. 라벨은 칸 수·칸 크기·여백을 mm 단위로 정해 시판 라벨지에 맞춥니다. 모든 줄은 칸 너비를 넘지 않도록 글자 크기를 자동으로 줄입니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>워크숍 참가자 명찰을 명찰 케이스 크기에 맞춰 한꺼번에 뽑을 때</li>
+      <li>위원회·간담회 좌석에 놓을 접이식 명패를 인원수만큼 만들 때</li>
+      <li>안내문 발송용 주소 라벨이나 보내는 사람 라벨을 라벨지 한 장 가득 채울 때</li>
+      <li>앞 칸 몇 개를 이미 쓴 라벨지에 남은 칸부터 이어서 인쇄할 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>위쪽에서 「🪪 명찰」, 「📛 탁상 명패」, 「🏷 주소·라벨」 중 하나를 고릅니다.</li>
+      <li>「명단」에 한 줄에 한 사람씩 「이름, 소속, 직위」 순서로 붙여 넣습니다. 첫 줄에 「이름, 소속, 직위」 머리글을 넣으면 열 순서를 바꿔도 알아봅니다. 주소처럼 쉼표가 들어가는 내용은 「입력 형식」을 「빈 줄로 나눈 묶음」으로 바꾸고 사람 사이를 빈 줄로 나눕니다.</li>
+      <li>「칸 배치」에서 규격을 고릅니다. 라벨지 규격이 다르면 「세부 규격 (mm)」을 열어 칸 수, 칸 가로·세로, 위·왼쪽 여백, 칸 사이 간격을 고칩니다.</li>
+      <li>미리보기를 확인한 뒤 「🖨 인쇄」를 누르고, 인쇄 창에서 배율 100%와 여백 없음을 고릅니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>예시 명단으로 명찰 2×4를 고르면 A4 한 장에 8칸이 나오고, 칸마다 소속이 위에 작게, 이름이 가운데 가장 크게, 직위가 그 아래에 들어갑니다. 「한국○○진흥원 디지털전환본부」처럼 긴 소속은 칸 너비를 넘지 않을 만큼 글자가 작아집니다. 글자가 일정 크기 아래로 작아져야 하는 줄이 있으면 미리보기 위에 「글자가 많이 작아진 칸」 개수를 알려 주니 소속을 줄여 적는 것을 고려하세요. 미리보기에는 앞의 몇 쪽만 보이며 전체 쪽수는 위에 표시됩니다.</p>
+    <h3>주의할 점</h3>
+    <ul>
+      <li>프린터는 종이 가장자리 몇 mm를 인쇄하지 못하는 경우가 많습니다. 라벨지에 바로 찍기 전에 일반 용지에 시험 인쇄해 라벨지와 겹쳐 보세요.</li>
+      <li>미리 정해 둔 라벨 규격은 흔한 형태를 기준으로 한 값입니다. 제품마다 여백과 칸 크기가 조금씩 다르니 포장에 적힌 값으로 고쳐 쓰세요.</li>
+      <li>인쇄 창의 「머리글과 바닥글」이 켜져 있으면 날짜·주소가 함께 찍힙니다. 끄고 인쇄하세요.</li>
+      <li>명조 글꼴은 PC에 설치된 바탕체 등을 쓰므로 기기마다 모양이 다를 수 있습니다.</li>
+    </ul>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>탁상 명패는 어떻게 접나요?</dt>
+      <dd>A4 가로로 인쇄한 뒤 가운데 점선을 따라 반으로 접고, 필요하면 아래 끝을 조금 더 접어 삼각형으로 세웁니다. 「양면」을 켜 두면 앞뒤 양쪽에서 이름이 똑바로 보입니다.</dd>
+      <dt>PDF로 저장할 수 있나요?</dt>
+      <dd>인쇄 창에서 프린터를 「PDF로 저장」으로 바꾸면 PDF 파일로 받을 수 있습니다.</dd>
+      <dt>명단이 서버로 전송되나요?</dt>
+      <dd>아닙니다. 배치와 인쇄 모두 브라우저 안에서 처리됩니다.</dd>
+    </dl>
+  </section>
+</div>
+
+<script src="tool-shell.js"></script>
+<script src="csvutil.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function toast(m){ var el=$('toast'); if(!el) return; el.textContent=m; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},1600); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function fmt(k,o){ var s=t(k); for(var p in o) s=s.split('{'+p+'}').join(o[p]); return s; }
+
+  var FONTS={sans:'"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif',serif:'"Batang","바탕","AppleMyungjo","Noto Serif KR",serif'};
+  // A4 = 210×297mm. 명찰은 여백 10mm·간격 0으로 칸을 나누고, 라벨은 흔한 시판 규격 근사값(수정 가능)
+  function grid(cols,rows,margin){ var w=(210-2*margin)/cols, h=(297-2*margin)/rows; return {cols:cols,rows:rows,w:+w.toFixed(2),h:+h.toFixed(2),top:margin,left:margin,gx:0,gy:0}; }
+  var PRESETS={
+    badge:[{id:'2x4',spec:grid(2,4,10)},{id:'2x5',spec:grid(2,5,10)},{id:'3x6',spec:grid(3,6,10)},{id:'1x2',spec:grid(1,2,10)}],
+    label:[{id:'3x7',spec:{cols:3,rows:7,w:63.5,h:38.1,top:15.1,left:7.2,gx:2.5,gy:0}},
+           {id:'2x7',spec:{cols:2,rows:7,w:99.1,h:38.1,top:15.1,left:4.6,gx:2.5,gy:0}},
+           {id:'3x8',spec:{cols:3,rows:8,w:63.5,h:33.9,top:13.0,left:7.2,gx:2.5,gy:0}},
+           {id:'2x8',spec:{cols:2,rows:8,w:99.1,h:33.9,top:13.0,left:4.6,gx:2.5,gy:0}},
+           {id:'4x10',spec:{cols:4,rows:10,w:48.5,h:25.4,top:21.5,left:8.0,gx:0,gy:0}}]
+  };
+  var mode='badge';
+
+  /* ── 명단 해석 ── */
+  var HEADRE={name:/^(이름|성명|성함|name|姓名|氏名|名前)$/i,org:/^(소속|기관|부서|회사|org|organization|单位|所属|部署)$/i,title:/^(직위|직급|직책|title|position|职务|职位|役職)$/i};
+  function parseRecords(text,fmtv){
+    text=String(text||'').replace(/\r\n?/g,'\n');
+    var recs=[], cols={name:0,org:1,title:2}, header=false;
+    if(fmtv==='block'){
+      text.split(/\n\s*\n/).forEach(function(b){ var ls=b.split('\n').map(function(x){return x.trim();}).filter(Boolean); if(ls.length) recs.push(ls); });
+      return {recs:recs,cols:cols,nameIdx:-1,header:false};
+    }
+    var p=window.CSV.parse(text,{header:false}), m=p.rows.map(function(r){ return r.map(function(c){return String(c).trim();}); }).filter(function(r){ return r.some(Boolean); });
+    if(m.length){ var hits=0, cc={}; m[0].forEach(function(h,i){ for(var k in HEADRE) if(HEADRE[k].test(h)&&cc[k]==null){ cc[k]=i; hits++; } });
+      if(hits>=1&&m[0].every(function(h){ return !h||/^(이름|성명|성함|소속|기관|부서|회사|직위|직급|직책|주소|우편번호|연락처|name|org|organization|title|position|address|zip|phone|姓名|氏名|名前|单位|所属|部署|职务|职位|役職|地址|住所)$/i.test(h); })){ header=true; m=m.slice(1); cols={name:cc.name!=null?cc.name:-1,org:cc.org!=null?cc.org:-1,title:cc.title!=null?cc.title:-1}; } }
+    return {recs:m,cols:cols,nameIdx:cols.name,header:header};
+  }
+  // 레코드 → 줄 목록 [{text,role}]  role: org|name|title|line
+  function linesFor(rec,P){
+    if(mode==='label'){
+      var ni=P.nameIdx>=0?P.nameIdx:(($('fmt').value==='block')?rec.length-1:0), suf=$('suffix').value;
+      var out0=[]; rec.forEach(function(x,idx){ if(x==null||x==='') return; out0.push({text:idx===ni?x+suf:x,role:idx===ni?'name':'line'}); }); return out0;
+    }
+    var g=function(k){ var i=P.cols[k]; return i>=0&&rec[i]?rec[i]:''; };
+    var name=g('name'), org=g('org'), title=g('title');
+    if($('fmt').value==='block'){ name=rec[0]||''; org=rec[1]||''; title=rec[2]||''; }
+    var out=[]; if(org) out.push({text:org,role:'org'}); if(name) out.push({text:name,role:'name'}); if(title) out.push({text:title,role:'title'});
+    return out;
+  }
+
+  /* ── 글자 크기 맞춤 (canvas 측정, 단위 mm) ── */
+  var ctx=document.createElement('canvas').getContext('2d');
+  function widthAt1(text,weight,ls){ ctx.font=weight+' 100px '+FONTS[$('font').value]; return ctx.measureText(text).width/100+Math.max(0,Array.from(text).length-1)*ls; }
+  // maxF: 높이로 정한 최대 크기(mm), availW: 쓸 수 있는 너비(mm)
+  function fit(text,weight,maxF,availW,ls){ var w=widthAt1(text,weight,ls)||1; return Math.max(1.2,Math.min(maxF,availW*0.94/w)); }
+  var ROLE={ // [높이 비율, 굵기]
+    org:[0.15,600], name:[0.36,800], title:[0.16,600], line:[0.2,500]
+  };
+  function cellInner(lines,w,h,small){
+    var pad=Math.min(4,w*0.06), avail=w-2*pad, html='', n=lines.length;
+    lines.forEach(function(l){
+      var r=ROLE[l.role], ls=(l.role==='name'&&$('spaced').checked&&mode!=='label')?0.18:0;
+      var maxF=mode==='label'?Math.min(5.6,(h-2*pad)/Math.max(n,1)*0.78)*(l.role==='name'?1.12:1):h*r[0]*(n<3&&l.role==='name'?1.15:1);
+      var F=fit(l.text,r[1],maxF,avail,ls);
+      if(F<maxF*0.45&&F<3.2) small.n++;
+      html+='<div class="ln" style="font-size:'+F.toFixed(2)+'mm;font-weight:'+r[1]+(ls?';letter-spacing:'+ls+'em':'')+(l.role==='name'&&mode!=='label'?';margin:'+(F*0.12).toFixed(2)+'mm 0':'')+'">'+esc(l.text)+'</div>';
+    });
+    return html;
+  }
+
+  /* ── 페이지 생성 ── */
+  function spec(){ var g=function(id){ var v=parseFloat($(id).value); return isNaN(v)?0:v; };
+    return {cols:Math.max(1,Math.round(g('s_cols'))),rows:Math.max(1,Math.round(g('s_rows'))),w:Math.max(5,g('s_w')),h:Math.max(5,g('s_h')),top:g('s_top'),left:g('s_left'),gx:g('s_gx'),gy:g('s_gy')}; }
+  function buildPages(){
+    var P=parseRecords($('src').value,$('fmt').value), rep=Math.max(1,Math.min(200,parseInt($('repeat').value,10)||1));
+    var items=[]; P.recs.forEach(function(r){ var ls=linesFor(r,P); if(ls.length) for(var i=0;i<rep;i++) items.push(ls); });
+    var small={n:0}, pages=[], warns=[];
+    if(mode==='tent'){
+      var flip=$('flip').checked, fam=FONTS[$('font').value];
+      items.forEach(function(ls){
+        var half=105, inner=cellInner(ls,297-24,half*0.92,small);
+        pages.push('<div class="pg" style="width:297mm;height:210mm;font-family:'+esc(fam)+'">'
+          +'<div class="half'+(flip?' flip':'')+'" style="top:0;height:'+half+'mm">'+(flip?inner:'')+'</div>'
+          +'<div class="fold" style="top:'+half+'mm"></div>'
+          +'<div class="half" style="top:'+half+'mm;height:'+half+'mm">'+inner+'</div></div>');
+      });
+      return {pages:pages,land:true,count:items.length,small:small.n,warns:warns,records:P.recs.length,header:P.header};
+    }
+    var S=spec(), per=S.cols*S.rows, skip=mode==='label'?Math.max(0,Math.min(per-1,(parseInt($('skip').value,10)||1)-1)):0;
+    if(S.left+S.cols*S.w+(S.cols-1)*S.gx>210.05||S.top+S.rows*S.h+(S.rows-1)*S.gy>297.05) warns.push(t('b_nameplate_w_overflow'));
+    var cut=$('cut').checked, fam2=FONTS[$('font').value], slots=[], k;
+    for(k=0;k<skip;k++) slots.push(null);
+    items.forEach(function(x){ slots.push(x); });
+    for(var p=0;p*per<slots.length;p++){
+      var html='<div class="pg" style="width:210mm;height:297mm;font-family:'+esc(fam2)+'">';
+      for(k=0;k<per;k++){
+        var it=slots[p*per+k]; if(it===undefined) break;
+        var c=k%S.cols, r=Math.floor(k/S.cols), x=S.left+c*(S.w+S.gx), y=S.top+r*(S.h+S.gy);
+        html+='<div class="cell'+(cut?' cut':'')+'" style="left:'+x.toFixed(2)+'mm;top:'+y.toFixed(2)+'mm;width:'+S.w+'mm;height:'+S.h+'mm">'+(it?cellInner(it,S.w,S.h,small):'')+'</div>';
+      }
+      pages.push(html+'</div>');
+    }
+    return {pages:pages,land:false,count:items.length,small:small.n,warns:warns,records:P.recs.length,header:P.header};
+  }
+
+  /* ── UI ── */
+  function fillPreset(){
+    var list=PRESETS[mode]||[], sel=$('preset'), cur=sel.value;
+    sel.innerHTML=list.map(function(p){ return '<option value="'+p.id+'">'+esc(t('b_nameplate_preset_'+mode+'_'+p.id))+'</option>'; }).join('')+'<option value="custom">'+esc(t('b_nameplate_preset_custom'))+'</option>';
+    if(cur&&sel.querySelector('option[value="'+cur+'"]')) sel.value=cur;
+  }
+  function applyPreset(){
+    var id=$('preset').value, p=(PRESETS[mode]||[]).filter(function(x){return x.id===id;})[0]; if(!p) return;
+    var s=p.spec; $('s_cols').value=s.cols; $('s_rows').value=s.rows; $('s_w').value=s.w; $('s_h').value=s.h; $('s_top').value=s.top; $('s_left').value=s.left; $('s_gx').value=s.gx; $('s_gy').value=s.gy;
+  }
+  function setMode(m){
+    mode=m;
+    document.querySelectorAll('.modes button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.mode===m)); });
+    var show=function(id,on){ $(id).style.display=on?'':'none'; };
+    show('presetwrap',m!=='tent'); show('specbox',m!=='tent'); show('cutwrap',m!=='tent'); show('flipwrap',m==='tent');
+    show('spacewrap',m!=='label'); show('sufwrap',m==='label'); show('skipwrap',m==='label');
+    $('cut').checked=m==='badge';
+    $('srchint').textContent=t('b_nameplate_hint_'+m);
+    fillPreset(); $('preset').selectedIndex=0; applyPreset(); render();
+  }
+  var last=null;
+  function render(){
+    var R=buildPages(); last=R;
+    $('meta').textContent=R.count?fmt('b_nameplate_meta',{n:R.count,p:R.pages.length})+(R.header?' · '+t('b_nameplate_meta_header'):''):t('b_nameplate_empty');
+    var w=R.warns.slice(); if(R.small) w.push(fmt('b_nameplate_w_small',{n:R.small}));
+    $('warns').innerHTML=w.map(function(x){return '<div class="warn">⚠️ '+esc(x)+'</div>';}).join('');
+    var pv=$('preview'), avail=Math.min(pv.clientWidth-24||600,640), pw=R.land?297:210, ph=R.land?210:297;
+    var pxmm=96/25.4, sc=avail/(pw*pxmm), MAXP=3;
+    pv.innerHTML=R.pages.slice(0,MAXP).map(function(pg){ return '<div class="pvbox" style="width:'+(pw*pxmm*sc).toFixed(1)+'px;height:'+(ph*pxmm*sc).toFixed(1)+'px">'+pg.replace('class="pg" style="','class="pg" style="transform:scale('+sc.toFixed(4)+');')+'</div>'; }).join('')
+      +(R.pages.length>MAXP?'<div class="meta">'+esc(fmt('b_nameplate_more',{n:R.pages.length-MAXP}))+'</div>':'');
+    if(!R.pages.length) pv.innerHTML='<div class="meta">'+esc(t('b_nameplate_empty'))+'</div>';
+  }
+  function printNow(){
+    if(!last||!last.pages.length){ toast(t('b_nameplate_empty')); return; }
+    var css=Array.prototype.map.call(document.querySelectorAll('style'),function(s){return s.textContent;}).join('\n').match(/\/\* 인쇄 페이지 공용 스타일[\s\S]*$/);
+    var html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>'+esc(t('b_nameplate_title'))+'</title><link rel="stylesheet" href="/fonts/pretendard.css"><style>'
+      +'@page{size:A4 '+(last.land?'landscape':'portrait')+';margin:0;}html,body{margin:0;padding:0;background:#fff;}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
+      +(css?css[0]:'')+'.pg{page-break-after:always;break-after:page;}.pg:last-child{page-break-after:auto;break-after:auto;}</style></head><body>'+last.pages.join('')+'</body></html>';
+    var fr=document.createElement('iframe'); fr.setAttribute('aria-hidden','true'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(fr);
+    var d=fr.contentDocument; d.open(); d.write(html); d.close();
+    var go=function(){ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast(t('b_nameplate_toast_print_fail')); } setTimeout(function(){ fr.remove(); },60000); };
+    if(d.fonts&&d.fonts.ready) d.fonts.ready.then(function(){ setTimeout(go,50); }); else setTimeout(go,300);
+  }
+
+  document.querySelector('.modes').addEventListener('click',function(e){ var b=e.target.closest('button[data-mode]'); if(b) setMode(b.dataset.mode); });
+  var tmr; function schedule(){ clearTimeout(tmr); tmr=setTimeout(render,200); }
+  $('src').addEventListener('input',schedule);
+  ['fmt','font','cut','spaced','flip','suffix'].forEach(function(id){ $(id).addEventListener('change',render); });
+  ['repeat','skip','s_cols','s_rows','s_w','s_h','s_top','s_left','s_gx','s_gy'].forEach(function(id){ $(id).addEventListener('input',function(){ if(/^s_/.test(id)) $('preset').value='custom'; schedule(); }); });
+  $('preset').addEventListener('change',function(){ if(this.value!=='custom'){ applyPreset(); } $('specbox').open=this.value==='custom'||$('specbox').open; render(); });
+  $('print').addEventListener('click',printNow);
+  $('sample').addEventListener('click',function(){ var lb=mode==='label'; $('fmt').value=lb?'block':'line'; $('src').value=t(lb?'b_nameplate_sample_label':'b_nameplate_sample'); render(); });
+  $('clear').addEventListener('click',function(){ $('src').value=''; render(); });
+  window.addEventListener('resize',function(){ clearTimeout(tmr); tmr=setTimeout(render,150); });
+  window.onI18n=function(){ var cur=$('preset').value; fillPreset(); if(cur) $('preset').value=cur; $('srchint').textContent=t('b_nameplate_hint_'+mode); render(); };
+  window.__nameplate={parseRecords:parseRecords,buildPages:buildPages,setMode:setMode,fit:fit};
+  $('src').value=t('b_nameplate_sample');
+  setMode('badge');
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(render);   // 웹폰트 로드 후 다시 측정
+})();
+</script>
+</body>
+</html>

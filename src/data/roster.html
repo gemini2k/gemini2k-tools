@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>참석자 명부 정리 (중복 제거·연번·서명란 명부 인쇄) — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="메신저·메일로 받은 들쭉날쭉한 참석자 목록에서 이름·소속·직위·연락처를 골라 정리하고, 중복 제거·정렬·연번을 붙여 CSV·엑셀로 내려받거나 서명란이 있는 명부로 인쇄합니다. 연락처 가리기 지원. 업로드 없이 브라우저에서만 처리됩니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/roster.html"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="참석자 명부 정리 — 빛의여행(gemini2k) 도구"/>
+<meta property="og:description" content="참석자 목록 정규화·중복 제거·정렬·연번, 연락처 가리기, CSV·엑셀 저장, 서명란 명부 인쇄. 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/roster.html"/>
+<meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/>
+<link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="tools.js"></script>
+<style>
+  textarea{width:100%;min-height:180px;padding:.7rem .8rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:var(--font);font-size:.88rem;line-height:1.6;color:var(--text);resize:vertical;}
+  .lbl{display:block;font-weight:700;font-size:.85rem;margin:0 0 .3rem;}
+  .opts{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem;align-items:center;margin:.7rem 0;font-size:.85rem;}
+  .opts label{display:inline-flex;gap:.35rem;align-items:center;font-weight:600;}
+  .opts label>span{white-space:nowrap;}
+  .opts select,.opts input[type=text],.opts input[type=number]{padding:.45rem .55rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.85rem;}
+  .opts input.num{width:4.5rem;}
+  .opts input.wide{width:min(18rem,100%);}
+  fieldset{border:1px solid var(--border);border-radius:10px;padding:.4rem .8rem .2rem;margin:.8rem 0;}
+  legend{font-weight:800;font-size:.85rem;padding:0 .3rem;}
+  .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0;}
+  .meta{font-size:.84rem;color:var(--muted);margin:.4rem 0;}
+  .tblwrap{overflow-x:auto;margin-top:.5rem;}
+  table.res{width:100%;border-collapse:collapse;font-size:.86rem;}
+  table.res th,table.res td{border:1px solid var(--border);padding:.4rem .55rem;text-align:left;overflow-wrap:anywhere;}
+  table.res th{background:var(--surface-2);text-align:center;white-space:nowrap;}
+  table.res td.c{text-align:center;white-space:nowrap;}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;padding:.05rem .4rem;border-radius:6px;background:var(--accent-soft);color:var(--accent);margin-left:.3rem;white-space:nowrap;}
+  .note{margin-top:1.1rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "참석자 명부 정리",
+  "description": "들쭉날쭉한 참석자 목록을 이름·소속·직위·연락처로 정리하고 중복 제거·정렬·연번, 연락처 가리기, CSV·엑셀 저장, 서명란 명부 인쇄를 합니다. 브라우저에서만 처리.",
+  "url": "https://gemini2k.co.kr/roster.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "publisher": { "@type": "Organization", "name": "빛의여행(gemini2k) 도구", "url": "https://gemini2k.co.kr/" }
+}
+</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:900px;">
+  <h1 data-i18n="b_roster_title">참석자 명부 정리</h1>
+  <p class="sub" data-i18n="b_roster_sub">메신저·메일로 받은 들쭉날쭉한 참석자 목록에서 이름·소속·직위·연락처를 골라 정리하고, 중복을 지운 뒤 연번을 붙여 명부로 만듭니다.</p>
+
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_roster_howto_title">사용 방법</b><ol>
+    <li data-i18n="b_roster_howto_1">참석자 목록을 한 줄에 한 명씩 붙여 넣습니다 (쉼표·탭·괄호 섞여도 됨)</li>
+    <li data-i18n="b_roster_howto_2">중복 판단 기준과 정렬, 연락처 가리기를 고릅니다</li>
+    <li data-i18n="b_roster_howto_3">CSV·엑셀로 저장하거나 서명란이 있는 명부를 인쇄합니다</li>
+  </ol></div></div>
+
+  <div class="card">
+    <label class="lbl" for="src" data-i18n="b_roster_label_src">참석자 목록</label>
+    <textarea id="src" spellcheck="false" data-i18n-ph="b_roster_ph_src" placeholder="홍길동, 기획조정실, 주무관, 010-1234-5678"></textarea>
+    <div class="opts">
+      <label><span data-i18n="b_roster_opt_dedup">중복 기준</span>
+        <select id="dedup"><option value="np" data-i18n="b_roster_dedup_np">이름+연락처 (없으면 이름+소속)</option><option value="no" data-i18n="b_roster_dedup_no">이름+소속</option><option value="n" data-i18n="b_roster_dedup_n">이름만</option><option value="off" data-i18n="b_roster_dedup_off">중복 제거 안 함</option></select></label>
+      <label><span data-i18n="b_roster_opt_sort">정렬</span>
+        <select id="sort"><option value="input" data-i18n="b_roster_sort_input">입력 순서</option><option value="name" data-i18n="b_roster_sort_name">이름 가나다순</option><option value="org" data-i18n="b_roster_sort_org">소속 → 이름순</option></select></label>
+      <label><input type="checkbox" id="mask"/> <span data-i18n="b_roster_opt_mask">연락처 가운데 가리기</span></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="print" type="button" data-i18n="b_roster_btn_print">🖨 서명란 명부 인쇄</button>
+      <button class="btn btn-ghost" id="dlcsv" type="button" data-i18n="b_roster_btn_csv">CSV 저장</button>
+      <button class="btn btn-ghost" id="dlxlsx" type="button" data-i18n="b_roster_btn_xlsx">엑셀 저장</button>
+      <button class="btn btn-ghost" id="copy" type="button" data-i18n="b_roster_btn_copy">📋 표 복사</button>
+      <button class="btn btn-ghost" id="sample" type="button" data-i18n="b_roster_btn_sample">예시 넣기</button>
+      <button class="btn btn-ghost" id="clear" type="button" data-i18n="b_roster_btn_clear">지우기</button>
+    </div>
+    <fieldset>
+      <legend data-i18n="b_roster_print_legend">인쇄 명부 설정</legend>
+      <div class="opts">
+        <label><span data-i18n="b_roster_p_title">제목</span> <input type="text" class="wide" id="ptitle" data-i18n-ph="b_roster_p_title_ph" placeholder="○○ 회의 참석자 명부"/></label>
+        <label><span data-i18n="b_roster_p_when">일시</span> <input type="text" id="pwhen" data-i18n-ph="b_roster_p_when_ph" placeholder="2026. 12. 3.(목) 14:00"/></label>
+        <label><span data-i18n="b_roster_p_where">장소</span> <input type="text" id="pwhere" data-i18n-ph="b_roster_p_where_ph" placeholder="본관 3층 회의실"/></label>
+      </div>
+      <div class="opts">
+        <label><input type="checkbox" id="pphone" checked/> <span data-i18n="b_roster_p_phone">연락처 열 넣기</span></label>
+        <label><span data-i18n="b_roster_p_blank">빈 줄 추가</span> <input class="num" type="number" id="pblank" min="0" max="50" value="3"/></label>
+      </div>
+    </fieldset>
+    <div class="meta" id="meta" role="status" aria-live="polite"></div>
+    <div class="tblwrap" id="out"></div>
+    <div class="note" data-i18n="b_roster_note">이름·소속·직위·연락처는 글자 모양으로 추정합니다(휴대전화·일반전화 번호, 흔히 쓰는 직위 이름, 2~4글자 한글 이름). 첫 줄에 「이름, 소속, 직위, 연락처」 같은 머리글이 있으면 그 순서를 그대로 씁니다. 개인정보가 담긴 명부는 사용 목적이 끝나면 파기하세요. 모든 처리는 브라우저에서만 이루어집니다.</div>
+  </div>
+
+  <section class="toolhelp">
+    <h2>참석자 명부 정리 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>회의·교육·행사 참석자 명단을 여러 곳에서 받아 합치면 「홍길동 주무관(기획조정실) 010 1234 5678」, 「기획조정실/김철수/사무관」처럼 형식이 제각각입니다. 이 도구는 줄마다 쉼표·탭·빗금·괄호·두 칸 이상 공백으로 칸을 나누고, 전화번호·이메일·직위·이름을 글자 모양으로 알아낸 뒤 남은 글자를 소속으로 봅니다. 전화번호는 010-1234-5678 꼴로 맞추고, 같은 사람이 두 번 들어간 줄은 하나로 합치며, 정렬 후 연번을 붙입니다. 결과는 CSV·엑셀로 저장하거나 서명란이 있는 A4 명부로 바로 인쇄할 수 있습니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>부서별로 메신저로 받은 참석 회신을 모아 회의 참석자 명부를 만들 때</li>
+      <li>교육 신청 명단에서 두 번 신청한 사람을 지우고 소속별로 정렬할 때</li>
+      <li>행사 당일 받을 서명부를 빈 줄 몇 개와 함께 인쇄할 때</li>
+      <li>외부에 공유할 명단에서 휴대전화 번호 가운데 자리를 가릴 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>「참석자 목록」에 한 줄에 한 명씩 붙여 넣습니다. 엑셀에서 복사한 표라면 첫 줄 머리글(이름·소속·직위·연락처)까지 함께 넣으면 열 순서를 그대로 따릅니다.</li>
+      <li>「중복 기준」을 고릅니다. 기본값은 이름과 연락처가 같으면 같은 사람으로 보고, 연락처가 없는 줄은 이름과 소속으로 비교합니다.</li>
+      <li>「정렬」에서 입력 순서·이름 가나다순·소속별을 고르고, 필요하면 「연락처 가운데 가리기」를 켭니다.</li>
+      <li>인쇄할 때는 「인쇄 명부 설정」에 제목·일시·장소를 적고, 현장 추가 참석자를 위한 빈 줄 수를 정한 뒤 「🖨 서명란 명부 인쇄」를 누릅니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>예시를 넣으면 7줄이 6명으로 정리됩니다. 「홍길동」이 같은 번호로 두 번 들어 있어 한 줄로 합쳐지고, 「중복 1」로 표시됩니다. 합칠 때는 먼저 나온 줄을 남기되 비어 있던 칸(예: 직위)은 뒤 줄 값으로 채웁니다. 이름은 같은데 소속이 다른 사람은 지우지 않고 「동명이인?」 표시만 붙이므로 직접 확인하세요. 표 위에는 입력 줄 수, 정리된 인원, 지운 중복 수가 나옵니다.</p>
+    <h3>주의할 점</h3>
+    <ul>
+      <li>이름과 소속은 추정입니다. 「기획과장」처럼 소속과 직위가 붙어 있으면 나누지 못하고 소속으로 들어가니 결과 표를 확인하세요.</li>
+      <li>직위는 주무관·사무관·과장·팀장·교수·대리처럼 자주 쓰는 이름 목록으로 알아봅니다. 목록에 없는 직위는 소속에 붙을 수 있습니다.</li>
+      <li>「연락처 가운데 가리기」는 화면·CSV·엑셀·인쇄 모두에 적용됩니다. 원래 번호가 필요하면 끄고 저장하세요.</li>
+      <li>인쇄할 때는 브라우저 인쇄 창에서 용지 A4, 배율 100%를 권장합니다.</li>
+    </ul>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>이메일 주소도 정리되나요?</dt>
+      <dd>이메일이 있으면 따로 알아내 「이메일」 열을 만들고, CSV·엑셀에도 함께 저장합니다. 인쇄 명부에는 넣지 않습니다.</dd>
+      <dt>명단이 서버에 저장되나요?</dt>
+      <dd>아닙니다. 정리·저장·인쇄 모두 브라우저 안에서 처리되며 어디로도 전송되지 않습니다.</dd>
+    </dl>
+  </section>
+</div>
+
+<script src="tool-shell.js"></script>
+<script src="csvutil.js"></script>
+<script src="/vendor/xlsx-0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function toast(m){ var el=$('toast'); if(!el) return; el.textContent=m; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},1600); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function fmt(k,o){ var s=t(k); for(var p in o) s=s.split('{'+p+'}').join(o[p]); return s; }
+
+  /* ── 인식 규칙 ── */
+  var TITLES=('장관 차관 실장 국장 과장 팀장 계장 부장 차장 대리 주임 사원 주무관 사무관 서기관 부이사관 이사관 연구관 연구사 지도관 지도사 '
+    +'기술서기관 공업사무관 행정관 정책관 심의관 기획관 담당관 대변인 비서관 보좌관 조사관 감사관 주사 주사보 서기 서기보 '
+    +'교수 부교수 조교수 겸임교수 초빙교수 명예교수 강사 교사 교감 교장 연구원 선임연구원 책임연구원 수석연구원 전임연구원 연구위원 '
+    +'대표 대표이사 이사 상무 전무 부사장 사장 회장 부회장 고문 감사 위원 위원장 부위원장 간사 소장 원장 부원장 센터장 본부장 처장 '
+    +'단장 관장 지점장 점장 실무관 전문관 전문위원 수석 책임 선임 매니저 프로 팀원 인턴 의원 시장 군수 구청장 도지사 국장대리 과장대리').split(' ')
+    .sort(function(a,b){return b.length-a.length;});
+  var TSET={}; TITLES.forEach(function(x){TSET[x]=1;});
+  var RE_PHONE=/(?:\+?82[-.\s]?)?\(?0?(?:1[016789]|2|[3-6][1-5]|70|50\d?)\)?[-.\s]?\d{3,4}[-.\s]?\d{4}/;
+  var RE_MAIL=/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+  var RE_ORGSUF=/(부|처|청|과|팀|국|실|센터|본부|위원회|공단|공사|재단|학교|대학교|대학|연구원|연구소|협회|조합|㈜|회사|은행|병원|사무소|지사|지청|청사)$/;
+  var HEAD={name:/^(이름|성명|성함|name|姓名|氏名)$/i,org:/^(소속|부서|기관|회사|소속기관|org|organization|department|单位|所属|部署)$/i,title:/^(직위|직급|직책|title|position|职务|职位|役職)$/i,phone:/^(연락처|전화|전화번호|휴대폰|휴대전화|핸드폰|phone|mobile|tel|联系方式|电话|手机|連絡先|電話)$/i,email:/^(이메일|메일|e-?mail|邮箱|メール)$/i};
+
+  function normPhone(s){
+    var d=String(s).replace(/\D/g,''); if(!d) return '';
+    if(/^82/.test(d)&&d.length>=11) d='0'+d.slice(2);
+    if(/^1[016789]/.test(d)&&(d.length===10||d.length===9)) d='0'+d;
+    if(/^01[016789]/.test(d)){ if(d.length===11) return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7); if(d.length===10) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6); }
+    if(/^02/.test(d)){ if(d.length===10) return '02-'+d.slice(2,6)+'-'+d.slice(6); if(d.length===9) return '02-'+d.slice(2,5)+'-'+d.slice(5); }
+    if(/^0\d{2}/.test(d)){ if(d.length===11) return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7); if(d.length===10) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6); }
+    return s.trim();
+  }
+  function maskPhone(p){ var m=String(p).match(/^(\d{2,3})-(\d{3,4})-(\d{4})$/); return m?m[1]+'-'+m[2].replace(/\d/g,'*')+'-'+m[3]:String(p).replace(/\d(?=\d{4})/g,'*'); }
+  function protect(s){ return s.replace(/\(\s*주\s*\)/g,'㈜').replace(/\(\s*재\s*\)/g,'㈶').replace(/\(\s*사\s*\)/g,'㈳'); }
+  function splitStrong(line){ return line.split(/\t|,|，|;|\||\s{2,}/).map(function(x){return x.trim();}).filter(Boolean); }
+  function splitLine(line){
+    var s=protect(line).replace(/[()（）\[\]【】]/g,' , ').replace(/\s\/\s|\/(?=\S)/g,' , ');
+    // "홍 길 동" 처럼 띄어 쓴 세 글자 이름 붙이기
+    s=s.replace(/(^|[\s,])([가-힣])\s([가-힣])\s([가-힣])(?=[\s,]|$)/g,'$1$2$3$4');
+    var parts=splitStrong(s);
+    if(parts.length<=1) parts=s.split(/[\s,]+/).filter(Boolean);
+    return parts;
+  }
+  function blank(){ return {name:'',org:'',title:'',phone:'',email:''}; }
+  // 줄 전체에서 전화번호·이메일을 먼저 떼어 낸 뒤(010 1234 5678 처럼 띄어 쓴 번호 보호) 칸을 나눈다
+  function classifyLine(line){
+    var r=blank(), s=String(line), m;
+    if((m=s.match(RE_PHONE))&&m[0].replace(/\D/g,'').length>=9){ r.phone=normPhone(m[0]); s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length); }
+    if((m=s.match(RE_MAIL))){ r.email=m[0]; s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length); }
+    s=s.replace(/(휴대폰|휴대전화|핸드폰|연락처|전화|이메일|메일|e-?mail|tel|hp|mobile)\s*[:：]/ig,' ').replace(/\(\s*\)|（\s*）/g,' ');
+    return classify(splitLine(s),r);
+  }
+  function classify(parts,r0){
+    var r=r0||blank(), rest=[];
+    parts.forEach(function(p){
+      p=p.replace(/님$/,'').trim(); if(!p) return;
+      var m;
+      if(!r.phone&&(m=p.match(RE_PHONE))&&p.replace(/\D/g,'').length>=9){ r.phone=normPhone(m[0]); p=(p.slice(0,m.index)+' '+p.slice(m.index+m[0].length)).replace(/(휴대폰|휴대전화|핸드폰|연락처|전화|tel|hp|mobile)\s*[:：]?/ig,'').trim(); if(!p) return; }
+      if(!r.email&&(m=p.match(RE_MAIL))){ r.email=m[0]; p=(p.slice(0,m.index)+' '+p.slice(m.index+m[0].length)).replace(/(이메일|메일|e-?mail)\s*[:：]?/ig,'').trim(); if(!p) return; }
+      // 토큰 안에 공백이 있으면 낱말 단위로 직위·이름을 떼어 본다
+      var words=p.split(/\s+/), keep=[];
+      words.forEach(function(w){
+        if(!r.title&&TSET[w]){ r.title=w; return; }
+        keep.push(w);
+      });
+      if(keep.length) rest.push(keep.join(' '));
+    });
+    // 이름: 2~4글자 한글이면서 소속 꼬리말이 아닌 첫 토큰 → 없으면 2~4글자 한글 첫 토큰 → 영문 이름
+    var idx=-1, i;
+    for(i=0;i<rest.length;i++){ if(/^[가-힣]{2,4}$/.test(rest[i])&&!RE_ORGSUF.test(rest[i])){ idx=i; break; } }
+    if(idx<0) for(i=0;i<rest.length;i++){ var ws=rest[i].split(' '); for(var j=0;j<ws.length;j++) if(/^[가-힣]{2,4}$/.test(ws[j])&&!RE_ORGSUF.test(ws[j])){ r.name=ws[j]; ws.splice(j,1); rest[i]=ws.join(' '); idx=-2; break; } if(idx===-2) break; }
+    if(idx>=0){ r.name=rest[idx]; rest.splice(idx,1); }
+    if(!r.name){ for(i=0;i<rest.length;i++) if(/^[A-Za-z][A-Za-z.'\- ]{1,40}$/.test(rest[i])){ r.name=rest[i]; rest.splice(i,1); break; } }
+    if(!r.title){ for(i=0;i<rest.length;i++){ for(var k=0;k<TITLES.length;k++){ var tt=TITLES[k]; if(rest[i].length>tt.length&&rest[i].slice(-tt.length)===tt&&/\s$/.test(rest[i].slice(0,-tt.length))){ r.title=tt; rest[i]=rest[i].slice(0,-tt.length).trim(); break; } } if(r.title) break; } }
+    r.org=rest.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+    return r;
+  }
+  function parse(text){
+    var lines=String(text||'').replace(/\r\n?/g,'\n').split('\n').filter(function(l){return l.trim();});
+    var people=[], map=null;
+    if(lines.length){
+      var hp=splitStrong(lines[0]), hits=0, mm={};
+      hp.forEach(function(h,i){ for(var k in HEAD) if(HEAD[k].test(h.trim())&&mm[k]==null){ mm[k]=i; hits++; } });
+      if(hits>=2){ map=mm; lines=lines.slice(1); }
+    }
+    lines.forEach(function(l){
+      var r;
+      if(map){ var c=splitStrong(protect(l)); r=blank(); for(var k in map){ r[k]=(c[map[k]]||'').trim(); } r.phone=r.phone?normPhone(r.phone):''; r.name=r.name.replace(/\s+/g,''); }
+      else r=classifyLine(l.trim());
+      r.src=l.trim(); people.push(r);
+    });
+    return {people:people,header:!!map,lines:lines.length};
+  }
+  function keyOf(p,mode){
+    var n=p.name.replace(/\s+/g,'').toLowerCase(), o=p.org.replace(/\s+/g,'').toLowerCase();
+    if(mode==='n') return n;
+    if(mode==='no') return n+'|'+o;
+    return p.phone?n+'|#'+p.phone.replace(/\D/g,''):n+'|'+o;
+  }
+  function process(text,opt){
+    var P=parse(text), list=[], idx={}, removed=0;
+    P.people.forEach(function(p){
+      if(!p.name&&!p.org&&!p.phone&&!p.email) return;
+      if(opt.dedup!=='off'&&p.name){
+        var k=keyOf(p,opt.dedup);
+        if(idx[k]!=null){ var q=list[idx[k]]; ['org','title','phone','email'].forEach(function(f){ if(!q[f]&&p[f]) q[f]=p[f]; }); q.dup=(q.dup||0)+1; removed++; return; }
+        idx[k]=list.length;
+      }
+      p.order=list.length; list.push(p);
+    });
+    var coll=function(a,b){ return a.localeCompare(b,'ko',{numeric:true}); };
+    if(opt.sort==='name') list.sort(function(a,b){ return coll(a.name,b.name)||a.order-b.order; });
+    else if(opt.sort==='org') list.sort(function(a,b){ return coll(a.org,b.org)||coll(a.name,b.name)||a.order-b.order; });
+    var orgsByName={}; list.forEach(function(p){ if(!p.name) return; (orgsByName[p.name]=orgsByName[p.name]||{})[p.org]=1; });
+    list.forEach(function(p,i){ p.no=i+1; p.homonym=p.name&&Object.keys(orgsByName[p.name]).length>1; });
+    return {list:list,removed:removed,lines:P.lines,header:P.header};
+  }
+
+  /* ── 화면 ── */
+  var R=null;
+  function opt(){ return {dedup:$('dedup').value,sort:$('sort').value,mask:$('mask').checked}; }
+  function ph(p){ return p.phone?($('mask').checked?maskPhone(p.phone):p.phone):''; }
+  function hasEmail(){ return R&&R.list.some(function(p){return p.email;}); }
+  function cols(){ var c=['no','org','title','name','phone']; if(hasEmail()) c.push('email'); return c; }
+  function val(p,c){ return c==='phone'?ph(p):c==='no'?p.no:p[c]; }
+  function render(){
+    if(!$('src').value.trim()){ R=null; $('out').innerHTML=''; $('meta').textContent=''; return; }
+    R=process($('src').value,opt());
+    $('meta').textContent=fmt('b_roster_meta',{lines:R.lines,n:R.list.length,d:R.removed})+(R.header?' · '+t('b_roster_meta_header'):'');
+    var C=cols();
+    var h='<table class="res"><thead><tr>'+C.map(function(c){return '<th scope="col">'+esc(t('b_roster_th_'+c))+'</th>';}).join('')+'</tr></thead><tbody>';
+    R.list.forEach(function(p){
+      h+='<tr>'+C.map(function(c){
+        var v=esc(val(p,c));
+        if(c==='name'){ if(p.dup) v+='<span class="tag">'+esc(fmt('b_roster_tag_dup',{n:p.dup}))+'</span>'; if(p.homonym) v+='<span class="tag">'+esc(t('b_roster_tag_homonym'))+'</span>'; }
+        return '<td'+(c==='no'||c==='phone'?' class="c"':'')+'>'+v+'</td>';
+      }).join('')+'</tr>';
+    });
+    $('out').innerHTML=h+'</tbody></table>';
+  }
+  function matrix(){ var C=cols(); return [C.map(function(c){return t('b_roster_th_'+c);})].concat(R.list.map(function(p){ return C.map(function(c){ return val(p,c); }); })); }
+  function need(){ if(!R||!R.list.length){ toast(t('b_roster_toast_empty')); return false; } return true; }
+  function save(blob,name){ var url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(url);a.remove();},150); }
+
+  function printSheet(){
+    if(!need()) return;
+    var withPh=$('pphone').checked, blanks=Math.max(0,Math.min(50,parseInt($('pblank').value,10)||0));
+    var title=$('ptitle').value.trim()||t('b_roster_p_title_def'), when=$('pwhen').value.trim(), where=$('pwhere').value.trim();
+    var C=['no','org','title','name']; if(withPh) C.push('phone'); C.push('sign');
+    var W={no:'7%',org:withPh?'25%':'33%',title:'13%',name:'15%',phone:'18%',sign:withPh?'22%':'32%'};
+    var rows=R.list.map(function(p){ return '<tr>'+C.map(function(c){ return '<td class="'+c+'">'+(c==='sign'?'':esc(val(p,c)))+'</td>'; }).join('')+'</tr>'; });
+    for(var i=0;i<blanks;i++) rows.push('<tr>'+C.map(function(c){ return '<td class="'+c+'">'+(c==='no'?(R.list.length+i+1):'')+'</td>'; }).join('')+'</tr>');
+    var info=[]; if(when) info.push('<span><b>'+esc(t('b_roster_p_when'))+'</b> '+esc(when)+'</span>'); if(where) info.push('<span><b>'+esc(t('b_roster_p_where'))+'</b> '+esc(where)+'</span>');
+    var html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="/fonts/pretendard.css"><style>'
+      +'@page{size:A4 portrait;margin:15mm 12mm;}*{box-sizing:border-box;}body{margin:0;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;color:#000;background:#fff;}'
+      +'h1{font-size:18pt;text-align:center;margin:0 0 6mm;letter-spacing:.05em;}.info{display:flex;gap:10mm;justify-content:flex-end;font-size:10.5pt;margin:0 0 3mm;}'
+      +'table{width:100%;border-collapse:collapse;font-size:10.5pt;}th,td{border:1px solid #000;padding:0 2mm;height:11mm;text-align:center;}th{background:#eee;height:9mm;font-weight:700;}'
+      +'td.org{text-align:left;}thead{display:table-header-group;}tr{page-break-inside:avoid;}'
+      +'</style></head><body><h1>'+esc(title)+'</h1>'+(info.length?'<div class="info">'+info.join('')+'</div>':'')
+      +'<table><colgroup>'+C.map(function(c){return '<col style="width:'+W[c]+'">';}).join('')+'</colgroup><thead><tr>'+C.map(function(c){return '<th>'+esc(t('b_roster_th_'+c))+'</th>';}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></body></html>';
+    var fr=document.createElement('iframe'); fr.setAttribute('aria-hidden','true'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(fr);
+    var d=fr.contentDocument; d.open(); d.write(html); d.close();
+    var go=function(){ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast(t('b_roster_toast_print_fail')); } setTimeout(function(){ fr.remove(); },60000); };
+    if(d.fonts&&d.fonts.ready) d.fonts.ready.then(function(){ setTimeout(go,50); }); else setTimeout(go,300);
+  }
+
+  var tmr; $('src').addEventListener('input',function(){ clearTimeout(tmr); tmr=setTimeout(render,250); });
+  ['dedup','sort','mask'].forEach(function(id){ $(id).addEventListener('change',render); });
+  $('print').addEventListener('click',printSheet);
+  $('dlcsv').addEventListener('click',function(){ if(need()) save(new Blob(['﻿'+window.CSV.toText(matrix())],{type:'text/csv;charset=utf-8'}),'roster.csv'); });
+  $('dlxlsx').addEventListener('click',function(){
+    if(!need()) return; if(!window.XLSX){ toast(t('b_roster_toast_xlsx_fail')); return; }
+    var m=matrix().map(function(r){ return r.map(function(c){ return typeof c==='number'?c:window.CSV.guard(c); }); });
+    var ws=XLSX.utils.aoa_to_sheet(m); ws['!cols']=cols().map(function(c){ return {wch:{no:6,org:28,title:12,name:10,phone:16,email:26}[c]||12}; });
+    var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'roster'); XLSX.writeFile(wb,'roster.xlsx');
+  });
+  $('copy').addEventListener('click',function(){
+    if(!need()) return;
+    var tsv=matrix().map(function(r){ return r.map(function(c){ return window.CSV.guard(String(c)).replace(/[\t\r\n]+/g,' '); }).join('\t'); }).join('\n');
+    navigator.clipboard.writeText(tsv).then(function(){toast(t('b_roster_toast_copied'));},function(){toast(t('b_roster_toast_copy_fail'));});
+  });
+  $('sample').addEventListener('click',function(){ $('src').value=t('b_roster_sample'); render(); });
+  $('clear').addEventListener('click',function(){ $('src').value=''; render(); });
+  window.onI18n=render;
+  window.__roster={parse:parse,process:process,classify:classify,classifyLine:classifyLine,splitLine:splitLine,normPhone:normPhone,maskPhone:maskPhone};
+  $('src').value=t('b_roster_sample'); render();
+})();
+</script>
+</body>
+</html>
