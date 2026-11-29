@@ -56,6 +56,9 @@ button{font-family:inherit;cursor:pointer;}
 .top nav{flex-wrap:wrap;justify-content:flex-end;min-width:0;}
 .logo{min-width:0;}
 #langsel{max-width:150px;}
+.top nav{flex-wrap:nowrap;}
+@media(max-width:470px){ .top nav a.acct-btn{max-width:6.5rem;padding:.3rem .5rem;} }
+@media(max-width:420px){ .top nav .nav-sep, .top nav a[data-i18n="nav.blog"]{display:none;} }
 @media(max-width:560px){ .logo{font-size:.98rem;} .top nav{gap:.55rem;} .top-in{gap:.6rem;padding:.7rem 1rem;} }
 @media(max-width:470px){ .logo-t{display:none;} #langsel{max-width:120px;} }
 
