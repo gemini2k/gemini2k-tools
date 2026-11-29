@@ -8,13 +8,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
 <meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
-<title>텍스트 비교 (diff) — 빛의여행(gemini2k) 도구</title>
-<meta name="description" content="두 텍스트의 차이를 줄 단위로 비교합니다. 추가·삭제된 줄을 색으로 표시. 문서 버전 비교, 코드 변경 확인. 업로드 없이 브라우저에서만 처리."/>
+<title>텍스트 비교 (diff) — 줄·단어·글자 단위 — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="두 텍스트의 차이를 줄·단어·글자 단위로 비교합니다. 줄 단위는 추가·삭제된 줄을, 단어·글자 단위는 문장 안의 바뀐 부분을 한 흐름에 색으로 표시. 코드·설정 변경 확인, 문서 교정·버전 비교. 업로드 없이 브라우저에서만 처리."/>
 <link rel="canonical" href="https://gemini2k.co.kr/diff.html"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
-<meta property="og:title" content="텍스트 비교 (diff) — 빛의여행(gemini2k) 도구"/>
-<meta property="og:description" content="두 텍스트의 차이를 줄 단위로 비교하고 색으로 표시. 브라우저에서만 처리."/>
+<meta property="og:title" content="텍스트 비교 (diff) — 줄·단어·글자 단위 — 빛의여행(gemini2k) 도구"/>
+<meta property="og:description" content="두 텍스트의 차이를 줄·단어·글자 단위로 비교하고 색으로 표시(jsdiff). 브라우저에서만 처리."/>
 <meta property="og:url" content="https://gemini2k.co.kr/diff.html"/>
 <meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
 <link rel="stylesheet" href="/fonts/pretendard.css"/>
@@ -40,6 +40,12 @@
   .note{margin-top:1.1rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
   :root[data-theme="dark"] .dl.add{background:#10291f;} :root[data-theme="dark"] .dl.add .gut{color:#8fdcb8;}
   :root[data-theme="dark"] .dl.del{background:#3a1a16;} :root[data-theme="dark"] .dl.del .gut{color:#f4a99c;}
+  .opts select{margin-left:.35rem;padding:.2rem .4rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;}
+  .diff.inline{padding:.8rem .9rem;line-height:1.9;white-space:pre-wrap;word-break:break-word;color:var(--text);}
+  .diff.inline ins{background:rgba(34,197,94,.22);text-decoration:none;border-radius:3px;}
+  .diff.inline del{background:rgba(239,68,68,.22);text-decoration:line-through;border-radius:3px;}
+  .note .attr{display:block;margin-top:.4rem;}
+  @media(max-width:600px){.io{grid-template-columns:1fr;}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
 <script type="application/ld+json">
@@ -47,7 +53,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "텍스트 비교 (diff)",
-  "description": "두 텍스트의 차이를 줄 단위로 비교합니다. 추가·삭제된 줄을 색으로 표시. 문서 버전 비교, 코드 변경 확인. 업로드 없이 브라우저에서만 처리.",
+  "description": "두 텍스트의 차이를 줄·단어·글자 단위로 비교합니다. 줄 단위는 추가·삭제된 줄을, 단어·글자 단위는 문장 안의 바뀐 부분을 한 흐름에 색으로 표시. 코드·설정 변경 확인, 문서 교정·버전 비교. 업로드 없이 브라우저에서만 처리.",
   "url": "https://gemini2k.co.kr/diff.html",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Web",
@@ -70,7 +76,7 @@
 
 <div class="toolwrap">
   <h1 data-i18n="b_diff_title">텍스트 비교 (diff)</h1>
-  <p class="sub" data-i18n="b_diff_sub">두 글을 줄 단위로 비교해 추가·삭제된 부분을 색으로 보여 줍니다. 문서 버전, 코드 변경 확인에.</p>
+  <p class="sub" data-i18n="b_diff_sub_units">두 글을 줄·단어·글자 단위로 비교해 추가·삭제된 부분을 색으로 보여 줍니다. 코드·설정 파일은 줄 단위, 문장 교정은 단어·글자 단위가 편합니다.</p>
 
   <div class="card">
     <div class="io">
@@ -78,40 +84,45 @@
       <div class="fld"><label for="b" data-i18n="b_diff_label_b">비교 (B)</label><textarea id="b" data-i18n-ph="b_diff_ph_b" placeholder="비교할 텍스트"></textarea></div>
     </div>
     <div class="opts">
+      <label><span data-i18n="b_diffwords_label_unit">단위</span> <select id="unit"><option value="line" data-i18n="b_diff_opt_line" selected>줄</option><option value="words" data-i18n="b_diffwords_opt_words">단어</option><option value="chars" data-i18n="b_diffwords_opt_chars">글자</option></select></label>
       <label><input id="trim" type="checkbox" checked/> <span data-i18n="b_diff_opt_trim">줄 끝 공백 무시</span></label>
       <label><input id="ignorecase" type="checkbox"/> <span data-i18n="b_diff_opt_ignorecase">대소문자 무시</span></label>
     </div>
     <div class="row"><button class="btn" id="run" data-i18n="b_diff_btn_run">비교하기</button></div>
     <div class="summary" id="summary" style="display:none;"></div>
     <div class="diff" id="diff" style="display:none;"></div>
-    <div class="note" data-i18n="b_diff_note">
-      줄(line) 단위로 가장 긴 공통 부분(LCS)을 찾아 차이를 표시합니다. 초록(+)은 B에만 있는 줄, 빨강(−)은 A에만 있는 줄입니다. 모든 비교는 브라우저에서만 이루어지며 입력은 전송되지 않습니다.
+    <div class="note">
+      <span data-i18n="b_diff_note_units">줄 단위는 가장 긴 공통 부분(LCS)으로 줄을 맞춰 초록(+)은 B에만 있는 줄, 빨강(−)은 A에만 있는 줄로 표시합니다. 단어·글자 단위는 한 흐름의 글 안에서 추가된 부분은 초록 배경, 삭제된 부분은 빨간 배경과 취소선으로 표시합니다. 모든 비교는 브라우저에서만 이루어지며 입력은 전송되지 않습니다.</span>
+      <span class="attr" data-i18n-html="b_diffwords_note">오픈소스 <b>jsdiff</b>(BSD-3, <a href="https://github.com/kpdecker/jsdiff" target="_blank" rel="noopener">kpdecker/jsdiff</a>)를 자체 호스팅합니다. 모든 처리는 브라우저에서만 이루어집니다.</span>
     </div>
   </div>
   <section class="toolhelp">
     <h2>텍스트 비교(diff) 사용 안내</h2>
     <h3>무엇을 하는 도구인가</h3>
-    <p>두 텍스트를 줄 단위로 나눈 뒤 최장 공통 부분열(LCS)을 구해, A에만 있는 줄은 빨강(−), B에만 있는 줄은 초록(+), 양쪽에 같은 줄은 그대로 보여 줍니다. 결과 위에는 추가·삭제·같은 줄 수가 요약됩니다. 별도 라이브러리 없이 페이지 안의 짧은 스크립트로 계산합니다.</p>
+    <p>두 텍스트를 <b>줄</b>, <b>단어</b>, <b>글자</b> 세 가지 단위 중 하나로 비교합니다. 줄 단위는 페이지 안의 짧은 스크립트로 최장 공통 부분열(LCS)을 구해 A에만 있는 줄은 빨강(−), B에만 있는 줄은 초록(+)으로 한 줄씩 보여 줍니다. 단어·글자 단위는 자체 호스팅한 jsdiff 5의 <code>diffWords</code>·<code>diffChars</code>로 계산해, 글 전체를 한 흐름으로 보여 주면서 삭제된 부분은 빨간 배경과 취소선, 추가된 부분은 초록 배경으로 표시합니다.</p>
     <h3>언제 쓰나</h3>
     <ul>
-      <li>운영 서버와 개발 서버의 설정 파일(nginx.conf, application.yml 등)이 어디가 다른지 볼 때</li>
-      <li>Git 저장소 밖에 있는 문서나 SQL 스크립트의 두 버전을 비교할 때</li>
-      <li>배포 전후로 뽑은 패키지 목록이나 환경변수 목록에서 바뀐 항목을 찾을 때</li>
+      <li><b>줄 단위</b>: 설정 파일(nginx.conf, application.yml 등), SQL 스크립트, 패키지·환경변수 목록처럼 줄이 곧 항목인 텍스트에서 어느 줄이 바뀌었는지 볼 때</li>
+      <li><b>단어 단위</b>: 약관·공지문·릴리스 노트 초안을 검토자가 고쳐 왔을 때 문장 안에서 어떤 어절이 바뀌었는지 확인할 때</li>
+      <li><b>글자 단위</b>: 에러 메시지·로그 한 줄, 번역·UI 문구처럼 짧은 글에서 조사·어미·기호·공백 한 글자 차이까지 찾아야 할 때</li>
     </ul>
     <h3>사용 방법</h3>
     <ol>
       <li>왼쪽 '원본 (A)'에 이전 내용, 오른쪽 '비교 (B)'에 새 내용을 붙여넣습니다.</li>
-      <li>필요하면 '줄 끝 공백 무시'(기본 켜짐)와 '대소문자 무시'를 조정합니다.</li>
-      <li>[비교하기]를 누르면 요약과 줄별 결과가 나옵니다. 이후 옵션을 바꾸면 자동으로 다시 비교합니다.</li>
+      <li>'단위'에서 줄(기본)·단어·글자 중 하나를 고르고, 필요하면 '줄 끝 공백 무시'(기본 켜짐)와 '대소문자 무시'를 조정합니다. 두 옵션은 세 단위 모두에 적용됩니다.</li>
+      <li>[비교하기]를 누르면 요약과 결과가 나옵니다. 이후 단위나 옵션을 바꾸면 자동으로 다시 비교합니다.</li>
     </ol>
     <h3>결과 해석</h3>
-    <p>A가 <code>a / b / c</code> 세 줄, B가 <code>a / B / c / d</code> 네 줄이면 결과는 <code>a</code>(같음), <code>− b</code>, <code>+ B</code>, <code>c</code>(같음), <code>+ d</code> 순서로 나오고, 요약은 추가 2줄·삭제 1줄·같은 줄 2줄입니다. '대소문자 무시'를 켜면 <code>b</code>와 <code>B</code>가 같은 줄로 취급되어 추가 1줄·삭제 0줄이 됩니다. 한 줄 안에서 일부만 바뀌어도 줄 전체가 삭제+추가 한 쌍으로 표시됩니다.</p>
+    <p>줄 단위에서 A가 <code>a / b / c</code> 세 줄, B가 <code>a / B / c / d</code> 네 줄이면 결과는 <code>a</code>(같음), <code>− b</code>, <code>+ B</code>, <code>c</code>(같음), <code>+ d</code> 순서로 나오고, 요약은 추가 2줄·삭제 1줄·같은 줄 2줄입니다. '대소문자 무시'를 켜면 <code>b</code>와 <code>B</code>가 같은 줄로 취급됩니다. 한 줄 안에서 일부만 바뀌어도 줄 단위에서는 줄 전체가 삭제+추가 한 쌍으로 나오므로, 그럴 때는 단위를 바꿔 보세요.</p>
+    <p>"게으른 개를 뛰어넘었다."와 "아주 게으른 강아지를 뛰어넘는다."를 단어 단위로 비교하면 <code>아주 </code> 추가, <code>개를</code>→<code>강아지를</code>, <code>뛰어넘었다.</code>→<code>뛰어넘는다.</code>가 각각 삭제+추가로 표시됩니다. 한국어는 띄어쓰기로 나뉜 어절 하나가 한 단어이므로 어미만 바뀌어도 어절 전체가 바뀐 것으로 나오고, 글자 단위로 바꾸면 <code>었</code> 삭제, <code>는</code> 추가처럼 좁혀집니다. 단어·글자 단위의 요약 숫자는 추가·삭제된 글자 수입니다.</p>
     <h3>주의할 점</h3>
-    <p>Windows(CRLF)와 리눅스(LF) 파일을 비교하면 줄 끝의 보이지 않는 CR 때문에 모든 줄이 다르게 나올 수 있는데, '줄 끝 공백 무시'를 켜 두면 이 차이는 무시됩니다. 줄 앞의 들여쓰기 차이는 무시하지 않습니다. 계산량이 두 텍스트 줄 수의 곱에 비례하므로 수만 줄짜리 파일끼리 비교하면 브라우저가 매우 느려지거나 메모리 부족으로 멈출 수 있습니다.</p>
+    <p>Windows(CRLF)와 리눅스(LF) 파일을 비교하면 줄 끝의 보이지 않는 CR 때문에 모든 줄이 다르게 나올 수 있는데, '줄 끝 공백 무시'를 켜 두면 이 차이는 무시됩니다. 줄 앞의 들여쓰기 차이는 무시하지 않습니다. 단어 단위는 단어 사이 공백 차이를 무시하므로 띄어쓰기만 바뀐 변경은 잡히지 않을 수 있으니, 공백까지 확인하려면 글자 단위를 쓰세요. 줄 단위 계산량은 두 텍스트 줄 수의 곱에, 글자 단위는 글자 수에 비례해 커지므로 수만 줄짜리 파일이나 긴 문서를 통째로 비교하면 브라우저가 매우 느려질 수 있습니다. 긴 문서는 줄 단위로 바뀐 구역을 먼저 찾은 뒤 그 부분만 단어·글자 단위로 비교하는 편이 빠릅니다.</p>
     <h3>자주 묻는 질문</h3>
     <dl class="faq">
       <dt>바뀐 단어만 강조해 볼 수는 없나요?</dt>
-      <dd>이 도구는 줄 단위만 비교합니다. 문장 속 단어 변화를 보려면 단어 단위 텍스트 비교 도구를 쓰세요.</dd>
+      <dd>'단위'를 단어로 바꾸면 됩니다. 조사·어미 한 글자까지 보려면 글자 단위를 고르세요.</dd>
+      <dt>결과를 복사해서 문서에 붙일 수 있나요?</dt>
+      <dd>별도 복사 버튼은 없습니다. 결과 영역을 드래그해 복사하면 서식을 지원하는 편집기에서는 배경색·취소선이 함께 붙는 경우가 있습니다.</dd>
       <dt>git diff 출력을 보기 좋게 바꾸는 용도로 쓸 수 있나요?</dt>
       <dd>이미 만들어진 diff를 보여 주는 기능은 없습니다. 그런 경우는 Git Diff 뷰어가 맞습니다.</dd>
     </dl>
@@ -119,6 +130,7 @@
 </div>
 
 <script src="tool-shell.js"></script>
+<script src="/vendor/jsdiff-5/diff.min.js"></script>
 <script>
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -141,7 +153,29 @@
     return ops;
   }
 
+  // 단어·글자 단위: jsdiff(diffWords/diffChars)로 한 흐름 안에 ins/del 표시
+  function runInline(unit){
+    var box=$('diff'); box.className='diff inline';
+    if(!window.Diff || typeof Diff.diffWords!=='function'){
+      box.textContent=t('b_diff_lib_missing'); $('summary').style.display='none'; box.style.display=''; return;
+    }
+    var A=$('a').value, B=$('b').value;
+    if($('trim').checked){ A=A.replace(/[ \t\r\f\v]+$/gm,''); B=B.replace(/[ \t\r\f\v]+$/gm,''); }
+    var opt={ignoreCase:$('ignorecase').checked};
+    var parts=(unit==='chars'?Diff.diffChars:Diff.diffWords)(A,B,opt), add=0, del=0;
+    var html=parts.map(function(p){ var v=esc(p.value);
+      if(p.added){ add+=p.value.length; return '<ins>'+v+'</ins>'; }
+      if(p.removed){ del+=p.value.length; return '<del>'+v+'</del>'; }
+      return v; }).join('');
+    box.innerHTML = html || esc(t('b_diff_empty'));
+    $('summary').innerHTML = '<span class="add">+'+add+' '+t('b_diff_added')+'</span> · <span class="del">−'+del+' '+t('b_diff_deleted')+'</span> · '+t('b_diff_sum_chars');
+    box.style.display=''; $('summary').style.display='';
+  }
+
   function run(){
+    var unit=$('unit').value;
+    if(unit==='words' || unit==='chars'){ runInline(unit); return; }
+    $('diff').className='diff';
     var a=$('a').value.split('\n'), b=$('b').value.split('\n');
     if($('a').value==='' ) a=[]; if($('b').value==='') b=[];
     var ops=diff(a,b), add=0, del=0;
@@ -154,7 +188,7 @@
   }
   window.onI18n = function(){ if($('diff').style.display!=='none') run(); };
   $('run').addEventListener('click', run);
-  ['trim','ignorecase'].forEach(function(id){ $(id).addEventListener('change', function(){ if($('diff').style.display!=='none') run(); }); });
+  ['unit','trim','ignorecase'].forEach(function(id){ $(id).addEventListener('change', function(){ if($('diff').style.display!=='none') run(); }); });
 </script>
 </body>
 </html>

@@ -8,13 +8,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
 <meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
-<title>목업·더미 데이터 생성기 (CSV·JSON) — 빛의여행(gemini2k) 도구</title>
-<meta name="description" content="이름·이메일·전화·날짜·숫자·UUID·도시 등 열을 정의해 가짜 테스트 데이터를 원하는 행 수만큼 CSV·JSON으로 생성합니다. 개발·테스트·시연용 더미 데이터. 업로드 없이 브라우저에서만."/>
+<title>목업·더미 데이터 생성기 (CSV·JSON·시드 재현) — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="이름·이메일·전화·주소·회사·날짜·금액·UUID·IP 등 열을 정의해 가짜 테스트 데이터를 원하는 행 수만큼 CSV·JSON으로 생성합니다. 시드를 넣으면 같은 데이터를 재현할 수 있습니다. 업로드 없이 브라우저에서만."/>
 <link rel="canonical" href="https://gemini2k.co.kr/mockdata.html"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
 <meta property="og:title" content="목업·더미 데이터 생성기 — 빛의여행(gemini2k) 도구"/>
-<meta property="og:description" content="열 정의→가짜 테스트 데이터를 CSV·JSON으로 생성(이름·이메일·날짜·UUID 등). 개발·테스트용. 브라우저에서만."/>
+<meta property="og:description" content="열 정의→가짜 테스트 데이터를 CSV·JSON으로 생성(이름·이메일·주소·회사·날짜·UUID 등). 시드로 재현 가능. 개발·테스트용. 브라우저에서만."/>
 <meta property="og:url" content="https://gemini2k.co.kr/mockdata.html"/>
 <meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
 <link rel="stylesheet" href="/fonts/pretendard.css"/>
@@ -32,6 +32,7 @@
   .opts{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:1rem;}
   .opts label{display:inline-flex;gap:.4rem;align-items:center;margin:0;font-weight:600;font-size:.9rem;}
   .opts input[type=number]{width:90px;padding:.5rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;}
+  .opts input[type=text]{width:150px;padding:.5rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;}
   .opts select{padding:.5rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;}
   .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.4rem;}
   .out{width:100%;min-height:170px;border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.7rem .8rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;color:var(--text);resize:vertical;white-space:pre;overflow:auto;}
@@ -43,7 +44,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "목업·더미 데이터 생성기",
-  "description": "이름·이메일·전화·날짜·숫자·UUID 등 열을 정의해 가짜 테스트 데이터를 CSV·JSON으로 생성합니다.",
+  "description": "이름·이메일·전화·주소·회사·날짜·금액·UUID 등 열을 정의해 가짜 테스트 데이터를 CSV·JSON으로 생성합니다. 시드로 같은 데이터를 재현할 수 있습니다.",
   "url": "https://gemini2k.co.kr/mockdata.html",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Web",
@@ -61,7 +62,7 @@
 
   <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_mockdata_howto_title">사용 방법</b><ol>
     <li data-i18n="b_mockdata_howto_1">열 이름과 타입(이름·이메일·날짜·숫자·UUID 등)을 정합니다 (＋로 추가)</li>
-    <li data-i18n="b_mockdata_howto_2">행 수와 출력 형식(CSV/JSON)을 고릅니다</li>
+    <li data-i18n="b_mockdata_howto_2s">행 수와 출력 형식(CSV/JSON)을 고르고, 같은 데이터를 다시 만들려면 시드를 입력합니다</li>
     <li data-i18n="b_mockdata_howto_3">'생성' 후 복사하거나 내려받습니다</li>
   </ol></div></div>
 
@@ -71,31 +72,37 @@
     <div class="opts">
       <label><span data-i18n="b_mockdata_label_rows">행 수</span> <input id="rows" type="number" value="10" min="1" max="1000"/></label>
       <label><span data-i18n="b_mockdata_label_fmt">형식</span> <select id="fmt"><option value="csv">CSV</option><option value="json">JSON</option></select></label>
+      <label><span data-i18n="b_chancedata_label_seed">시드(선택)</span> <input id="seed" type="text" maxlength="100" autocomplete="off" spellcheck="false" data-i18n-ph="b_chancedata_seed_ph" placeholder="비우면 랜덤"/></label>
     </div>
     <div class="actions"><button class="btn" id="gen" type="button" data-i18n="b_mockdata_btn_gen">생성</button><button class="btn btn-ghost" id="copy" type="button" data-i18n="b_mockdata_btn_copy">📋 복사</button><button class="btn btn-ghost" id="dl" type="button" data-i18n="b_mockdata_btn_dl">⬇️ 내려받기</button></div>
     <div class="out" id="out"></div>
-    <div class="note" data-i18n="b_mockdata_note">생성되는 데이터는 무작위 가짜 값입니다(실제 개인정보 아님). 같은 설정이라도 매번 다른 값이 나옵니다. 모든 처리는 브라우저에서만 이루어집니다.</div>
+    <div class="note" data-i18n="b_mockdata_note_seed">생성되는 데이터는 모두 무작위로 만든 가상의 값입니다(실제 개인정보 아님). 시드를 비우면 매번 다른 값이, 같은 시드·같은 설정이면 언제나 같은 값이 나옵니다. 모든 처리는 브라우저에서만 이루어집니다.</div>
   </div>
   <section class="toolhelp">
     <h2>목업·더미 데이터 생성기 사용 안내</h2>
     <h3>무엇을 하는 도구인가</h3>
-    <p>열 이름과 값의 종류를 정해 주면 그 구조대로 가짜 행을 최대 1,000개까지 만들어 CSV나 JSON으로 내줍니다. 값 종류는 순번 ID, 이름, 이메일, 전화번호, 정수, 소수, 날짜, 참/거짓, UUID, 도시, 회사, 문장 12가지입니다. 이름은 흔한 한국 성과 이름을 조합하고, 도시는 국내 주요 시 목록에서 고르는 식으로 한국어 화면 시연에 맞춘 값이 나옵니다.</p>
+    <p>열 이름과 값의 종류를 정해 주면 그 구조대로 가짜 행을 최대 1,000개까지 만들어 CSV나 JSON으로 내줍니다. 값 종류는 순번 ID, 이름, 이메일, 전화번호, 정수, 소수, 날짜, 참/거짓, UUID, 도시, 회사, 문장, 주소, 국가, 금액, 나이, 단어, IP 18가지입니다. 이름은 흔한 한국 성과 이름을 조합하고, 도시·주소는 국내 시·도와 구 이름에 흔한 도로명을 붙이는 식으로 한국어 화면 시연에 맞춘 값이 나옵니다. 시드를 넣으면 같은 데이터를 몇 번이고 다시 만들 수 있습니다.</p>
+    <p>만들어지는 값은 전부 가상의 데이터입니다. 실제 사람·회사·주소·연락처 정보를 가져오거나 조회하지 않습니다.</p>
     <h3>언제 쓰나</h3>
     <ul>
       <li>개발 중인 목록 화면에 페이지 넘김·정렬을 확인할 만큼 행을 채워야 할 때</li>
       <li>엑셀 업로드 기능을 테스트할 샘플 CSV가 필요할 때</li>
       <li>고객 시연이나 교육 자료에 실제 고객 정보를 쓸 수 없을 때</li>
       <li>API 목업 서버에 넣을 JSON 배열을 빠르게 만들 때</li>
+      <li>회귀 테스트에서 시드를 고정해 매번 똑같은 입력 데이터를 다시 만들어야 할 때</li>
     </ul>
     <h3>사용 방법</h3>
     <ol>
       <li>기본으로 id·name·email·created 네 열이 들어 있습니다. 각 행의 이름 칸과 종류 선택상자를 고치고, 필요 없는 열은 ✕로 지웁니다.</li>
       <li>「＋ 열 추가」로 열을 늘립니다.</li>
-      <li>「행 수」(1~1000)와 「형식」(CSV/JSON)을 정하고 「생성」을 누릅니다.</li>
+      <li>「행 수」(1~1000)와 「형식」(CSV/JSON)을 정합니다. 같은 결과를 다시 얻고 싶으면 「시드」에 아무 문자열(예: test1)을 넣습니다.</li>
+      <li>「생성」을 누릅니다. 시드 칸에서 Enter를 눌러도 생성됩니다.</li>
       <li>「복사」 또는 「내려받기」로 결과를 가져갑니다.</li>
     </ol>
     <h3>결과 해석</h3>
-    <p>값의 범위는 정해져 있습니다. 정수는 0~999, 소수는 소수 둘째 자리까지의 0~100 사이 값, 날짜는 2020~2025년이며 일(日)은 1~28일 안에서만 나옵니다. 전화번호는 <code>010-####-####</code>, 이메일은 <code>user####@example.com</code>처럼 예시용 도메인을 씁니다. UUID는 버전 4 형식이지만 Math.random으로 만든 값이라 테스트용으로만 쓰세요. 순번 ID는 1부터 차례로 늘어납니다.</p>
+    <p>값의 범위는 정해져 있습니다. 정수는 0~999, 소수는 소수 둘째 자리까지의 0~100 사이 값, 날짜는 2020~2025년이며 일(日)은 1~28일 안에서만 나옵니다. 전화번호는 <code>010-####-####</code>, 이메일은 <code>user####@example.com</code>처럼 예시용 도메인을 씁니다. UUID는 버전 4 형식이지만 암호학적 난수가 아닌 일반 난수로 만든 값이라 테스트용으로만 쓰세요. 순번 ID는 1부터 차례로 늘어납니다. 금액은 1,000~1,000,000 사이 정수, 나이는 18~65세, IP는 IPv4 형식(첫 자리 1~223)이며, 주소는 「시·도 구 도로명 번호」 형태입니다.</p>
+    <h3>시드와 재현성</h3>
+    <p>시드 칸을 비우면 누를 때마다 다른 데이터가 나옵니다. 시드에 문자열을 넣으면 그 문자열로 난수 발생기(mulberry32)를 초기화하므로, 시드·행 수·열 구성(순서와 종류)이 같으면 언제 어느 브라우저에서 눌러도 똑같은 데이터가 나옵니다. 열을 추가·삭제하거나 순서를 바꾸면 결과도 달라집니다. 「문장」 값은 화면 언어의 문구를 쓰므로 언어를 바꾸면 그 열의 글자도 바뀝니다. 테스트 결과서에 시드 값과 열 구성을 함께 적어 두면 재현이 쉬워집니다.</p>
     <h3>주의할 점</h3>
     <ul>
       <li>무작위 값끼리는 관계가 없습니다. 이름과 이메일이 서로 맞지 않고, 이메일·전화번호도 중복될 수 있으니 유일성 제약이 있는 컬럼에는 그대로 넣지 마세요.</li>
@@ -105,7 +112,9 @@
     <h3>자주 묻는 질문</h3>
     <dl class="faq">
       <dt>같은 데이터를 다시 만들 수 있나요?</dt>
-      <dd>안 됩니다. 시드 값을 지정하는 기능이 없어 「생성」을 누를 때마다 값이 바뀝니다. 재현이 필요하면 결과 파일을 저장해 두세요.</dd>
+      <dd>됩니다. 「시드」에 같은 문자열을 넣고 행 수와 열 구성을 똑같이 맞추면 같은 데이터가 다시 나옵니다. 시드를 비우면 매번 바뀝니다.</dd>
+      <dt>주소나 전화번호로 실제 연락해도 되나요?</dt>
+      <dd>안 됩니다. 모든 값은 가상이지만 우연히 실제 주소·번호와 같을 수 있으니 생성한 값으로 실제 우편·문자·메일을 보내지 마세요.</dd>
       <dt>만들어진 이름이나 번호가 실존 인물과 같으면요?</dt>
       <dd>흔한 성·이름 조합이라 우연히 겹칠 수는 있지만 실제 인물 정보를 가져온 것이 아닙니다. 외부 공개 자료라면 이 점을 함께 밝혀 두는 편이 안전합니다.</dd>
     </dl>
@@ -121,53 +130,71 @@
   var CITY='서울 부산 대구 인천 광주 대전 울산 세종 수원 창원 고양 용인 성남 청주 전주 천안'.split(' ');
   var COMP='가온 누리 한빛 미래 대성 정보 테크 소프트 데이터 글로벌 시스템 네트웍스'.split(' ');
   var DOM='example.com test.org sample.net mail.com demo.io'.split(' ');
-  var TYPES=[
-    ['id',t('b_mockdata_type_id')],
-    ['name',t('b_mockdata_type_name')],
-    ['email',t('b_mockdata_type_email')],
-    ['phone',t('b_mockdata_type_phone')],
-    ['int',t('b_mockdata_type_int')],
-    ['float',t('b_mockdata_type_float')],
-    ['date',t('b_mockdata_type_date')],
-    ['bool',t('b_mockdata_type_bool')],
-    ['uuid','UUID'],
-    ['city',t('b_mockdata_type_city')],
-    ['company',t('b_mockdata_type_company')],
-    ['sentence',t('b_mockdata_type_sentence')]
+  // 주소(가상): [시·도, [구·시]] — 실제 행정구역 이름 + 흔한 도로명 조합
+  var ADDR=[
+    ['서울특별시',['강남구','마포구','종로구','송파구','관악구','노원구']],
+    ['부산광역시',['해운대구','수영구','부산진구','동래구']],
+    ['대구광역시',['수성구','달서구','중구']],
+    ['인천광역시',['연수구','남동구','부평구']],
+    ['광주광역시',['서구','북구','광산구']],
+    ['대전광역시',['유성구','서구','중구']],
+    ['울산광역시',['남구','중구']],
+    ['세종특별자치시',['조치원읍','한솔동','보람동']],
+    ['경기도',['수원시 영통구','성남시 분당구','고양시 일산동구','용인시 수지구','화성시']],
+    ['강원특별자치도',['춘천시','원주시','강릉시']],
+    ['충청북도',['청주시 흥덕구','충주시']],
+    ['충청남도',['천안시 서북구','아산시']],
+    ['전북특별자치도',['전주시 완산구','군산시']],
+    ['전라남도',['여수시','순천시']],
+    ['경상북도',['포항시 남구','구미시']],
+    ['경상남도',['창원시 성산구','김해시','진주시']],
+    ['제주특별자치도',['제주시','서귀포시']]
   ];
-  function rnd(a){ return a[(Math.random()*a.length)|0]; }
-  function uuid(){ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){ var r=(Math.random()*16)|0, v=c==='x'?r:(r&0x3|0x8); return v.toString(16); }); }
+  var ROAD='중앙로 시청로 문화로 행복로 희망로 새싹길 가람로 한빛로 누리로 미래로 푸른길 은행나무길 솔빛로 하늘길'.split(' ');
+  var COUNTRY='대한민국 미국 일본 중국 베트남 캐나다 독일 프랑스 영국 호주 싱가포르 태국 인도 브라질 스페인 이탈리아 멕시코 몽골'.split(' ');
+  var WORD='하늘 바다 나무 구름 별 사과 책상 연필 기차 우산 노트 커피 시계 바람 강물 도시 학교 정원 다리 창문 고양이 봄비 등대 지도'.split(' ');
+  // [값, i18n 키(없으면 값 대문자 표기)]
+  var TYPE_DEF=[
+    ['id','b_mockdata_type_id'],['name','b_mockdata_type_name'],['email','b_mockdata_type_email'],['phone','b_mockdata_type_phone'],
+    ['int','b_mockdata_type_int'],['float','b_mockdata_type_float'],['date','b_mockdata_type_date'],['bool','b_mockdata_type_bool'],
+    ['uuid',''],['city','b_mockdata_type_city'],['company','b_mockdata_type_company'],['sentence','b_mockdata_type_sentence'],
+    ['address','b_mockdata_type_address'],['country','b_mockdata_type_country'],['amount','b_mockdata_type_amount'],
+    ['age','b_mockdata_type_age'],['word','b_mockdata_type_word'],['ip','']
+  ];
+  var TYPES=[];
+  function rebuildTypes(){ TYPES=TYPE_DEF.map(function(d){ return [d[0], d[1]?t(d[1]):d[0].toUpperCase()]; }); }
+  rebuildTypes();
+  // 시드 PRNG: 문자열 → xmur3 해시 → mulberry32. 시드 없으면 Math.random
+  function seedHash(str){ for(var i=0,h=1779033703^str.length;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; } h=Math.imul(h^(h>>>16),2246822507); h=Math.imul(h^(h>>>13),3266489909); return (h^=h>>>16)>>>0; }
+  function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var x=Math.imul(a^a>>>15,1|a); x=x+Math.imul(x^x>>>7,61|x)^x; return ((x^x>>>14)>>>0)/4294967296; }; }
+  function makeRng(seed){ return seed ? mulberry32(seedHash(seed)) : Math.random; }
+  var R=Math.random;
+  function ri(n){ return (R()*n)|0; }
+  function rnd(a){ return a[ri(a.length)]; }
+  function uuid(){ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){ var r=ri(16), v=c==='x'?r:(r&0x3|0x8); return v.toString(16); }); }
   function pad(n){ return n<10?'0'+n:''+n; }
   function gen1(type,i){
     switch(type){
       case 'id': return i+1;
       case 'name': return rnd(SUR)+rnd(GIV).replace('selina','지아');
-      case 'email': return ('user'+((Math.random()*9000+1000)|0))+'@'+rnd(DOM);
-      case 'phone': return '010-'+((Math.random()*9000+1000)|0)+'-'+((Math.random()*9000+1000)|0);
-      case 'int': return (Math.random()*1000)|0;
-      case 'float': return Math.round(Math.random()*10000)/100;
-      case 'date': return (2020+((Math.random()*6)|0))+'-'+pad(1+((Math.random()*12)|0))+'-'+pad(1+((Math.random()*28)|0));
-      case 'bool': return Math.random()<0.5;
+      case 'email': return ('user'+(ri(9000)+1000))+'@'+rnd(DOM);
+      case 'phone': return '010-'+(ri(9000)+1000)+'-'+(ri(9000)+1000);
+      case 'int': return ri(1000);
+      case 'float': return Math.round(R()*10000)/100;
+      case 'date': return (2020+ri(6))+'-'+pad(1+ri(12))+'-'+pad(1+ri(28));
+      case 'bool': return R()<0.5;
       case 'uuid': return uuid();
       case 'city': return rnd(CITY);
       case 'company': return rnd(COMP)+rnd(['','테크','소프트','정보']);
-      case 'sentence': return rnd([t('b_mockdata_sent1'),t('b_mockdata_sent2'),t('b_mockdata_sent3'),t('b_mockdata_sent4'),t('b_mockdata_sent5')])+' '+((Math.random()*100)|0);
+      case 'sentence': return rnd([t('b_mockdata_sent1'),t('b_mockdata_sent2'),t('b_mockdata_sent3'),t('b_mockdata_sent4'),t('b_mockdata_sent5')])+' '+ri(100);
+      case 'address': var s=rnd(ADDR); return s[0]+' '+rnd(s[1])+' '+rnd(ROAD)+' '+(1+ri(300));
+      case 'country': return rnd(COUNTRY);
+      case 'amount': return 1000+ri(999001);
+      case 'age': return 18+ri(48);
+      case 'word': return rnd(WORD);
+      case 'ip': return (1+ri(223))+'.'+ri(256)+'.'+ri(256)+'.'+(1+ri(254));
       default: return '';
     }
-  }
-  function rebuildTypes(){
-    TYPES[0][1]=t('b_mockdata_type_id');
-    TYPES[1][1]=t('b_mockdata_type_name');
-    TYPES[2][1]=t('b_mockdata_type_email');
-    TYPES[3][1]=t('b_mockdata_type_phone');
-    TYPES[4][1]=t('b_mockdata_type_int');
-    TYPES[5][1]=t('b_mockdata_type_float');
-    TYPES[6][1]=t('b_mockdata_type_date');
-    TYPES[7][1]=t('b_mockdata_type_bool');
-    TYPES[8][1]='UUID';
-    TYPES[9][1]=t('b_mockdata_type_city');
-    TYPES[10][1]=t('b_mockdata_type_company');
-    TYPES[11][1]=t('b_mockdata_type_sentence');
   }
   function addCol(name,type){
     var d=document.createElement('div'); d.className='crow';
@@ -183,6 +210,7 @@
   function gen(){
     var cols=getCols(); if(!cols.length){ toast(t('b_mockdata_toast_no_col')); return; }
     var n=Math.max(1,Math.min(1000,parseInt($('rows').value)||10));
+    R=makeRng($('seed').value.trim());
     var data=[]; for(var i=0;i<n;i++){ var o={}; cols.forEach(function(c){ o[c.name]=gen1(c.type,i); }); data.push(o); }
     if($('fmt').value==='json'){ last=JSON.stringify(data,null,2); }
     else { var head=cols.map(function(c){return csvCell(c.name);}).join(',');
@@ -193,6 +221,7 @@
   $('cols').addEventListener('click',function(e){ if(e.target.closest('.del')){ e.target.closest('.crow').remove(); } });
   $('addCol').addEventListener('click',function(){ addCol('col'+($('cols').children.length+1),'name'); });
   $('gen').addEventListener('click', gen);
+  $('seed').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); gen(); } });
   $('copy').addEventListener('click',function(){ if(last) navigator.clipboard.writeText(last).then(function(){toast(t('b_mockdata_toast_copied'));}); });
   $('dl').addEventListener('click',function(){ if(!last)return; var json=$('fmt').value==='json';
     var blob=new Blob([(json?'':'﻿')+last],{type:(json?'application/json':'text/csv')+';charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
