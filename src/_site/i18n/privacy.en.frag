@@ -3,8 +3,8 @@
     <p class="lead">gemini2k Tools (<strong>gemini2k.co.kr</strong>, “this site”) values your privacy and explains below how personal information is handled.</p>
     <p class="upd">Effective date: November 30, 2026 (revised to introduce membership features; previous version: June 25, 2026) · This English version is a translation for convenience; if it differs from the Korean original, the Korean version prevails.</p>
 
-    <h2>1. Core principle — your input is not sent to our server</h2>
-    <p>All tools on this site (character counting, unit and coordinate conversion, image and PDF processing, de-identification, etc.) run only inside your browser. Text, files, coordinates and other data you enter or upload are not sent to or stored on this site’s server, and results remain only on your device.</p>
+    <h2>1. Core principle — tools process data only in your browser</h2>
+    <p>All tools on this site (character counting, unit and coordinate conversion, image and PDF processing, de-identification, etc.) run only inside your browser. Text, files, coordinates and other data you enter or upload are not sent to or stored on this site’s server, and results remain only on your device. The only exception is when a signed-in member clicks “☁ Save work”: even then, only the input fields of that tool are stored in the member’s own account, and files themselves are never stored (see Section 3). Tools that handle personal data, locations or secrets do not offer work saving.</p>
 
     <h2>2. Information we collect</h2>
     <p>The tools on this site can be used without signing up, in which case we do not collect information that directly identifies you, such as your name or contact details. However, the following information may be collected and used automatically to operate and improve the service and to display ads.</p>

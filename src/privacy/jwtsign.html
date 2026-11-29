@@ -96,8 +96,8 @@ textarea{min-height:90px;resize:vertical;}select{padding:.5rem;border:1px solid 
     var tok=$('vtoken').value.trim(); try{
       var valid=KJUR.jws.JWS.verifyJWT(tok,{utf8:$('vsecret').value},{alg:['HS256','HS384','HS512'],gracePeriod:60*60*24*3650});
       var parts=tok.split('.'); var pl=parts[1]?JSON.parse(decodeURIComponent(escape(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/'))))):{};
-      $('vresult').innerHTML=(valid?'<span class="ok">✓ '+t('b_jwtsign_valid')+'</span>':'<span class="no">✗ '+t('b_jwtsign_invalid')+'</span>')+'\n\n'+JSON.stringify(pl,null,2);
-    }catch(e){ $('vresult').innerHTML='<span class="no">✗ '+t('b_jwtsign_err_verify')+'</span>: '+e.message; }
+      $('vresult').innerHTML=(valid?'<span class="ok">✓ '+i18nT('b_jwtsign_valid')+'</span>':'<span class="no">✗ '+i18nT('b_jwtsign_invalid')+'</span>')+'\n\n'+JSON.stringify(pl,null,2);
+    }catch(e){ $('vresult').innerHTML='<span class="no">✗ '+i18nT('b_jwtsign_err_verify')+'</span>: '+e.message; }
   }
   $('dosign').addEventListener('click',doSign);
   $('doverify').addEventListener('click',doVerify);

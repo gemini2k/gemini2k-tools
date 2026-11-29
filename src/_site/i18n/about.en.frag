@@ -8,7 +8,7 @@
 
     <h2>Operating principles</h2>
     <ul>
-      <li><strong>Your input is not sent to a server.</strong> Almost every tool computes only inside your browser. Tools that call an external service, such as map tiles or coordinate lookups, say so on screen.</li>
+      <li><strong>Your input is not sent to a server.</strong> Almost every tool computes only inside your browser. Only when a member clicks “☁ Save work” are those inputs kept in their own account, and tools that handle personal data, locations or secrets have no save feature. Tools that call an external service, such as map tiles or coordinate lookups, say so on screen.</li>
       <li><strong>We show our sources.</strong> Tools that touch laws or standards (privacy, audit checklists, tax and insurance calculations, etc.) state which standard they follow and make clear that results are for reference.</li>
       <li><strong>We verify before publishing.</strong> Calculators are checked against known values (standard test vectors, official examples), and every page passes automated error checks before it is deployed.</li>
       <li><strong>Only commercially safe open source.</strong> External libraries are limited to permissive licenses such as MIT, Apache and BSD, and are hosted on this site itself to reduce third-party tracking.</li>

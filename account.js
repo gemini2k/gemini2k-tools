@@ -3,7 +3,7 @@
    - 작업 저장: 레지스트리 항목에 save:1 인 도구만. .toolwrap 안의 id 가 있는 입력칸 값을 계정에 저장·복원. */
 (function(){
   var ON = /^https?:$/.test(location.protocol);
-  function L(k, ko){ var v = window.t ? t(k) : ''; return (v && v !== k) ? v : ko; }
+  function L(k, ko){ var f = window.i18nT || (typeof window.t === 'function' ? window.t : null); var v = f ? f(k) : ''; return (v && v !== k) ? v : ko; }
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ESC[c]; }); }
   function here(){ return location.pathname + location.search; }
@@ -108,7 +108,8 @@
         + '<select class="sv-list" id="svList" aria-label="' + esc(L('save.list', '저장한 작업')) + '"></select>'
         + '<button type="button" class="sv-btn g" id="svLoad">' + esc(L('save.load', '불러오기')) + '</button>'
         + '<button type="button" class="sv-btn g" id="svDel">' + esc(L('save.del', '삭제')) + '</button>'
-        + '<span class="sv-st" id="svSt" role="status" aria-live="polite"></span>';
+        + '<span class="sv-st" id="svSt" role="status" aria-live="polite"></span>'
+        + '<span class="sv-note">' + esc(L('save.note', '저장하면 이 입력 내용이 내 계정(서버)에 보관됩니다. 다른 사람의 개인정보나 비밀번호·키 같은 비밀값은 저장하지 마세요.')) + '</span>';
       var name = box.querySelector('#svName'), list = box.querySelector('#svList'), st = box.querySelector('#svSt');
       function msg(m, bad){ st.textContent = m; st.className = 'sv-st' + (bad ? ' bad' : ''); }
       function err(e){

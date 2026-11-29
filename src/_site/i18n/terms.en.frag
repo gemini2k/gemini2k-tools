@@ -7,7 +7,7 @@
     <p>This site provides free web tools that help with text, calculation, conversion, data, privacy, geospatial and IT audit work. Anyone can use them without signing up, and some features such as saving and syncing work are offered through an optional free membership service.</p>
 
     <h2>2. Handling of your data</h2>
-    <p>Most tools run only inside your browser and do not send to or store on this site’s server the data you enter or load. History and favorites saved in browser storage (localStorage) remain only on your device and are deleted when you clear your browser data. See the <a href="privacy.html">Privacy Policy</a> for details.</p>
+    <p>Most tools run only inside your browser and do not send to or store on this site’s server the data you enter or load. History and favorites saved in browser storage (localStorage) remain only on your device and are deleted when you clear your browser data. Only when a member clicks “☁ Save work” are those inputs stored in the member’s account (Section 3). See the <a href="privacy.html">Privacy Policy</a> for details.</p>
 
     <h2>3. Membership service</h2>
     <ul>

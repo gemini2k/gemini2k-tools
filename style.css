@@ -348,3 +348,4 @@ input[type=range]{width:100%;accent-color:var(--accent);}
 .savebar .sv-st:empty{display:none;}
 .savebar .sv-st.bad{color:#dc2626;}
 @media print{.savebar,.acct-btn{display:none!important;}}
+.savebar .sv-note{flex-basis:100%;font-size:.8rem;color:var(--muted);}

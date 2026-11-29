@@ -106,18 +106,18 @@
       <dt>단어 수는 어떻게 세나요?</dt>
       <dd>띄어쓰기와 줄바꿈으로 나뉜 덩어리 수입니다. 한국어에서는 어절 수와 같고, 「서울시청」처럼 붙여 쓴 말은 1개입니다.</dd>
       <dt>입력한 자기소개서가 저장되나요?</dt>
-      <dd>아닙니다. 계산은 브라우저에서만 이루어지고 내용은 어디로도 전송되지 않습니다. 창을 닫으면 사라지니 원본은 따로 저장해 두세요.</dd>
+      <dd>아닙니다. 계산은 브라우저에서만 이루어지고 내용은 어디로도 전송되지 않습니다. 단, 로그인한 회원이 「☁ 작업 저장」을 직접 누른 경우에는 그 입력 내용이 본인 계정에 저장되며, 언제든 삭제할 수 있습니다. 창을 닫으면 사라지니 원본은 따로 저장해 두세요.</dd>
     </dl>
   </section>
 </div>
 
 <script src="tool-shell.js"></script>
 <script>
-  var t = document.getElementById('t');
+  var ta = document.getElementById('t');
   var enc = new TextEncoder();
   function fmt(n){ return n.toLocaleString(); }
   function update(){
-    var v = t.value;
+    var v = ta.value;
     var all = Array.from(v).length;                 // 코드포인트 기준(이모지 안전)
     var nospace = Array.from(v.replace(/\s/g,'')).length;
     var trimmed = v.trim();
@@ -134,14 +134,14 @@
   }
   function toast(m){ var el=document.getElementById('toast'); el.textContent=m; el.classList.add('show');
     clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},1600); }
-  t.addEventListener('input', update);
+  ta.addEventListener('input', update);
   document.getElementById('copy').addEventListener('click', function(){
-    if(!t.value){ toast(window.t?window.t('toast.nocopy'):'복사할 내용이 없습니다'); return; }
+    if(!ta.value){ toast(window.t?window.t('toast.nocopy'):'복사할 내용이 없습니다'); return; }
     var ok = window.t?window.t('toast.copied'):'복사됐습니다';
-    navigator.clipboard.writeText(t.value).then(function(){toast(ok);})
-      .catch(function(){ t.select(); document.execCommand('copy'); toast(ok); });
+    navigator.clipboard.writeText(ta.value).then(function(){toast(ok);})
+      .catch(function(){ ta.select(); document.execCommand('copy'); toast(ok); });
   });
-  document.getElementById('clear').addEventListener('click', function(){ t.value=''; update(); t.focus(); });
+  document.getElementById('clear').addEventListener('click', function(){ ta.value=''; update(); ta.focus(); });
   update();
 </script>
 </body>

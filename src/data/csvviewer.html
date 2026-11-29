@@ -136,6 +136,7 @@
     $('view').classList.remove('hide'); page=0; filter();
   }
   function filter(){
+    if(!data) return;   // 데이터를 열기 전에 검색칸에 입력해도 오류 없이 대기
     var s=$('q').value.trim().toLowerCase();
     shown = !s ? data.rows : data.rows.filter(function(r){ return r.join('\t').toLowerCase().indexOf(s)>=0; });
     page=0; render();
