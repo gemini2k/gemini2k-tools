@@ -61,11 +61,12 @@ function registry() {
   return ctx.window.TOOLS;
 }
 
-/** QA_PAGES=a.html,b.html 이면 그 페이지만(모든 언어판) — 재점검용 */
+/** QA_LANGS=ko,en 이면 그 언어판만. QA_PAGES=a.html,b.html 이면 그 페이지만(모든 언어판) — 재점검용 */
 const ONLY_PAGES = process.env.QA_PAGES ? new Set(process.env.QA_PAGES.split(',').map((x) => x.trim().replace(/^\//, ''))) : null;
 
 /** 배포 dist 의 점검 대상 페이지 목록(언어판 포함) */
-function pageList(dist, { langs = ['', 'en', 'zh', 'ja'] } = {}) {
+const ONLY_LANGS = process.env.QA_LANGS ? process.env.QA_LANGS.split(',').map((x) => (x.trim() === 'ko' ? '' : x.trim())) : null;
+function pageList(dist, { langs = ONLY_LANGS || ['', 'en', 'zh', 'ja'] } = {}) {
   const out = [];
   for (const lg of langs) {
     const dir = path.join(dist, lg);

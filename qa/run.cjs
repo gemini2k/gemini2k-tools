@@ -5,6 +5,7 @@
 //   node qa/run.cjs --no-build      기존 distQA 재사용
 //   node qa/run.cjs --dist=dist2    다른 빌드 산출물 점검
 //   QA_PAGES=bmi.html,vat.html node qa/run.cjs --only=sweep,a11y   특정 페이지만 재점검
+//   QA_LANGS=ko node qa/run.cjs --only=sweep                       특정 언어판만(ko,en,zh,ja)
 // 결과: qa/reports/<시각>.md·.json, 오류(error)가 1건이라도 있으면 종료코드 1
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -63,7 +64,7 @@ function loadAllow() {
   if (server) server.srv.close();
 
   // 보고서
-  const stamp = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace(/[-:T]/g, '').replace(/^(\d{8})/, '$1-');
+  const stamp = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19).replace(/[-:T]/g, '').replace(/^(\d{8})/, '$1-');
   fs.mkdirSync(path.join(QA_ROOT, 'reports'), { recursive: true });
   const md = ['# 품질 점검 보고서 ' + stamp, '', '| 점검 | 대상 | 오류 | 경고 | 예외 | 시간 |', '|---|---:|---:|---:|---:|---:|'];
   let errors = 0;

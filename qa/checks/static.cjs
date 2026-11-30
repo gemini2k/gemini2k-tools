@@ -50,7 +50,7 @@ module.exports = async function run({ dist }) {
     for (const m of h.matchAll(/<a\b[^>]*target\s*=\s*["']_blank["'][^>]*>/gi)) {
       if (!/rel\s*=\s*["'][^"']*noopener/i.test(m[0]) && !/rel\s*=\s*["'][^"']*noreferrer/i.test(m[0])) add(rel, 'target=_blank 에 rel=noopener 없음', 'warn');
     }
-    if (/\beval\s*\(|new\s+Function\s*\(/.test(h.replace(/<script[^>]+src=[^>]+><\/script>/g, ''))) add(rel, '인라인 스크립트에 eval/new Function', 'warn');
+    if (/\beval\s*\(|new\s+Function\s*\(/.test([...h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n'))) add(rel, '인라인 스크립트에 eval/new Function', 'warn');
   }
 
   // 3) 배포본(dist) SEO·기본 메타

@@ -31,7 +31,8 @@
 ### D. 접근성 — `sweep` 기본 + `a11y`(axe-core, WCAG 2.2 A/AA)
 - 이름 없는 버튼·링크 0, 레이블 없는 입력칸 0, alt 없는 이미지 0 (error).
 - axe critical·serious 위반은 error, moderate·minor는 warn. **다크 모드 명암비**도 따로 잰다.
-- h1은 페이지당 1개, id 중복 금지, 터치 대상 24px 이상(warn).
+- h1은 페이지당 1개(사용자 문서 미리보기는 `role="document"`로 감싸 제외), id 중복 금지(warn).
+- 터치 대상 24px 이상(WCAG 2.5.8, warn). 체크박스·라디오는 연결된 `<label>`까지 합친 영역으로 재고, 24px 원이 다른 조작 요소와 겹치지 않으면 간격 예외로 통과. 본문 속 링크는 제외.
 
 ### E. 모바일·UX — `sweep`
 - 390px 폭에서 **가로 넘침 0**.
@@ -41,7 +42,7 @@
 ### F. 보안 — `static` + `headers`
 - **외부 스크립트·스타일 금지**: 광고·분석(AdSense·GA) 외 전부 `vendor/` 자체 호스팅(폐쇄망 호환·공급망 공격 차단).
 - `http://` 자원 로드 금지, `target=_blank`는 `rel=noopener`.
-- 사용자 입력을 HTML로 넣을 때는 `textContent` 또는 DOMPurify. `eval`·`new Function`은 쓰지 않는다(warn으로 추적).
+- 사용자 입력을 HTML로 넣을 때는 `textContent` 또는 DOMPurify. `eval`·`new Function`은 쓰지 않는다(인라인 `<script>` 본문만 검사, warn). 사용자가 직접 쓴 코드를 실행하는 기능처럼 불가피하면 allow.json에 사유를 적는다.
 - CSV 내보내기는 수식 주입 가드(`= + - @` 시작 셀 무력화).
 - 운영 응답 헤더(`deploy/security-headers.conf`): **HSTS · nosniff · Referrer-Policy · CSP(frame-ancestors/object-src/base-uri) · Permissions-Policy**, 서버 버전 비노출, HTTP→HTTPS 301.
 - 2단계 과제: CSP `script-src` 제한(인라인 스크립트 nonce/hash화 + AdSense 허용목록)은 Report-Only로 먼저 관찰한 뒤 강제한다.
@@ -57,10 +58,12 @@
 
 ```bash
 cd qa && npm install          # 처음 한 번 (playwright-core, axe-core — 배포 안 됨)
-node qa/run.cjs               # 전체: 빌드(distQA) → static·sweep·a11y·save·vectors·headers (약 15~25분)
+node qa/run.cjs               # 전체: 빌드(distQA) → static·sweep·a11y·save·vectors·headers (약 80분: sweep 40·a11y 27·save 8)
 node qa/run.cjs --only=static,sweep,vectors   # 배포 전 빠른 점검
 node qa/run.cjs --no-build --only=a11y        # 이미 빌드한 distQA 로 일부만
 node qa/run.cjs --only=headers                # 운영 서버 보안 헤더(네트워크 필요)
+QA_PAGES=bmi.html,vat.html node qa/run.cjs --no-build --only=sweep,a11y   # 고친 페이지만(4개 언어판)
+QA_LANGS=ko node qa/run.cjs --no-build --only=sweep                       # 한국어판만(약 10분)
 ```
 
 결과는 `qa/reports/<시각>.md·.json` (git 제외). error 가 1건이라도 있으면 종료코드 1.

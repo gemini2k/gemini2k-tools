@@ -12,7 +12,7 @@ const PROBE = () => {
   out.over = document.documentElement.scrollWidth > innerWidth + 1;
   out.acct = !!document.getElementById('acctBtn');
   out.save = !!document.querySelector('.savebar');
-  out.h1 = document.querySelectorAll('h1').length;
+  out.h1 = [...document.querySelectorAll('h1')].filter((h) => !h.closest('[role=document]')).length;   // 사용자 문서 미리보기(role=document) 속 h1 은 제외
   out.noNameBtn = [...document.querySelectorAll('button, a[href], [role=button]')].filter((el) => vis(el) && !name(el)).map((el) => el.id || el.className || el.tagName).slice(0, 5);
   out.noLabel = [...document.querySelectorAll('input, select, textarea')].filter((el) => {
     if (/^(hidden|button|submit|reset|image)$/i.test(el.type) || !vis(el)) return false;
@@ -24,10 +24,28 @@ const PROBE = () => {
   out.noAlt = [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).map((i) => (i.src || '').split('/').pop()).slice(0, 5);
   const ids = {}; document.querySelectorAll('[id]').forEach((el) => { ids[el.id] = (ids[el.id] || 0) + 1; });
   out.dupIds = Object.keys(ids).filter((k) => ids[k] > 1).slice(0, 5);
-  // 터치 대상 최소 크기(24px, WCAG 2.2 AA 2.5.8) — 보이는 버튼만
-  out.tiny = [...document.querySelectorAll('button, [role=button], input[type=checkbox], input[type=radio], select')].filter((el) => {
-    if (!vis(el)) return false; const r = el.getBoundingClientRect(); return r.width < 24 && r.height < 24;
-  }).map((el) => el.id || el.className || el.tagName).slice(0, 5);
+  // 터치 대상 최소 크기(24px, WCAG 2.2 AA 2.5.8) — 보이는 조작 요소만.
+  //  · 체크박스·라디오는 연결된 <label> 을 눌러도 동작하므로 label 영역까지 합친 것을 대상 크기로 본다
+  //  · 간격 예외: 24px 원(대상 중심)이 다른 조작 요소의 원과 겹치지 않으면 통과(2.5.8 Spacing)
+  const SEL = 'button, [role=button], a[href], input[type=checkbox], input[type=radio], select';
+  const all = [...document.querySelectorAll(SEL)].filter(vis);
+  const box = (el) => {
+    let r = el.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom;
+    for (const lb of el.labels || []) { const q = lb.getBoundingClientRect(); if (q.width && q.height) { L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.right); B = Math.max(B, q.bottom); } }
+    return { L, T, R, B, w: R - L, h: B - T, cx: (L + R) / 2, cy: (T + B) / 2 };
+  };
+  const bx = new Map(all.map((el) => [el, box(el)]));
+  const small = (b) => b.w < 24 && b.h < 24;
+  // 다른 대상과 겹치는지: 원(중심, 반지름12)이 다른 대상의 사각형 또는(작은 대상이면) 그 원과 만나는가
+  const near = (el, b) => all.some((o) => {
+    if (o === el || o.contains(el) || el.contains(o)) return false;
+    const c = bx.get(o);
+    if (small(c)) return Math.hypot(c.cx - b.cx, c.cy - b.cy) < 24;
+    const dx = Math.max(c.L - b.cx, 0, b.cx - c.R), dy = Math.max(c.T - b.cy, 0, b.cy - c.B);
+    return Math.hypot(dx, dy) < 12;
+  });
+  out.tiny = all.filter((el) => el.tagName !== 'A' && small(bx.get(el)) && near(el, bx.get(el)))
+    .map((el) => { const r = el.getBoundingClientRect(); return (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.type ? '[' + el.type + ']' : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : '')) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); }).slice(0, 8);
   return out;
 };
 
