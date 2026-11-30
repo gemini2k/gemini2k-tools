@@ -22,7 +22,7 @@
 .big{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;word-break:break-word;overflow-wrap:anywhere;}
 .out{border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.8rem;font-family:ui-monospace,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word;overflow:auto;}
 textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:1.3rem;text-align:center;cursor:pointer;color:var(--muted);font-weight:600;}
 .drop:hover{border-color:var(--accent);background:var(--accent-soft);}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -80,8 +80,8 @@ var $=function(i){return document.getElementById(i);};
     try{ axe.run(sb,{resultTypes:['violations']},function(err,res){
       sb.innerHTML='';
       if(err){$('res').innerHTML='';$('err').textContent='⚠️ '+err.message;return;}
-      var v=res.violations;if(!v.length){$('res').innerHTML='<span style="color:#16a34a">'+t('b_a11ycheck_no_violations')+'</span>';return;}
-      var imp={critical:'#9333ea',serious:'#dc2626',moderate:'#d97706',minor:'#0891b2'};
+      var v=res.violations;if(!v.length){$('res').innerHTML='<span style="color:var(--t-green)">'+t('b_a11ycheck_no_violations')+'</span>';return;}
+      var imp={critical:'var(--t-purple)',serious:'var(--t-red)',moderate:'var(--t-amber)',minor:'var(--teal)'};
       $('res').innerHTML='<div class="ak-rate"><b>'+v.length+t('b_a11ycheck_violations_count')+'</div>'+v.map(function(x){return '<div style="border-bottom:1px solid var(--border);padding:.5rem 0"><b style="color:'+(imp[x.impact]||'#666')+'">['+(x.impact||'')+']</b> '+x.help+' <span style="color:var(--muted)">('+x.nodes.length+t('b_a11ycheck_places')+')</span></div>';}).join('');
     }); }catch(e){$('res').innerHTML='';$('err').textContent='⚠️ '+e.message;}}
   $('run').addEventListener('click',run);setTimeout(run,400);

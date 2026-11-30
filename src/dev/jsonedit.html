@@ -11,6 +11,10 @@
 <meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/><meta property="og:title" content="JSON 트리 에디터 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="JSON 트리 시각 편집·검색·검증(트리/코드 모드). 자체호스팅. 브라우저에서만."/><meta property="og:url" content="https://gemini2k.co.kr/jsonedit.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
 <link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
 <link rel="stylesheet" href="/vendor/jsoneditor-10/jsoneditor.min.css"/>
+<style>/* JSONEditor 기본 테마 접근성 보정(WCAG AA 대비·24px 터치) + 다크 사이트에서 입력칸이 어두운 바탕을 물려받는 문제 */
+#ed .jsoneditor{border-color:#1d4ed8;} #ed .jsoneditor-menu{background:#1d4ed8;border-bottom-color:#1d4ed8;} #ed .jsoneditor-menu>button,#ed .jsoneditor-menu>.jsoneditor-modes>button{color:#fff;}
+#ed .jsoneditor-readonly{color:#595959;} #ed .jsoneditor-number{color:#c0281a;} #ed .jsoneditor-boolean{color:#9a4a00;}
+#ed input,#ed textarea{background:#fff;color:#1a1a1a;} #ed .jsoneditor-search button{min-width:24px;min-height:24px;}</style>
 <script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
 <style>
   #ed{height:520px;}
@@ -73,6 +77,8 @@
   $('dl').addEventListener('click',function(){ try{ var blob=new Blob([JSON.stringify(editor.get(),null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='data.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},120); }catch(e){toast(t('b_jsonedit_toast_json_err2'));} });
   $('sample').addEventListener('click',function(){ editor.set(SAMPLE); });
   window._editor=editor;
+
+  window.addEventListener('load', function(){ if (window.g2kA11yFix) g2kA11yFix('#ed', { observe: true }); });   // 위젯 접근성 보정
 </script>
 </body>
 </html>

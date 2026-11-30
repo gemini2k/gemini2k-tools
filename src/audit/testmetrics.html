@@ -22,7 +22,7 @@
 .big{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;word-break:break-word;overflow-wrap:anywhere;}
 .out{border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.8rem;font-family:ui-monospace,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word;overflow:auto;}
 textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:1.3rem;text-align:center;cursor:pointer;color:var(--muted);font-weight:600;}
 .drop:hover{border-color:var(--accent);background:var(--accent-soft);}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -95,7 +95,7 @@ var $=function(i){return document.getElementById(i);};
     $('res').innerHTML='<table>'+
     '<tr><td>'+t('b_testmetrics_res_density')+'</td><td><b>'+density.toFixed(2)+' '+t('b_testmetrics_unit_defkloc')+'</b></td></tr>'+
     '<tr><td>'+t('b_testmetrics_res_passrate')+'</td><td><b>'+passRate.toFixed(1)+'%</b></td></tr>'+
-    '<tr><td>'+t('b_testmetrics_res_dre')+'</td><td><b style="color:'+(dre>=85?'#16a34a':'#d97706')+'">'+dre.toFixed(1)+'%</b></td></tr>'+
+    '<tr><td>'+t('b_testmetrics_res_dre')+'</td><td><b style="color:'+(dre>=85?'var(--t-green)':'var(--t-amber)')+'">'+dre.toFixed(1)+'%</b></td></tr>'+
     '<tr><td>'+t('b_testmetrics_res_mtbf')+'</td><td><b>'+mtbf.toFixed(1)+' '+t('b_testmetrics_unit_hour')+'</b></td></tr></table>';}
   window.onI18n=run;
   ['def','kloc','tc','pass','pre','post','uptime'].forEach(function(i){$(i).addEventListener('input',run);});run();

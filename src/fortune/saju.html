@@ -105,7 +105,7 @@
   var STEM_E=[0,0,1,1,2,2,3,3,4,4];          // 목0 화1 토2 금3 수4
   var BRANCH_E=[4,2,0,0,2,1,1,2,3,3,2,4];    // 자축인묘진사오미신유술해
   var ENAME_KO=['목(木)','화(火)','토(土)','금(金)','수(水)'];
-  var ECOLOR=['#2e9e5b','#e0563b','#d4a017','#8a9098','#3b6fd4'];
+  var ECOLOR=['var(--t-green)','var(--t-red)','var(--t-amber)','var(--muted)','var(--accent)'];
   // 절기(절) 시작 근사: 그 달에서 새 지지가 시작되는 날 + 시작 지지 index
   var CUTDAY=[0,6,4,6,5,6,6,7,8,8,8,7,7];
   var BEGIN =[0,1,2,3,4,5,6,7,8,9,10,11,0]; // month1→丑(1)..month12→子(0)
@@ -150,7 +150,7 @@
     var colLabels=[t('b_saju_pillar_hour'),t('b_saju_pillar_day'),t('b_saju_pillar_month'),t('b_saju_pillar_year')];
     var cols=[[colLabels[0],s.h],[colLabels[1],s.d],[colLabels[2],s.m],[colLabels[3],s.y]];
     $('pillars').innerHTML=cols.map(function(c){
-      if(!c[1]) return '<div class="pil"><div class="ph">'+c[0]+'</div><div class="ch" style="opacity:.4">·<br>·</div><div class="ko">'+t('b_saju_hour_unknown_label')+'</div></div>';
+      if(!c[1]) return '<div class="pil"><div class="ph">'+c[0]+'</div><div class="ch" style="opacity:.65">·<br>·</div><div class="ko">'+t('b_saju_hour_unknown_label')+'</div></div>';
       var st=c[1][0], br=c[1][1];
       return '<div class="pil"><div class="ph">'+c[0]+'</div>'
         +'<div class="ch"><span style="color:'+ECOLOR[STEM_E[st]]+'">'+STEMH[st]+'</span><br><span style="color:'+ECOLOR[BRANCH_E[br]]+'">'+BRANCHH[br]+'</span></div>'

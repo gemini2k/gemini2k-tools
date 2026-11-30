@@ -22,7 +22,7 @@
 .big{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;word-break:break-word;overflow-wrap:anywhere;}
 .out{border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.8rem;font-family:ui-monospace,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word;overflow:auto;}
 textarea.in{width:100%;box-sizing:border-box;min-height:120px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:1.3rem;text-align:center;cursor:pointer;color:var(--muted);font-weight:600;}
 .drop:hover{border-color:var(--accent);background:var(--accent-soft);}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -95,7 +95,7 @@ var $=function(i){return document.getElementById(i);};
   ];
   function run(){$('err').textContent='';var lines=$('in').value.split(/\n/);var hits=[];
     lines.forEach(function(ln,i){RULES.forEach(function(r){if(r[0].test(ln))hits.push({line:i+1,type:r[1],msg:r[2],code:ln.trim().slice(0,80)});});});
-    if(!hits.length){$('out').innerHTML='<span style="color:#16a34a">'+t('b_seccode_no_hits')+'</span>';return;}
+    if(!hits.length){$('out').innerHTML='<span style="color:var(--t-green)">'+t('b_seccode_no_hits')+'</span>';return;}
     $('out').innerHTML='<b>'+hits.length+t('b_seccode_hits_suffix')+'</b>\n\n'+hits.map(function(h){return 'L'+h.line+' ['+h.type+'] '+h.msg+'\n   '+h.code;}).join('\n\n');}
   window.onI18n=function(){RULES[0][1]='XSS';RULES[0][2]=t('b_seccode_r_xss');RULES[1][1]=t('b_seccode_r_sqli_type');RULES[1][2]=t('b_seccode_r_sqli');RULES[2][1]=t('b_seccode_r_eval_type');RULES[2][2]=t('b_seccode_r_eval');RULES[3][1]=t('b_seccode_r_rand_type');RULES[3][2]=t('b_seccode_r_rand');RULES[4][1]=t('b_seccode_r_hc_type');RULES[4][2]=t('b_seccode_r_hc');RULES[5][1]=t('b_seccode_r_hash_type');RULES[5][2]=t('b_seccode_r_hash');RULES[6][1]=t('b_seccode_r_cmd_type');RULES[6][2]=t('b_seccode_r_cmd');RULES[7][1]=t('b_seccode_r_http_type');RULES[7][2]=t('b_seccode_r_http');RULES[8][1]=t('b_seccode_r_debug_type');RULES[8][2]=t('b_seccode_r_debug');run();};
   $('in').addEventListener('input',run);run();

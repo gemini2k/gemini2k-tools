@@ -70,6 +70,8 @@
   var q=new Quill('#editor',{theme:'snow',modules:{toolbar:[[{header:[1,2,3,false]}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{list:'ordered'},{list:'bullet'}],[{align:[]}],['link','blockquote','code-block'],['clean']]}});
   function sync(){ $('out').textContent=q.root.innerHTML; }
   q.on('text-change',sync); sync();
+
+  window.addEventListener('load', function(){ if (window.g2kA11yFix) g2kA11yFix('.ql-toolbar', { observe: true }); });   // 위젯 접근성 보정
   $('copy').addEventListener('click',function(){navigator.clipboard.writeText(q.root.innerHTML).then(function(){toast(t('b_richtext_toast_copied'));});});
 </script>
 </body>

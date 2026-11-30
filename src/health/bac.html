@@ -24,10 +24,10 @@
 <script src="i18n.js"></script>
 <script src="tools.js"></script>
 <style>
-  .seg{display:flex;gap:.5rem;margin-bottom:1rem;} .seg button{flex:1;padding:.55rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--muted);font-family:inherit;font-weight:700;cursor:pointer;} .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .seg{display:flex;gap:.5rem;margin-bottom:1rem;} .seg button{flex:1;padding:.55rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--muted);font-family:inherit;font-weight:700;cursor:pointer;} .seg button.on{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff;}
   .frow{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;} .fld{flex:1;min-width:130px;} .fld input,.fld select{width:100%;padding:.6rem .7rem;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);font-family:inherit;font-size:1.05rem;color:var(--text);}
   .res{text-align:center;margin:1.4rem 0 .4rem;} .res .v{font-size:2.6rem;font-weight:800;} .res .cat{display:inline-block;margin-top:.6rem;padding:.4rem 1rem;border-radius:999px;font-weight:800;}
-  .warnbox{background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;border-radius:11px;padding:.85rem 1rem;font-weight:700;font-size:.9rem;margin-top:1rem;text-align:center;}
+  .warnbox{background:#fee2e2;border:1px solid #fca5a5;color:var(--t-red);border-radius:11px;padding:.85rem 1rem;font-weight:700;font-size:.9rem;margin-top:1rem;text-align:center;}
   :root[data-theme="dark"] .warnbox{background:#3a1620;color:#fca5a5;border-color:#7f1d1d;}
   .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
 </style>
@@ -128,10 +128,10 @@
     if(bac<0) bac=0;
     $('bac').textContent=bac.toFixed(3)+'%';
     var catEl=$('cat'), c,txt;
-    if(bac<0.03){ c='#22c55e'; txt=t('b_bac_cat_safe'); }
-    else if(bac<0.08){ c='#f97316'; txt=t('b_bac_cat_warn'); }
-    else { c='#ef4444'; txt=t('b_bac_cat_danger'); }
-    catEl.textContent=txt; catEl.style.background=c+'22'; catEl.style.color=c;
+    if(bac<0.03){ c='var(--t-green)'; txt=t('b_bac_cat_safe'); }
+    else if(bac<0.08){ c='var(--t-orange)'; txt=t('b_bac_cat_warn'); }
+    else { c='var(--t-red)'; txt=t('b_bac_cat_danger'); }
+    catEl.textContent=txt; catEl.style.background='color-mix(in srgb, '+c+' 13%, transparent)'; catEl.style.color=c;
     $('bac').style.color=c;
   }
   window.onI18n=calc;

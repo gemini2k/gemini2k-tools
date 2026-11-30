@@ -11,3 +11,7 @@ dist/
 dist2/
 apps/
 node_modules/
+
+# 품질 점검 산출물
+qa/reports/
+distQA/

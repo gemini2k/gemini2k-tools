@@ -22,7 +22,7 @@
 .big{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;word-break:break-word;overflow-wrap:anywhere;}
 .out{border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.8rem;font-family:ui-monospace,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word;overflow:auto;}
 textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:1.3rem;text-align:center;cursor:pointer;color:var(--muted);font-weight:600;}
 .drop:hover{border-color:var(--accent);background:var(--accent-soft);}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -68,7 +68,7 @@ textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--bor
 </div>
 <script src="tool-shell.js"></script>
 <script src="/vendor/htmlhint-1/htmlhint.min.js"></script><script>
-var $=function(i){return document.getElementById(i);};var HH=(window.HTMLHint&&window.HTMLHint.HTMLHint)?window.HTMLHint.HTMLHint:window.HTMLHint;function run(){var html=$("in").value.replace(/\\n/g,"\n");var msgs=[];try{msgs=HH.verify(html);}catch(e){$("res").textContent="⚠️ "+e.message;return;}if(!msgs.length){$("res").innerHTML="<span style=\"color:#16a34a\">"+t('b_htmlhint_no_issues')+"</span>";return;}$("res").innerHTML="<div class=\"ak-rate\"><b>"+msgs.length+t('b_htmlhint_count_unit')+"</b></div><table>"+msgs.map(function(m){var c=m.type==="error"?"#dc2626":"#d97706";return "<tr><td style=\"white-space:nowrap;color:"+c+"\">L"+m.line+":"+m.col+"</td><td>"+m.message.replace(/</g,"&lt;")+" <span style=\"color:var(--muted)\">("+m.rule.id+")</span></td></tr>";}).join("")+"</table>";}var _t;$("in").addEventListener("input",function(){clearTimeout(_t);_t=setTimeout(run,300);});window.onI18n=run;run();
+var $=function(i){return document.getElementById(i);};var HH=(window.HTMLHint&&window.HTMLHint.HTMLHint)?window.HTMLHint.HTMLHint:window.HTMLHint;function run(){var html=$("in").value.replace(/\\n/g,"\n");var msgs=[];try{msgs=HH.verify(html);}catch(e){$("res").textContent="⚠️ "+e.message;return;}if(!msgs.length){$("res").innerHTML="<span style=\"color:var(--t-green)\">"+t('b_htmlhint_no_issues')+"</span>";return;}$("res").innerHTML="<div class=\"ak-rate\"><b>"+msgs.length+t('b_htmlhint_count_unit')+"</b></div><table>"+msgs.map(function(m){var c=m.type==="error"?"var(--t-red)":"var(--t-amber)";return "<tr><td style=\"white-space:nowrap;color:"+c+"\">L"+m.line+":"+m.col+"</td><td>"+m.message.replace(/</g,"&lt;")+" <span style=\"color:var(--muted)\">("+m.rule.id+")</span></td></tr>";}).join("")+"</table>";}var _t;$("in").addEventListener("input",function(){clearTimeout(_t);_t=setTimeout(run,300);});window.onI18n=run;run();
 </script>
 </body>
 </html>

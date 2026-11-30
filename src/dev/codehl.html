@@ -84,6 +84,8 @@ console.log(greet("gemini2k"));</textarea>
   window.onI18n=render;
   ['in','lang'].forEach(function(id){$(id).addEventListener('input',render);$(id).addEventListener('change',render);});
   $('theme').addEventListener('change',function(){ $('hlcss').href='/vendor/highlightjs-11/'+$('theme').value; });
+  // 사이트가 다크 모드면 코드 테마도 다크로 시작(라이트 테마 글자색이 어두운 바탕에서 안 보임)
+  if(document.documentElement.getAttribute('data-theme')==='dark'){ $('theme').value='github-dark.min.css'; $('hlcss').href='/vendor/highlightjs-11/github-dark.min.css'; }
   $('copyhtml').addEventListener('click',function(){if(window._html)navigator.clipboard.writeText(window._html).then(function(){toast(t('b_codehl_copied'));});});
   render();
 </script>

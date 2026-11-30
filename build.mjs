@@ -17,6 +17,7 @@ fs.mkdirSync(DIST, { recursive: true });
 const SKIP = new Set([
   'src', 'dist', 'build.mjs', 'genaudit.mjs', 'genaudit.specs.mjs', 'genaudit.specs2.mjs', 'genaudit.specs3.mjs', 'genaudit.specs4.mjs', 'genaudit.specs5.mjs', 'addaudit.mjs', 'deploy', 'node_modules', '.git', '.gitignore',
   'README.md', 'LICENSE', 'NOTICE', '__pycache__', 'package.json', 'package-lock.json',
+  'qa',    // 품질 자동점검 도구(배포 제외)
   'apps'   // 대용량 자체호스팅 앱(CyberChef·Excalidraw)은 별도 1회 업로드, 라우팅 배포에서 제외
 ]);
 let assets = 0;

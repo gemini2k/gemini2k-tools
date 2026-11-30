@@ -126,8 +126,8 @@
     if(!(s>0&&d>0)){ return; }
     var LV=getLV();
     var lv=level(s,d), info=LV[lv];
-    var colors={c0:'#22c55e',c1:'#84cc16',c2:'#eab308',c3:'#f97316',c4:'#ef4444'};
-    var cat=$('cat'); cat.textContent=info[0]; cat.style.background=colors[info[1]]+'22'; cat.style.color=colors[info[1]];
+    var colors={c0:'var(--t-green)',c1:'var(--t-lime)',c2:'var(--t-amber)',c3:'var(--t-orange)',c4:'var(--t-red)'};
+    var cat=$('cat'); cat.textContent=info[0]; cat.style.background='color-mix(in srgb, '+colors[info[1]]+' 13%, transparent)'; cat.style.color=colors[info[1]];
     $('bp').textContent=s+' / '+d+' mmHg';
     $('scale').innerHTML=LV.map(function(l,i){ var ranges=['<120 / <80','120–129 / <80','130–139 / 80–89','140–159 / 90–99','≥160 / ≥100'];
       return '<div class="lvl'+(i===lv?' on':'')+'"><span><span class="dot '+l[1]+'"></span>'+l[0]+(i===lv?' ◀':'')+'</span><span style="color:var(--muted)">'+ranges[i]+'</span></div>'; }).join('');

@@ -11,6 +11,8 @@
 <meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/><meta property="og:title" content="Git Diff 뷰어 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="unified diff를 GitHub 스타일로 시각화(diff2html). 브라우저에서만."/><meta property="og:url" content="https://gemini2k.co.kr/gitdiff.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
 <link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
 <link rel="stylesheet" href="/vendor/diff2html-3/diff2html.min.css"/>
+<style>/* diff2html 은 흰 바탕 고정 → 다크 모드에서 물려받는 밝은 글자색을 막고, 흐린 기본색을 AA 대비로 보정 */
+#out .d2h-wrapper{color:#24292e;} #out .d2h-wrapper label{color:#4b5563;} #out .d2h-tag{color:#6b5300;border-color:#6b5300;} #out .d2h-info .d2h-code-line{color:#4b5563;}</style>
 <script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
 <style>textarea{width:100%;min-height:150px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);resize:vertical;}
 .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.6rem 0;}select{padding:.5rem;border:1px solid var(--border);border-radius:9px;background:var(--input-bg);color:var(--text);}
@@ -75,10 +77,10 @@ index 1234567..89abcde 100644
 <script>
   var $=function(id){return document.getElementById(id);};
   function render(){ try{ var diff=$('in').value;
-      if(!diff.trim()){ $('out').innerHTML='<div style="padding:1rem;color:#888;">'+t('b_gitdiff_msg_empty')+'</div>'; return; }
+      if(!diff.trim()){ $('out').innerHTML='<div style="padding:1rem;color:var(--muted);">'+t('b_gitdiff_msg_empty')+'</div>'; return; }
       var ui=new Diff2HtmlUI($('out'),diff,{drawFileList:false,matching:'lines',outputFormat:$('format').value});
       ui.draw(); ui.highlightCode();
-      if(!$('out').querySelector('.d2h-file-wrapper'))$('out').innerHTML='<div style="padding:1rem;color:#888;">'+t('b_gitdiff_msg_nodiff')+'</div>'; }
+      if(!$('out').querySelector('.d2h-file-wrapper'))$('out').innerHTML='<div style="padding:1rem;color:var(--muted);">'+t('b_gitdiff_msg_nodiff')+'</div>'; }
     catch(e){ $('out').innerHTML='<div style="padding:1rem;color:#c00;">⚠️ '+e.message+'</div>'; } }
   window.onI18n=render;
   var _t; $('in').addEventListener('input',function(){clearTimeout(_t);_t=setTimeout(render,300);}); $('format').addEventListener('change',render);

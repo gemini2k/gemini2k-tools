@@ -1,0 +1,7 @@
+{
+  "_설명": "점검 예외 목록. check=점검기 이름, target/issue=정규식, reason=사유(필수), until=YYYY-MM-DD 이후 무효(선택). QUALITY.md 참고.",
+  "allow": [
+    { "check": "a11y", "target": "(^|/)sanitize\\.html$", "issue": "image-alt", "reason": "HTML 정화 결과 미리보기 = 사용자가 넣은 예시 HTML(<img>)을 그대로 보여 주는 영역. 사용자 콘텐츠라 alt 를 덧붙이면 정화 결과가 왜곡됨" },
+    { "check": "sweep", "target": "(^|/)sanitize\\.html$", "issue": "alt 없는 이미지", "reason": "위와 같음(정화 결과 미리보기의 사용자 콘텐츠)" }
+  ]
+}

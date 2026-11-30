@@ -1,0 +1,14 @@
+{
+  "name": "gemini2k-tools-qa",
+  "private": true,
+  "description": "gemini2k.co.kr 도구 사이트 품질 자동점검 (배포 대상 아님)",
+  "scripts": {
+    "qa": "node run.cjs",
+    "qa:quick": "node run.cjs --only=static,sweep,vectors",
+    "qa:live": "node run.cjs --only=headers"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "playwright-core": "1.56.1"
+  }
+}

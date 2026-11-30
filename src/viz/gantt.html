@@ -14,7 +14,7 @@
 <script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
 <style>textarea{width:100%;min-height:130px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
 .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.6rem 0;}select{padding:.5rem;border:1px solid var(--border);border-radius:9px;background:var(--input-bg);color:var(--text);}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .gwrap{background:#fff;border:1px solid var(--border);border-radius:11px;overflow:auto;margin-top:.4rem;}
 .note{margin-top:1.1rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -97,12 +97,16 @@
         on_date_change:function(task,s,e){ writeBack(task,function(p){ p[1]=ymd(s); p[2]=ymd(e); }); },
         on_progress_change:function(task,pr){ writeBack(task,function(p){ while(p.length<4)p.push(''); p[3]=String(Math.round(pr)); }); }});
       fitHeight();
+      // 가로 스크롤되는 간트 영역을 키보드로도 스크롤할 수 있게(WCAG 2.1.1)
+      var gcs=document.querySelectorAll('.gantt-container'); if(gcs.length) gcs[gcs.length-1].setAttribute('tabindex','0');   // 가장 안쪽 = 실제 가로 스크롤 영역
     }catch(e){ $('err').textContent='⚠️ '+(e.message||e)+' '+t('b_gantt_err_date_hint'); } }
   $('png').addEventListener('click',function(){ fitHeight(); savePng($('gantt'),'gantt.png'); });
   $('render').addEventListener('click',render); $('mode').addEventListener('change',render);
   var _t; $('in').addEventListener('input',function(){clearTimeout(_t);_t=setTimeout(render,500);});
   window.onI18n=render;
   render();
+
+  window.addEventListener('load', function(){ if (window.g2kA11yFix) g2kA11yFix('#gantt', { observe: true }); });   // 위젯 접근성 보정
 </script>
 </body>
 </html>

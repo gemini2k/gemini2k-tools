@@ -122,7 +122,7 @@ window.AuditKit = (function () {
           var id = gid(g, i), cur = state[id] || {}, row = el('div', 'ak-chk');
           row.innerHTML = '<div class="ak-chk-q">' + esc(it) + '</div><div class="ak-chk-c">' +
             [['ok', L('ak.met', '충족')], ['no', L('ak.notmet', '미충족')], ['na', L('ak.na', '해당없음')]].map(function (x) { return '<label><input type="radio" name="' + id + '" value="' + x[0] + '"' + (cur.v === x[0] ? ' checked' : '') + '/>' + x[1] + '</label>'; }).join('') +
-            '</div><input class="ak-chk-n" data-id="' + id + '" placeholder="' + L('ak.csv_note', '비고') + '" value="' + esc(cur.n || '') + '"/>';
+            '</div><input class="ak-chk-n" data-id="' + id + '" aria-label="' + esc(L('ak.csv_note', '비고') + ' ' + id) + '" placeholder="' + L('ak.csv_note', '비고') + '" value="' + esc(cur.n || '') + '"/>';
           sec.appendChild(row);
         });
         body.appendChild(sec);

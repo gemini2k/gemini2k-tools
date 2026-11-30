@@ -3,9 +3,11 @@
    현대적·심플. Pretendard + 인디고 액센트. 정적(client-side).
    ────────────────────────────────────────────── */
 :root{
-  --ground:#E7EBF2; --surface:#FFFFFF; --text:#0F172A; --muted:#64748B;
-  --accent:#2563EB; --accent-d:#1D4ED8; --accent-soft:#EAF1FE;
-  --border:#DDE3EC; --ok:#0EA46A; --radius:10px; --maxw:1080px;
+  --ground:#E7EBF2; --surface:#FFFFFF; --text:#0F172A; --muted:#566375;   /* 2026-11-30 WCAG AA: 배경 #E7EBF2 대비 5.1:1 (이전 #64748B=3.98) */
+  --accent:#1D4ED8; --accent-d:#1E3A8A; --accent-fill:#1D4ED8;   /* 2026-11-30 글자색으로도 쓰여 배경 #E7EBF2 대비 5.6 (이전 #2563EB=4.3) */
+  --t-green:#166534; --t-red:#B91C1C; --t-amber:#92400E; --t-purple:#7E22CE; --t-lime:#3F6212; --t-orange:#C2410C; --teal:#0369A1;   /* 상태 글자색(WCAG AA: 흰·회색 배경 4.5 이상) */
+  --accent-soft:#EAF1FE;
+  --border:#DDE3EC; --ok:#166534; --radius:10px; --maxw:1080px;
   --input-bg:#FFFFFF;
   --surface-2:#FAFBFF; --hover:#F3F4F6;
   --font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -16,7 +18,8 @@
 /* ── 다크모드 (theme.js 가 <html data-theme="dark"> 설정) ── */
 :root[data-theme="dark"]{
   --ground:#0B1120; --surface:#121A2B; --text:#E5EAF2; --muted:#94A3B8;
-  --accent:#5B8DEF; --accent-d:#7BA5F5; --accent-soft:#16233B;
+  --accent:#5B8DEF; --accent-d:#7BA5F5; --accent-fill:#3A6BD6; /* 흰 글자 버튼 바탕: 대비 4.94 (accent 그대로면 3.23) */
+  --t-green:#22C55E; --t-red:#F87171; --t-amber:#FBBF24; --t-purple:#C084FC; --t-lime:#A3E635; --t-orange:#FB923C; --teal:#38BDF8; --ok:#22C55E; --accent-soft:#16233B;
   --border:#243049; --input-bg:#0F1726;
   --surface-2:#172036; --hover:#1E2A42;
   --shadow:0 1px 2px rgba(0,0,0,.35);
@@ -137,7 +140,7 @@ input[type="file"].hidden{
 .gc-btn{padding:.5rem 1.1rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);
   color:var(--text);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;transition:.15s;}
 .gc-btn:hover{border-color:var(--accent);color:var(--accent);}
-.gc-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.gc-btn.on{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff;}
 
 /* 전체/일반/전문가 토글(세그먼트) */
 .tiertog{position:relative;display:inline-flex;gap:.2rem;margin:1rem 0 0;padding:.22rem;
@@ -145,7 +148,7 @@ input[type="file"].hidden{
 .tiertog button{border:none;background:none;cursor:pointer;font-family:var(--mono);font-size:.82rem;font-weight:600;
   color:var(--muted);padding:.4rem 1rem;border-radius:6px;transition:.15s;letter-spacing:.01em;}
 .tiertog button:hover{color:var(--accent);}
-.tiertog button.on{background:var(--accent);color:#fff;}
+.tiertog button.on{background:var(--accent-fill);color:#fff;}
 
 /* PRO 배지(전문가 도구 카드) */
 .tool .protag{position:absolute;top:.6rem;left:.6rem;font-size:.6rem;font-weight:800;letter-spacing:.04em;
@@ -164,7 +167,7 @@ input[type="file"].hidden{
 .chip{padding:.42rem .8rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);
   color:var(--muted);font-size:.87rem;font-weight:600;cursor:pointer;transition:.15s;}
 .chip:hover{border-color:var(--accent);color:var(--accent);}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.chip.on{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff;}
 @media(max-width:560px){ .chips{top:53px;} }
 
 /* 카테고리 섹션(허브 둘러보기) */
@@ -247,7 +250,7 @@ input[type=search],input[type=email],input[type=tel],input[type=password],input[
 :root[data-theme="dark"] .ol-control button{background:var(--surface);color:var(--text);}
 :root[data-theme="dark"] .ol-control button:hover,:root[data-theme="dark"] .ol-control button:focus{background:var(--hover);}  /* 텍스트 입력은 I-beam 유지 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.75rem 1.3rem;
-  border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:.95rem;
+  border:0;border-radius:10px;background:var(--accent-fill);color:#fff;font-weight:700;font-size:.95rem;
   transition:background .15s,transform .05s;}
 .btn:hover{background:var(--accent-d);} .btn:active{transform:translateY(1px);}
 .btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border);}
@@ -342,10 +345,14 @@ input[type=range]{width:100%;accent-color:var(--accent);}
 .savebar .sv-t{flex:1 1 14rem;color:var(--text);}
 .savebar .sv-name{flex:1 1 9rem;min-width:0;padding:.42rem .55rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;}
 .savebar .sv-list{flex:1 1 9rem;min-width:0;max-width:100%;padding:.42rem .55rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;}
-.savebar .sv-btn{display:inline-block;padding:.42rem .8rem;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;}
+.savebar .sv-btn{display:inline-block;padding:.42rem .8rem;border:1px solid var(--accent);border-radius:8px;background:var(--accent-fill);color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;}
 .savebar .sv-btn.g{background:transparent;color:var(--accent);}
 .savebar .sv-st{flex-basis:100%;font-size:.85rem;color:var(--muted);min-height:1em;}
 .savebar .sv-st:empty{display:none;}
 .savebar .sv-st.bad{color:#dc2626;}
 @media print{.savebar,.acct-btn{display:none!important;}}
 .savebar .sv-note{flex-basis:100%;font-size:.8rem;color:var(--muted);}
+
+/* ── 접근성 보정(2026-11-30, qa a11y) ── */
+.muted a, .lic a{text-decoration:underline;}                       /* 본문 속 링크는 색만으로 구분하지 않음(WCAG 1.4.1) */
+.ol-viewport .ol-control button{min-width:24px;min-height:24px;}   /* OpenLayers 확대·축소 버튼 터치 대상 24px(WCAG 2.5.8) */

@@ -189,3 +189,38 @@
   s.id = 'g2kAccountJs'; s.async = true; s.src = me.src.replace(/tool-shell\.js/, 'account.js');
   document.head.appendChild(s);
 })();
+
+/* 외부 위젯(Quill·JSONEditor·x-spreadsheet·Gantt 등) 접근성 보정 — 페이지가 위젯 생성 뒤 호출.
+   이름 없는 버튼엔 title/클래스명으로 aria-label, 레이블 없는 입력칸엔 placeholder/title/종류로 aria-label,
+   스크롤 영역엔 tabindex=0. observe:true 면 위젯이 다시 그려질 때도 계속 적용. */
+window.g2kA11yFix = function (root, opt) {
+  root = typeof root === 'string' ? document.querySelector(root) : root;
+  if (!root) return;
+  function nameOf(el) {
+    return (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').trim()
+      || (el.querySelector('img[alt],svg[aria-label]') ? 'x' : '');
+  }
+  function fromClass(el) {
+    var c = (el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className) || '';
+    var m = String(c).split(/\s+/).map(function (k) { return k.replace(/^(ql|jsoneditor|x-spreadsheet)-/, ''); }).filter(function (k) { return k && !/^(active|selected|on|btn|button|label|picker-label)$/.test(k); })[0];
+    var v = el.getAttribute('value') || el.getAttribute('data-value') || '';
+    if (!m && el.parentElement && el.parentElement !== root) return fromClass(el.parentElement);   // 예: Quill 선택상자 라벨 → 부모(ql-color 등)
+    return ((m || 'button') + (v ? ' ' + v : '')).replace(/[-_]/g, ' ');
+  }
+  function fix() {
+    root.querySelectorAll('button, [role=button], a[href]').forEach(function (el) { if (!nameOf(el)) el.setAttribute('aria-label', fromClass(el)); });
+    root.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (/^(hidden|button|submit|reset|image)$/i.test(el.type) || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.closest('label')) return;
+      if (el.id && document.querySelector('label[for="' + el.id + '"]')) return;
+      el.setAttribute('aria-label', el.getAttribute('placeholder') || el.title || fromClass(el) || el.type);
+    });
+    root.querySelectorAll('*').forEach(function (el) {
+      if (el.hasAttribute('tabindex') || el.scrollHeight <= el.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2) return;
+      var o = getComputedStyle(el); if (/(auto|scroll)/.test(o.overflow + o.overflowX + o.overflowY) && !el.querySelector('a,button,input,select,textarea,[tabindex]')) el.setAttribute('tabindex', '0');
+    });
+  }
+  fix();
+  if (opt && opt.observe && window.MutationObserver) {
+    var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(fix, 120); }).observe(root, { childList: true, subtree: true });
+  }
+};

@@ -22,7 +22,7 @@
 .big{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;word-break:break-word;overflow-wrap:anywhere;}
 .out{border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.8rem;font-family:ui-monospace,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word;overflow:auto;}
 textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:1.3rem;text-align:center;cursor:pointer;color:var(--muted);font-weight:600;}
 .drop:hover{border-color:var(--accent);background:var(--accent-soft);}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -82,10 +82,10 @@ textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--bor
 var $=function(i){return document.getElementById(i);};function f(n){var loc={ko:'ko-KR',en:'en-US',zh:'zh-CN',ja:'ja-JP'}[window.curLang?curLang():'ko'];return Math.round(n).toLocaleString(loc);}
   function run(){var inv=+$('inv').value||0,op=+$('op').value||0,ben=+$('ben').value||0,yr=+$('yr').value||1;
     var tco=inv+op*yr,totalBen=ben*yr,net=totalBen-tco,roi=tco?net/tco*100:0,annualNet=ben-op,payback=annualNet>0?inv/annualNet:Infinity;
-    $('res').innerHTML='<div class="big" style="color:'+(roi>=0?'var(--accent)':'#dc2626')+'">ROI '+roi.toFixed(1)+'%</div><table>'+
+    $('res').innerHTML='<div class="big" style="color:'+(roi>=0?'var(--accent)':'var(--t-red)')+'">ROI '+roi.toFixed(1)+'%</div><table>'+
     '<tr><td>'+t('b_roi_tco_label').replace('{yr}',yr)+'</td><td><b>'+f(tco)+' '+t('b_roi_unit_krw')+'</b></td></tr>'+
     '<tr><td>'+t('b_roi_cumben_label')+'</td><td><b>'+f(totalBen)+' '+t('b_roi_unit_krw')+'</b></td></tr>'+
-    '<tr><td>'+t('b_roi_net_label')+'</td><td><b style="color:'+(net>=0?'#16a34a':'#dc2626')+'">'+f(net)+' '+t('b_roi_unit_krw')+'</b></td></tr>'+
+    '<tr><td>'+t('b_roi_net_label')+'</td><td><b style="color:'+(net>=0?'var(--t-green)':'var(--t-red)')+'">'+f(net)+' '+t('b_roi_unit_krw')+'</b></td></tr>'+
     '<tr><td>'+t('b_roi_annualnet_label')+'</td><td><b>'+f(annualNet)+' '+t('b_roi_unit_krw')+'</b></td></tr>'+
     '<tr><td>'+t('b_roi_payback_label')+'</td><td><b>'+(isFinite(payback)?payback.toFixed(1)+' '+t('b_roi_unit_yr'):t('b_roi_no_payback'))+'</b></td></tr></table>';}
   window.onI18n=run;

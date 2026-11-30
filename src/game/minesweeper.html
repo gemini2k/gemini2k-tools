@@ -28,7 +28,7 @@
   .gbar .left{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
   .gbar select{padding:.45rem .6rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;}
   .flagbtn{padding:.45rem .7rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-family:inherit;font-weight:700;cursor:pointer;}
-  .flagbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .flagbtn.on{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff;}
   .scores{display:flex;gap:.5rem;}
   .sbox{background:var(--ground);border:1px solid var(--border);border-radius:10px;padding:.3rem .7rem;text-align:center;min-width:56px;}
   .sbox .l{font-size:.62rem;font-weight:700;color:var(--muted);} .sbox .v{font-size:1.1rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
@@ -36,7 +36,7 @@
   .ms-c{width:30px;height:30px;display:grid;place-items:center;background:var(--surface);font-weight:800;font-size:.95rem;cursor:pointer;user-select:none;border:none;}
   .ms-c.rev{background:var(--ground);cursor:default;}
   .ms-c.mine{background:#fecaca;} :root[data-theme="dark"] .ms-c.mine{background:#3a1620;}
-  .ms-c.n1{color:#2563eb}.ms-c.n2{color:#16a34a}.ms-c.n3{color:#dc2626}.ms-c.n4{color:#7c3aed}.ms-c.n5{color:#b45309}.ms-c.n6{color:#0891b2}.ms-c.n7{color:#475569}.ms-c.n8{color:#9ca3af}
+  .ms-c.n1{color:#2563eb}.ms-c.n2{color:var(--t-green)}.ms-c.n3{color:var(--t-red)}.ms-c.n4{color:#7c3aed}.ms-c.n5{color:var(--t-amber)}.ms-c.n6{color:#0891b2}.ms-c.n7{color:#475569}.ms-c.n8{color:#9ca3af}
   .wrap-ms{overflow-x:auto;}
   .msg{text-align:center;margin-top:1rem;font-weight:800;font-size:1.1rem;min-height:1.4em;color:var(--accent);}
   .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
@@ -108,7 +108,7 @@
     msEl.style.gridTemplateColumns='repeat('+C+',30px)';
     msEl.innerHTML='';
     for(var r=0;r<R;r++)for(var c=0;c<C;c++){
-      var b=document.createElement('button'); b.className='ms-c'; b.dataset.r=r; b.dataset.c=c;
+      var b=document.createElement('button'); b.className='ms-c'; b.dataset.r=r; b.dataset.c=c; b.setAttribute('aria-label',(r+1)+'-'+(c+1));
       cells.push({mine:false,rev:false,flag:false,n:0,el:b}); msEl.appendChild(b);
     }
   }

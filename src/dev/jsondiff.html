@@ -19,7 +19,7 @@
 <style>
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}@media(max-width:600px){.grid2{grid-template-columns:1fr;}}
   textarea{width:100%;min-height:130px;padding:.7rem .8rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.84rem;color:var(--text);resize:vertical;}
-  .err{color:#e0563b;font-size:.84rem;min-height:1.1em;margin:.4rem 0;}
+  .err{color:var(--t-red);font-size:.84rem;min-height:1.1em;margin:.4rem 0;}
   .difflist{margin-top:.8rem;font-family:ui-monospace,monospace;font-size:.86rem;}
   .d{padding:.4rem .6rem;border-radius:8px;margin-bottom:.3rem;word-break:break-all;}
   .add{background:rgba(34,197,94,.15);} .del{background:rgba(239,68,68,.15);} .chg{background:rgba(245,158,11,.18);}
@@ -41,7 +41,7 @@
     <div class="err" id="err"></div>
     <div class="sum" id="sum"></div>
     <div class="difflist" id="out"></div>
-    <div class="note" data-i18n-html="b_jsondiff_note">경로(dot notation)로 차이를 나열합니다. <span style="color:#16a34a">＋추가</span> / <span style="color:#b91c1c">－삭제</span> / <span style="color:#b45309">≠변경</span>. 배열은 인덱스 기준 비교입니다. 모든 처리는 브라우저에서만 이루어집니다.</div>
+    <div class="note" data-i18n-html="b_jsondiff_note">경로(dot notation)로 차이를 나열합니다. <span style="color:var(--t-green)">＋추가</span> / <span style="color:var(--t-red)">－삭제</span> / <span style="color:var(--t-amber)">≠변경</span>. 배열은 인덱스 기준 비교입니다. 모든 처리는 브라우저에서만 이루어집니다.</div>
   </div>
   <section class="toolhelp">
     <h2>JSON 비교(diff) 사용 안내</h2>
@@ -93,7 +93,7 @@
     try{B=JSONB.parse($('b').value);}catch(e){$('err').textContent=t('b_jsondiff_err_b')+e.message;return;}
     var out=[]; diff(A,B,'',out);
     var na=out.filter(function(d){return d[0]==='add';}).length, nd=out.filter(function(d){return d[0]==='del';}).length, nc=out.filter(function(d){return d[0]==='chg';}).length;
-    $('sum').innerHTML='<span class="sbox" style="color:#16a34a">＋'+t('b_jsondiff_added')+' '+na+'</span><span class="sbox" style="color:#b91c1c">－'+t('b_jsondiff_deleted')+' '+nd+'</span><span class="sbox" style="color:#b45309">≠'+t('b_jsondiff_changed')+' '+nc+'</span>';
+    $('sum').innerHTML='<span class="sbox" style="color:var(--t-green)">＋'+t('b_jsondiff_added')+' '+na+'</span><span class="sbox" style="color:var(--t-red)">－'+t('b_jsondiff_deleted')+' '+nd+'</span><span class="sbox" style="color:var(--t-amber)">≠'+t('b_jsondiff_changed')+' '+nc+'</span>';
     if(!out.length){ $('out').innerHTML='<div class="d" style="color:var(--muted)">'+t('b_jsondiff_no_diff')+'</div>'; return; }
     $('out').innerHTML=out.map(function(d){ var cls=d[0], sym=cls==='add'?'＋':cls==='del'?'－':'≠';
       var txt = cls==='add'? d[1]+' = '+fmt(d[3]) : cls==='del'? d[1]+' = '+fmt(d[2]) : d[1]+' : '+fmt(d[2])+' → '+fmt(d[3]);

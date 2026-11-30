@@ -57,7 +57,7 @@
     $('coins').textContent=Math.floor(S.coins).toLocaleString(loc);
     $('rate').textContent=t('b_clicker_rate_fmt').replace('{perClick}',S.perClick).replace('{perSec}',S.perSec);
     $('ups').innerHTML=UPS.map(function(u){ var c=cost(u), can=S.coins>=c, o=S.owned[u.id]||0;
-      return '<div class="up '+(can?'':'dis')+'" data-id="'+u.id+'"><span><span class="n">'+t(u.nk)+' <small style="color:var(--muted)">x'+o+'</small></span><br><span class="d">'+t(u.dk)+'</span></span><span class="c">'+c.toLocaleString(loc)+' 🪙</span></div>'; }).join('');
+      return '<div class="up '+(can?'':'dis')+'"'+(can?'':' aria-disabled="true"')+' data-id="'+u.id+'"><span><span class="n">'+t(u.nk)+' <small style="color:var(--muted)">x'+o+'</small></span><br><span class="d">'+t(u.dk)+'</span></span><span class="c">'+c.toLocaleString(loc)+' 🪙</span></div>'; }).join('');
   }
   function buy(id){ var u=UPS.filter(function(x){return x.id===id;})[0]; var c=cost(u); if(S.coins<c)return; S.coins-=c; S.owned[id]=(S.owned[id]||0)+1;
     if(u.type==='click')S.perClick+=u.amt; else S.perSec+=u.amt; save(); render(); }

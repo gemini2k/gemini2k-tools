@@ -144,6 +144,8 @@
       for(var c=0;c<maxC;c++){ var v=cells[c]?csvGuard(calc(r,c)):''; if(/[",\n]/.test(v))v='"'+v.replace(/"/g,'""')+'"'; line.push(v); } out.push(line.join(',')); }
     var blob=new Blob(['﻿'+out.join('\n')],{type:'text/csv'}); var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},120);
   });
+
+  window.addEventListener('load', function(){ if (window.g2kA11yFix) g2kA11yFix('#sheet', { observe: true }); });   // 위젯 접근성 보정
 </script>
 </body>
 </html>

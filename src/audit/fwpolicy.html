@@ -22,7 +22,7 @@
 .big{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;word-break:break-word;overflow-wrap:anywhere;}
 .out{border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.8rem;font-family:ui-monospace,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word;overflow:auto;}
 textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:1.3rem;text-align:center;cursor:pointer;color:var(--muted);font-weight:600;}
 .drop:hover{border-color:var(--accent);background:var(--accent-soft);}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -79,7 +79,7 @@ AuditKit.register({mount:'#app',key:'fwpolicy',cols:[
     summary:function(rows){var allow=rows.filter(function(r){return r.action===t('b_fwpolicy_allow');}).length;
       var risky=rows.filter(function(r){return r.action===t('b_fwpolicy_allow')&&fwIsAny(r.src,ANY_ADDR)&&fwIsAny(r.dst,ANY_ADDR)&&(fwIsAny(r.port,ANY_PORT)||!fwNorm(r.port));}).length;
       var dups=fwDups(rows);
-      return '<div class="ak-rate"><b>'+rows.length+t('b_fwpolicy_count_unit')+'</b> <span>· '+t('b_fwpolicy_allow')+' '+allow+' · '+t('b_fwpolicy_deny')+' '+(rows.length-allow)+(risky?' · <span style="color:#dc2626">⚠️ '+t('b_fwpolicy_risky')+' '+risky+t('b_fwpolicy_count_unit')+'</span>':'')+(dups.length?' · <span style="color:#d97706">⚠️ '+t('b_fwpolicy_dup')+' '+dups.length+t('b_fwpolicy_count_unit')+' ('+AuditKit.esc(dups.join(', '))+')</span>':'')+'</span></div>';}});
+      return '<div class="ak-rate"><b>'+rows.length+t('b_fwpolicy_count_unit')+'</b> <span>· '+t('b_fwpolicy_allow')+' '+allow+' · '+t('b_fwpolicy_deny')+' '+(rows.length-allow)+(risky?' · <span style="color:var(--t-red)">⚠️ '+t('b_fwpolicy_risky')+' '+risky+t('b_fwpolicy_count_unit')+'</span>':'')+(dups.length?' · <span style="color:var(--t-amber)">⚠️ '+t('b_fwpolicy_dup')+' '+dups.length+t('b_fwpolicy_count_unit')+' ('+AuditKit.esc(dups.join(', '))+')</span>':'')+'</span></div>';}});
 }
 // any 판정: 칸을 공백·쉼표로 나눈 '토큰'이 아래 값과 정확히 같을 때만(부분 문자열 X — 'company-net' 은 any 아님)
 var ANY_ADDR=['any','*','0.0.0.0/0','::/0'], ANY_PORT=['any','*','0-65535','1-65535'];

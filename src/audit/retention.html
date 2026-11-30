@@ -22,7 +22,7 @@
 .big{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;word-break:break-word;overflow-wrap:anywhere;}
 .out{border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.8rem;font-family:ui-monospace,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word;overflow:auto;}
 textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:1.3rem;text-align:center;cursor:pointer;color:var(--muted);font-weight:600;}
 .drop:hover{border-color:var(--accent);background:var(--accent-soft);}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -85,7 +85,7 @@ var $=function(i){return document.getElementById(i);};function pad(n){return(n<1
     if(u==='y')d.setFullYear(d.getFullYear()+num);else if(u==='m')d.setMonth(d.getMonth()+num);else d.setDate(d.getDate()+num);
     var days=Math.ceil((d-new Date())/86400000);
     var daysLabel=days<0?t('b_retention_expired').replace('{n}',(-days)):'D-'+days;
-    $('res').innerHTML='<div class="big">'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'</div><table><tr><td>'+t('b_retention_col_destdate')+'</td><td><b>'+d.toISOString().slice(0,10)+'</b></td></tr><tr><td>'+t('b_retention_col_remain')+'</td><td><b style="color:'+(days<0?'#dc2626':days<30?'#d97706':'#16a34a')+'">'+daysLabel+'</b></td></tr></table>';}
+    $('res').innerHTML='<div class="big">'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'</div><table><tr><td>'+t('b_retention_col_destdate')+'</td><td><b>'+d.toISOString().slice(0,10)+'</b></td></tr><tr><td>'+t('b_retention_col_remain')+'</td><td><b style="color:'+(days<0?'var(--t-red)':days<30?'var(--t-amber)':'var(--t-green)')+'">'+daysLabel+'</b></td></tr></table>';}
   ['start','num','unit'].forEach(function(i){$(i).addEventListener('input',run);$(i).addEventListener('change',run);});run();
   window.onI18n=run;
 </script>

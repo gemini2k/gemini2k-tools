@@ -214,6 +214,18 @@ input[type="file"].hidden,input[type="file"][hidden]{display:block!important;pos
   .toolhelp .faq dd{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.7}  /* 공통 셸 푸터 카테고리 링크(이 페이지는 style.css 미사용) — 모바일 가로 넘침 방지 */
   .footcats{display:flex;flex-wrap:wrap;gap:.5rem .9rem;padding:1rem 1.2rem 2rem;max-width:100%}
   .footcats a{font-size:.82rem;white-space:normal}
+  /* 관련 도구 카드(셸 주입) — 이 페이지는 style.css 미사용이라 자체 스타일 */
+  .relsec{margin-top:2.4rem;border-top:1px solid var(--line);padding-top:1.3rem}
+  .relsec-h{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:700;color:var(--muted);margin-bottom:1rem}
+  .relgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.7rem}
+  .relcard{display:flex;align-items:center;gap:.7rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.75rem .85rem;position:relative;color:var(--ink);text-decoration:none}
+  .relcard:hover{border-color:var(--teal)}
+  .relic{flex-shrink:0;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font-size:1.15rem;background:var(--panel-2);border:1px solid var(--line)}
+  .reltxt{display:flex;flex-direction:column;min-width:0;gap:.1rem}
+  .reltxt b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .reltxt i{font-style:normal;font-size:.75rem;color:var(--muted);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .relnext{position:absolute;top:.5rem;right:.5rem;font-size:.62rem;font-weight:700;color:var(--teal)}
+  .relcard .protag,.relcard .osstag{display:none}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
 <script type="application/ld+json">
@@ -257,7 +269,7 @@ input[type="file"].hidden,input[type="file"][hidden]{display:block!important;pos
   <!-- STEP 1: input -->
   <section class="panel">
     <div class="panel-head"><span class="num">1</span><h2 data-i18n="b_reid_step1_title">데이터 불러오기</h2><span class="hint" data-i18n="b_reid_step1_hint">Excel · CSV · TSV · 붙여넣기</span></div>
-    <div id="drop" class="drop" tabindex="0" role="button" aria-label="파일을 선택하거나 끌어다 놓기" data-i18n-aria="a11y.dropfile">
+    <div id="drop" class="drop" tabindex="0" role="group" aria-label="파일을 선택하거나 끌어다 놓기" data-i18n-aria="a11y.dropfile">
       <label for="file" style="cursor:pointer;display:inline-block"><strong data-i18n="b_reid_drop_label">파일을 끌어다 놓거나 눌러서 선택</strong></label>
       <div class="small" data-i18n="b_reid_drop_small">Excel / CSV / TSV 파일 (.xlsx, .xls, .csv, .tsv, .txt)</div>
       <div class="or" data-i18n="b_reid_drop_or">— 또는 —</div>

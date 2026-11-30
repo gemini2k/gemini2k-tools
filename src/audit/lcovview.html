@@ -22,7 +22,7 @@
 .big{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;word-break:break-word;overflow-wrap:anywhere;}
 .out{border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.8rem;font-family:ui-monospace,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word;overflow:auto;}
 textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:1.3rem;text-align:center;cursor:pointer;color:var(--muted);font-weight:600;}
 .drop:hover{border-color:var(--accent);background:var(--accent-soft);}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -72,7 +72,7 @@ var $=function(i){return document.getElementById(i);};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
 // 분모 0(또는 정보 없음)이면 null → '정보 없음' 표시(예전엔 100%로 보였음)
 function pct(h,f){return f>0?Math.round(h/f*100):null;}
-function color(p){return p==null?"var(--muted)":p>=80?"#16a34a":p>=50?"#d97706":"#dc2626";}
+function color(p){return p==null?"var(--muted)":p>=80?"var(--t-green)":p>=50?"var(--t-amber)":"var(--t-red)";}
 function fmt(p){return p==null?t('b_lcovview_na'):p+"%";}
 // 레코드 하나 → {LF,LH,FNF,FNH,BRF,BRH}. 요약 줄(LF/LH…)이 있으면 그 값을, 없으면 상세 줄(DA/FN·FNDA/FNA/BRDA)을 직접 센다. 둘 다 없으면 null.
 function parseRec(r){

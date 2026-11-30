@@ -51,14 +51,14 @@
   .over .big{font-size:1.5rem;font-weight:800;margin-bottom:.3rem;} .over .sm{font-size:.92rem;opacity:.9;margin-bottom:1rem;line-height:1.6;}
   .diff{display:flex;gap:.5rem;justify-content:center;margin-bottom:1rem;flex-wrap:wrap;}
   .diff button{padding:.45rem .9rem;border:1px solid rgba(255,255,255,.4);border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:700;cursor:pointer;}
-  .diff button.on{background:var(--accent);border-color:var(--accent);}
+  .diff button.on{background:var(--accent-fill);border-color:var(--accent-fill);}
   .shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;max-width:440px;margin:0 auto 1rem;}
   .shopgrid button{padding:.55rem;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;cursor:pointer;text-align:left;font-size:.82rem;line-height:1.4;}
   .shopgrid button:hover{background:rgba(255,255,255,.18);} .shopgrid button:disabled{opacity:.4;cursor:not-allowed;}
   .shopgrid b{color:#ffd86b;}
   .weapons{display:flex;gap:.4rem;justify-content:center;margin-top:.8rem;flex-wrap:wrap;}
   .weapons button{padding:.4rem .7rem;border:1px solid var(--border);background:var(--surface);border-radius:9px;font-family:inherit;font-weight:700;color:var(--text);cursor:pointer;font-size:.85rem;}
-  .weapons button.on{background:var(--accent);color:#fff;border-color:var(--accent);} .weapons button.lock{opacity:.45;}
+  .weapons button.on{background:var(--accent-fill);color:#fff;border-color:var(--accent-fill);} .weapons button.lock{opacity:.45;}
   .touch{display:flex;justify-content:space-between;align-items:flex-end;margin-top:.7rem;gap:.6rem;}
   .dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:.3rem;touch-action:none;}
   .dpad button{border:1px solid var(--border);background:var(--surface);border-radius:10px;font-size:1.05rem;color:var(--text);cursor:pointer;user-select:none;}
@@ -67,7 +67,7 @@
   .rgrp{display:flex;flex-direction:column;gap:.4rem;align-items:center;}
   .reloadBtn{padding:.4rem .7rem;border:1px solid var(--border);background:var(--surface);border-radius:9px;font-family:inherit;font-weight:700;color:var(--text);cursor:pointer;}
   .fire{width:84px;height:84px;border-radius:50%;border:1px solid var(--border);background:var(--accent-soft);color:var(--text);font-weight:800;cursor:pointer;user-select:none;}
-  .fire:active{background:var(--accent);color:#fff;}
+  .fire:active{background:var(--accent-fill);color:#fff;}
   .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -280,7 +280,7 @@
   function updateAmmo(){ var w=weapons[cur]; $('ammo').innerHTML='<span class="wn">'+w.icon+' '+w.name+'</span>'+(reloading>0?t('b_slimefps_reloading'):('🔫 '+w.ammo+' <small>/ '+effMag(w)+'</small>')); }
   function banner(txt){ var b=$('banner'); b.textContent=txt; b.classList.add('show'); clearTimeout(b._t); b._t=setTimeout(function(){b.classList.remove('show');},1500); }
   function renderWeaponBar(){ $('weaponBar').innerHTML=ORDER.map(function(id,i){ var w=weapons[id];
-    return '<button data-w="'+id+'" class="'+(id===cur?'on':'')+(w.unlocked?'':' lock')+'">'+(i+1)+' '+w.icon+' '+w.name+(w.unlocked?'':' 🔒')+'</button>'; }).join(''); }
+    return '<button data-w="'+id+'" class="'+(id===cur?'on':'')+(w.unlocked?'':' lock')+'"'+(w.unlocked?'':' aria-disabled="true"')+'>'+(i+1)+' '+w.icon+' '+w.name+(w.unlocked?'':' 🔒')+'</button>'; }).join(''); }
   function switchWeapon(id){ if(!weapons[id]||!weapons[id].unlocked||state!=='play') return; cur=id; reloading=0; fireCD=0.1; updateAmmo(); renderWeaponBar(); }
 
   T.start(function(dt){

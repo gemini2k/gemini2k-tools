@@ -1,0 +1,82 @@
+// 품질 점검 공용: 정적 서버 · 브라우저 · 레지스트리 · 결과 기록
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
+
+const TOOLS_ROOT = path.resolve(__dirname, '..', '..');
+const QA_ROOT = path.resolve(__dirname, '..');
+
+const MT = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
+  '.ico': 'image/x-icon', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain', '.xml': 'application/xml',
+};
+
+/** dist 폴더를 정적으로 서빙. 404 요청은 missing 에 모은다(깨진 내부 자산 탐지용). */
+function serve(root, port) {
+  const missing = new Map();   // url -> count
+  const srv = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.endsWith('/')) p += 'index.html';
+    // /apps/(CyberChef·Excalidraw)는 빌드에서 빠지고 서버에 따로 올라가므로 저장소 apps/ 에서 서빙
+    const f = p.startsWith('/apps/') && !fs.existsSync(path.join(root, p)) ? path.join(TOOLS_ROOT, p) : path.join(root, p);
+    if (!f.startsWith(root) && !f.startsWith(path.join(TOOLS_ROOT, 'apps'))) { r.writeHead(403); return r.end(); }
+    fs.readFile(f, (e, d) => {
+      if (e) { missing.set(p, (missing.get(p) || 0) + 1); r.writeHead(404); return r.end(); }
+      r.writeHead(200, { 'content-type': MT[path.extname(f).toLowerCase()] || 'application/octet-stream' });
+      r.end(d);
+    });
+  });
+  return new Promise((res) => srv.listen(port, '127.0.0.1', () => res({ srv, missing, base: 'http://127.0.0.1:' + port })));
+}
+
+function chromePath() {
+  const c = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
+  for (const p of c) if (fs.existsSync(p)) return p;
+  throw new Error('크롬을 찾을 수 없음 — CHROME_PATH 환경변수로 지정');
+}
+
+async function launch() {
+  const { chromium } = require('playwright-core');
+  return chromium.launch({
+    executablePath: chromePath(),
+    args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'],
+  });
+}
+
+/** 외부 호출 차단(광고·분석·지도타일·CDN) — 점검은 로컬 자산만으로 */
+const EXTERNAL_BLOCK = /googlesyndication|googletagmanager|google-analytics|doubleclick|tile\.|openstreetmap|vworld|cdn\.|unpkg|fonts\.googleapis|fonts\.gstatic/;
+
+/** tools.js 레지스트리 로드(window.TOOLS) */
+function registry() {
+  const src = fs.readFileSync(path.join(TOOLS_ROOT, 'tools.js'), 'utf8');
+  const ctx = { window: {} };
+  vm.runInNewContext(src, ctx);
+  return ctx.window.TOOLS;
+}
+
+/** QA_PAGES=a.html,b.html 이면 그 페이지만(모든 언어판) — 재점검용 */
+const ONLY_PAGES = process.env.QA_PAGES ? new Set(process.env.QA_PAGES.split(',').map((x) => x.trim().replace(/^\//, ''))) : null;
+
+/** 배포 dist 의 점검 대상 페이지 목록(언어판 포함) */
+function pageList(dist, { langs = ['', 'en', 'zh', 'ja'] } = {}) {
+  const out = [];
+  for (const lg of langs) {
+    const dir = path.join(dist, lg);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir)) {
+      if (!f.endsWith('.html') || f === 'offline.html') continue;
+      if (ONLY_PAGES && !ONLY_PAGES.has(f)) continue;
+      out.push((lg ? '/' + lg : '') + '/' + f);
+    }
+  }
+  return out;
+}
+
+/** 예외 목록(qa/allow.json): { "<check>": { "<대상>": "사유" } } */
+function allow() {
+  const p = path.join(QA_ROOT, 'allow.json');
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
+}
+
+module.exports = { TOOLS_ROOT, QA_ROOT, serve, launch, registry, pageList, allow, EXTERNAL_BLOCK };

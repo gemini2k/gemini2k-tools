@@ -22,7 +22,7 @@
 .big{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;word-break:break-word;overflow-wrap:anywhere;}
 .out{border:1px solid var(--border);border-radius:11px;background:var(--ground);padding:.8rem;font-family:ui-monospace,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word;overflow:auto;}
 textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);resize:vertical;}
-.err{color:#e0563b;font-size:.85rem;min-height:1.1em;}
+.err{color:var(--t-red);font-size:.85rem;min-height:1.1em;}
 .drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:1.3rem;text-align:center;cursor:pointer;color:var(--muted);font-weight:600;}
 .drop:hover{border-color:var(--accent);background:var(--accent-soft);}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
@@ -77,16 +77,16 @@ textarea.in{width:100%;min-height:120px;padding:.7rem;border:1px solid var(--bor
 var $=function(i){return document.getElementById(i);};function f(n){return (Math.round(n)).toLocaleString({ko:'ko-KR',en:'en-US',zh:'zh-CN',ja:'ja-JP'}[typeof curLang==='function'?curLang():'ko']);}
   function run(){var bac=+$('bac').value,pv=+$('pv').value,ev=+$('ev').value,ac=+$('ac').value;
     var sv=ev-pv,cv=ev-ac,spi=pv?ev/pv:0,cpi=ac?ev/ac:0,eac=cpi?bac/cpi:0,etc=eac-ac,vac=bac-eac,pc=bac?ev/bac*100:0;
-    function badge(v){return '<b style="color:'+(v>=1?'#16a34a':'#dc2626')+'">'+v.toFixed(2)+'</b>';}
+    function badge(v){return '<b style="color:'+(v>=1?'var(--t-green)':'var(--t-red)')+'">'+v.toFixed(2)+'</b>';}
     $('res').innerHTML='<table>'+
     '<tr><td>'+t('b_evm_row_pc')+'</td><td><b>'+pc.toFixed(1)+'%</b></td></tr>'+
-    '<tr><td>'+t('b_evm_row_sv')+'</td><td><b style="color:'+(sv>=0?'#16a34a':'#dc2626')+'">'+f(sv)+'</b></td></tr>'+
-    '<tr><td>'+t('b_evm_row_cv')+'</td><td><b style="color:'+(cv>=0?'#16a34a':'#dc2626')+'">'+f(cv)+'</b></td></tr>'+
+    '<tr><td>'+t('b_evm_row_sv')+'</td><td><b style="color:'+(sv>=0?'var(--t-green)':'var(--t-red)')+'">'+f(sv)+'</b></td></tr>'+
+    '<tr><td>'+t('b_evm_row_cv')+'</td><td><b style="color:'+(cv>=0?'var(--t-green)':'var(--t-red)')+'">'+f(cv)+'</b></td></tr>'+
     '<tr><td>'+t('b_evm_row_spi')+'</td><td>'+badge(spi)+'</td></tr>'+
     '<tr><td>'+t('b_evm_row_cpi')+'</td><td>'+badge(cpi)+'</td></tr>'+
     '<tr><td>'+t('b_evm_row_eac')+'</td><td><b>'+f(eac)+'</b></td></tr>'+
     '<tr><td>'+t('b_evm_row_etc')+'</td><td><b>'+f(etc)+'</b></td></tr>'+
-    '<tr><td>'+t('b_evm_row_vac')+'</td><td><b style="color:'+(vac>=0?'#16a34a':'#dc2626')+'">'+f(vac)+'</b></td></tr>'+
+    '<tr><td>'+t('b_evm_row_vac')+'</td><td><b style="color:'+(vac>=0?'var(--t-green)':'var(--t-red)')+'">'+f(vac)+'</b></td></tr>'+
     '</table>';}
   ['bac','pv','ev','ac'].forEach(function(i){$(i).addEventListener('input',run);});run();
   window.onI18n=run;

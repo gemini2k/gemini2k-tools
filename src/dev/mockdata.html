@@ -198,9 +198,9 @@
   }
   function addCol(name,type){
     var d=document.createElement('div'); d.className='crow';
-    d.innerHTML='<input class="cn" type="text" value="'+(name||'')+'" placeholder="'+t('b_mockdata_col_ph')+'"/>'
+    d.innerHTML='<input class="cn" type="text" aria-label="'+t('b_mockdata_col_ph')+'" value="'+String(name||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" placeholder="'+t('b_mockdata_col_ph')+'"/>'
       +'<select class="ct" aria-label="'+t('a11y.coltype')+'">'+TYPES.map(function(tmp){return '<option value="'+tmp[0]+'"'+(tmp[0]===type?' selected':'')+'>'+tmp[1]+'</option>';}).join('')+'</select>'
-      +'<button class="del" type="button" title="'+t('b_mockdata_del_title')+'">✕</button>';
+      +'<button class="del" type="button" title="'+t('b_mockdata_del_title')+'" aria-label="'+t('b_mockdata_del_title')+'">✕</button>';
     $('cols').appendChild(d);
   }
   function getCols(){ return [].map.call($('cols').children,function(r){ return {name:r.querySelector('.cn').value.trim()||'col', type:r.querySelector('.ct').value}; }); }
