@@ -168,6 +168,7 @@ input[type="file"].hidden{
   color:var(--muted);font-size:.87rem;font-weight:600;cursor:pointer;transition:.15s;}
 .chip:hover{border-color:var(--accent);color:var(--accent);}
 .chip.on{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff;}
+.chip.chip-showall{border-style:dashed;color:var(--accent);background:transparent;}
 @media(max-width:560px){ .chips{top:53px;} }
 
 /* 카테고리 섹션(허브 둘러보기) */

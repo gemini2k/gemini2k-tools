@@ -168,7 +168,8 @@
   function esc(s){ return String(s).replace(/"/g,'&quot;'); }
 
   // 전문가/일반 구분: 전문 카테고리 또는 tool.tier==='pro'
-  var PRO_CATS=['GIS','데이터','개발자','개인정보','시각화','문서'];
+  // 새 카테고리를 추가하면 여기도 판단할 것(빠지면 자동으로 '일반'이 됨)
+  var PRO_CATS=['GIS','데이터','개발자','개인정보','시각화','문서','감리·검증','보안·진단'];
   function tierOf(x){ return x.tier || (PRO_CATS.indexOf(x.cat)>=0?'pro':'basic'); }
   function tierMatch(x){ return activeTier==='all' || tierOf(x)===activeTier; }
   // 레지스트리 순서를 보존한 카테고리 목록 / 카테고리별 도구 (현재 tier 반영)
@@ -230,9 +231,23 @@
 
   function renderChips(){
     var cats=['전체'].concat(catList());
-    chipsBox.innerHTML = cats.map(function(c){
+    var html = cats.map(function(c){
       return '<button class="chip'+(c===activeCat?' on':'')+'" data-cat="'+esc(c)+'">'+t('cat.'+c)+'</button>';
     }).join('');
+    // 범위(일반/전문가)가 걸려 있으면 숨겨진 분류 수를 알리고 한 번에 '전체'로 되돌리는 칩
+    // (범위는 localStorage 에 저장돼 다음 방문에도 유지되므로, 표시가 없으면 분류가 사라진 것처럼 보임)
+    if(activeTier!=='all'){
+      var all=[]; TOOLS.forEach(function(x){ if(all.indexOf(x.cat)<0) all.push(x.cat); });
+      var hidden=all.length-(cats.length-1);
+      if(hidden>0) html += '<button class="chip chip-showall" type="button" data-showall="1">'+t('tier.hidden').replace('{n}',hidden)+'</button>';
+    }
+    chipsBox.innerHTML = html;
+  }
+  function setTier(tier){
+    activeTier=tier; activeCat='전체';
+    document.querySelectorAll('#tiertog button').forEach(function(x){ x.classList.toggle('on', x.dataset.tier===tier); });
+    try{ localStorage.setItem('tools:tier', tier); }catch(_){}
+    renderHub();
   }
 
   // 레지스트리에서 직접 검색(DOM 무관 → 500개에서도 빠름)
@@ -297,6 +312,7 @@
   var _debT; q.addEventListener('input', function(){ clearTimeout(_debT); _debT=setTimeout(update,120); });
   chipsBox.addEventListener('click', function(e){
     var b=e.target.closest('.chip'); if(!b) return;
+    if(b.dataset.showall){ setTier('all'); return; }
     activeCat=b.dataset.cat;
     chipsBox.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c===b); });
     update();
@@ -305,10 +321,7 @@
   // 전체/일반/전문가 토글 — 화면 전체 전환(즐겨찾기·검색 공유)
   document.getElementById('tiertog').addEventListener('click', function(e){
     var b=e.target.closest('button'); if(!b) return;
-    activeTier=b.dataset.tier; activeCat='전체';
-    this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); });
-    try{ localStorage.setItem('tools:tier', activeTier); }catch(_){}
-    renderHub();
+    setTier(b.dataset.tier);
   });
   // 섹션 헤더 클릭 = 접기/펼치기(상태 저장, 펼칠 때 지연 렌더)
   sectionsBox.addEventListener('click', function(e){
