@@ -1,6 +1,6 @@
 // 전체 페이지 스윕(모바일 390px): JS 오류 · 가로 넘침 · 깨진 자산 · 셸 구성요소 · 접근성 기본
 'use strict';
-const { registry, pageList, EXTERNAL_BLOCK } = require('../lib/common.cjs');
+const { registry, pageList, EXTERNAL_BLOCK, gotoRetry } = require('../lib/common.cjs');
 
 // 페이지 안에서 실행: 접근성·구성 기본 점검
 const PROBE = () => {
@@ -47,7 +47,7 @@ module.exports = async function run({ dist, base, browser }) {
     pg.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(base)) bad.push(r.status() + ' ' + r.url().slice(base.length)); });
     pg.on('dialog', (d) => d.dismiss().catch(() => {}));
     try {
-      await pg.goto(base + u, { waitUntil: 'load', timeout: 25000 });
+      await gotoRetry(pg, base + u);
       await pg.waitForTimeout(300);
       const i = await pg.evaluate(PROBE);
       const f = u.split('/').pop();

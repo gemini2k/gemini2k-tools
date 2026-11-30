@@ -1,7 +1,7 @@
 // 계산 정확도: qa/vectors.json 의 시험값(공식·공식기관 기준으로 독립 계산한 기대값)과 도구 출력 비교
 'use strict';
 const fs = require('fs'), path = require('path');
-const { QA_ROOT, EXTERNAL_BLOCK } = require('../lib/common.cjs');
+const { QA_ROOT, EXTERNAL_BLOCK, gotoRetry } = require('../lib/common.cjs');
 
 const num = (s) => {
   const m = String(s).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
@@ -21,7 +21,7 @@ module.exports = async function run({ base, browser }) {
     pg.on('dialog', (d) => d.dismiss().catch(() => {}));
     const tag = v.page + ' · ' + v.name;
     try {
-      await pg.goto(base + '/' + v.page, { waitUntil: 'load', timeout: 25000 }); await pg.waitForTimeout(300);
+      await gotoRetry(pg, base + '/' + v.page); await pg.waitForTimeout(300);
       for (const st of v.steps) {
         if (st.click) await pg.click(st.click.startsWith('#') || st.click.includes('[') ? st.click : '#' + st.click);
         if (st.set) await pg.evaluate((o) => { for (const [id, val] of Object.entries(o)) { const el = document.getElementById(id); if (!el) throw new Error('입력칸 없음: ' + id);

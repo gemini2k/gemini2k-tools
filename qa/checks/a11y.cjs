@@ -1,7 +1,7 @@
 // 접근성 정밀 점검(axe-core, WCAG 2.2 A/AA) — 한국어판 전 페이지, 라이트 + 다크(명암비만)
 'use strict';
 const path = require('path');
-const { pageList, EXTERNAL_BLOCK } = require('../lib/common.cjs');
+const { pageList, EXTERNAL_BLOCK, gotoRetry } = require('../lib/common.cjs');
 const AXE = require.resolve('axe-core/axe.min.js');
 
 const IMPACT_SEV = { critical: 'error', serious: 'error', moderate: 'warn', minor: 'warn' };
@@ -13,7 +13,7 @@ async function pass(browser, base, list, scheme, rules, add) {
     const pg = await ctx.newPage();
     pg.on('dialog', (d) => d.dismiss().catch(() => {}));
     try {
-      await pg.goto(base + u, { waitUntil: 'load', timeout: 25000 });
+      await gotoRetry(pg, base + u);
       await pg.waitForTimeout(250);
       await pg.addScriptTag({ path: AXE });
       const v = await pg.evaluate(async (opt) => {

@@ -47,6 +47,12 @@ async function launch() {
 /** 외부 호출 차단(광고·분석·지도타일·CDN) — 점검은 로컬 자산만으로 */
 const EXTERNAL_BLOCK = /googlesyndication|googletagmanager|google-analytics|doubleclick|tile\.|openstreetmap|vworld|cdn\.|unpkg|fonts\.googleapis|fonts\.gstatic/;
 
+/** 페이지 열기 — 장시간 실행 중 일시 지연(타임아웃) 오탐을 막기 위해 1회 재시도 */
+async function gotoRetry(pg, url, timeout = 25000) {
+  try { return await pg.goto(url, { waitUntil: 'load', timeout }); }
+  catch (e) { if (!/Timeout/.test(e.message)) throw e; return pg.goto(url, { waitUntil: 'load', timeout: timeout * 2 }); }
+}
+
 /** tools.js 레지스트리 로드(window.TOOLS) */
 function registry() {
   const src = fs.readFileSync(path.join(TOOLS_ROOT, 'tools.js'), 'utf8');
@@ -79,4 +85,4 @@ function allow() {
   return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
 }
 
-module.exports = { TOOLS_ROOT, QA_ROOT, serve, launch, registry, pageList, allow, EXTERNAL_BLOCK };
+module.exports = { TOOLS_ROOT, QA_ROOT, serve, launch, registry, pageList, allow, EXTERNAL_BLOCK, gotoRetry };

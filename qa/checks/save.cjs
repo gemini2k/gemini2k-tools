@@ -1,7 +1,7 @@
 // 작업 저장 왕복: save:1 도구마다 입력칸 값을 바꿔 스냅샷 → 새로고침 → 복원 → 값이 그대로이고 오류가 없는지
 // (account.js 의 수집 규칙과 같게 유지할 것)
 'use strict';
-const { registry, EXTERNAL_BLOCK } = require('../lib/common.cjs');
+const { registry, EXTERNAL_BLOCK, gotoRetry } = require('../lib/common.cjs');
 
 const COLLECT = `(() => {
   const SKIP = /^(file|password|hidden|button|submit|reset|image)$/i;
@@ -40,7 +40,7 @@ module.exports = async function run({ base, browser }) {
     const errs = []; pg.on('pageerror', (e) => errs.push(e.message.slice(0, 120)));
     pg.on('dialog', (d) => d.dismiss().catch(() => {}));
     try {
-      await pg.goto(base + '/' + h, { waitUntil: 'load', timeout: 25000 }); await pg.waitForTimeout(400);
+      await gotoRetry(pg, base + '/' + h); await pg.waitForTimeout(400);
       const n = await pg.evaluate(MUTATE);
       if (!n) { add(h, '저장 대상 입력칸 없음(.toolwrap 안 id 입력칸)'); await pg.close(); continue; }
       await pg.waitForTimeout(250);
