@@ -1,7 +1,7 @@
 <!--META {"title":"Privacy Policy — gemini2k Tools","desc":"Privacy Policy of gemini2k Tools (gemini2k.co.kr). Your input is never sent to our server; cookies may be used for visit analytics and advertising."}-->
 <h1>Privacy Policy</h1>
     <p class="lead">gemini2k Tools (<strong>gemini2k.co.kr</strong>, “this site”) values your privacy and explains below how personal information is handled.</p>
-    <p class="upd">Effective date: November 30, 2026 (revised to introduce membership features; previous version: June 25, 2026) · This English version is a translation for convenience; if it differs from the Korean original, the Korean version prevails.</p>
+    <p class="upd">Effective date: December 7, 2026 (web GIS integration added; announced November 30, 2026; previous version: November 30, 2026) · This English version is a translation for convenience; if it differs from the Korean original, the Korean version prevails.</p>
 
     <h2>1. Core principle — tools process data only in your browser</h2>
     <p>All tools on this site (character counting, unit and coordinate conversion, image and PDF processing, de-identification, etc.) run only inside your browser. Text, files, coordinates and other data you enter or upload are not sent to or stored on this site’s server, and results remain only on your device. The only exception is when a signed-in member clicks “☁ Save work”: even then, only the input fields of that tool are stored in the member’s own account, and files themselves are never stored (see Section 3). Tools that handle personal data, locations or secrets do not offer work saving.</p>
@@ -24,6 +24,14 @@
     </table>
     <p>Member information is not used for any other purpose and is not combined with advertising identifiers.</p>
 
+    <p><strong>Web GIS integration (optional)</strong> — Only if you log in to the web GIS (gis.gemini2k.co.kr) with the same account, the information below is stored in the web GIS. If you use it without logging in, no personal data is stored there, and the map and analysis features are the same either way.</p>
+    <table class="ptable">
+      <tr><th>Item</th><th>Details</th></tr>
+      <tr><td>Data stored</td><td>Internal member ID (a random value — nickname and login-provider information are not stored), map bookmarks you save (name, map center coordinates, zoom level, IDs of layers turned on; up to 30), and layer display settings (visibility, opacity, rendering mode, style; within 16 KB)</td></tr>
+      <tr><td>Purpose</td><td>Saving and loading your personal bookmarks and display settings in the web GIS</td></tr>
+      <tr><td>Retention</td><td>Deleted immediately when you choose “Delete my data saved in this GIS” in the web GIS account menu. If you withdraw from your account, deletion is also requested from the web GIS and completed within one day of withdrawal (retried daily if the web GIS server is unavailable)</td></tr>
+    </table>
+
     <h2>4. Consignment of processing and cross-border transfer of member information</h2>
     <p>Member information is stored and processed on the cloud infrastructure of the company below (method of transfer: transmitted over the network when you sign up for and use the membership service).</p>
     <ul>
@@ -34,12 +42,20 @@
     </ul>
     <p>During social login, you go through the consent screen of Google, Kakao or Naver yourself, and each provider’s privacy policy also applies.</p>
 
+    <p>If you use the web GIS integration (see the web GIS item in Section 3), the data is additionally stored and processed on the infrastructure of the following providers (method: transmitted over the network when you save in the web GIS; retention: same as Section 3).</p>
+    <ul>
+      <li>Supabase, Inc. (United States) — database operation (storage location: Seoul region, Republic of Korea)</li>
+      <li>Render Services, Inc. (United States) — web GIS server operation (processing location: Singapore)</li>
+      <li>Vercel Inc. (United States) — page delivery and request relay (processing location: Seoul region, Republic of Korea)</li>
+    </ul>
+
     <h2>5. Members’ rights and how to exercise them</h2>
     <ul>
       <li><strong>Access and download:</strong> In “My Account,” you can download your information and saved data as a JSON file.</li>
       <li><strong>Correction:</strong> You can change your nickname in “My Account.”</li>
       <li><strong>Deletion and withdrawal:</strong> You can withdraw at any time in “My Account,” and your account, linked login information and saved data are deleted immediately.</li>
       <li><strong>Unlinking:</strong> You can also disconnect this site in the settings of each login provider.</li>
+      <li><strong>Deleting web GIS data:</strong> You can delete your bookmarks and display settings immediately with “Delete my data saved in this GIS” in the web GIS account menu.</li>
       <li>For any other request, contact us at the address below and we will handle it without delay.</li>
     </ul>
 
