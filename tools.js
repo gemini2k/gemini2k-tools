@@ -85,7 +85,8 @@ window.TOOLS = [
   { key:'hmac',    h:'hmac.html',     ic:'🔏', chip:'c-rose',   cat:'개발자', k:'hmac sha256 sha1 sha512 메시지 인증 코드 서명 api 웹훅 검증 무결성 hmac생성 签名 署名', related:['hash','crypt','base64'] },
   { key:'coordbatch', save:1,h:'coordbatch.html',ic:'🧭', chip:'c-cyan', cat:'GIS', k:'좌표 일괄 변환 여러 좌표 csv 좌표계 경위도 utm-k 중부원점 proj4 batch coordinate 坐标批量 좌표일괄', related:['coord','csvmap','geojsoncsv'] },
   { key:'geojsoncsv', save:1,h:'geojsoncsv.html',ic:'🗂️', chip:'c-blue', cat:'GIS', k:'geojson csv 변환 속성 좌표 추출 포인트 위경도 feature 변환 转换 ジオjson csv', related:['webgis','geom','coordbatch'] },
-  { key:'webgis', h:'webgis.html', ic:'🌐', chip:'c-green', cat:'GIS', k:'웹 GIS 플랫폼 지도 레이어 주제도 단계구분도 히트맵 공간분석 버퍼 핫스팟 행정구역 집계 web gis platform map layers choropleth spatial analysis 网络地图 空间分析 ウェブGIS 空間分析', related:['coord','geoops','drawmap'] },
+  // [숨김 2026-11-30] 웹 GIS 플랫폼 연결 링크 — 다시 노출하려면 아래 줄 주석 해제 + build.mjs HIDDEN_FILES 에서 제거
+  // { key:'webgis', h:'webgis.html', ic:'🌐', chip:'c-green', cat:'GIS', k:'웹 GIS 플랫폼 지도 레이어 주제도 단계구분도 히트맵 공간분석 버퍼 핫스팟 행정구역 집계 web gis platform map layers choropleth spatial analysis 网络地图 空间分析 ウェブGIS 空間分析', related:['coord','geoops','drawmap'] },
   { key:'geojsonprec', save:1,h:'geojsonprec.html',ic:'📐', chip:'c-violet', cat:'GIS', k:'geojson 좌표 정밀도 소수점 자릿수 용량 줄이기 최적화 simplify precision 优化 精度 지오json경량', related:['geom','geoops','geojsoncsv'] },
   { key:'water', h:'water.html',     ic:'💧', chip:'c-cyan',   cat:'건강', k:'물 섭취량 수분 하루 권장 음수량 다이어트 건강 water intake 喝水 水分 물섭취', related:['calorie','bmi','heartrate'] },
   { key:'bloodpressure',h:'bloodpressure.html',ic:'🩺', chip:'c-rose', cat:'건강', k:'혈압 고혈압 정상 수축기 이완기 분류 대한고혈압학회 단계 blood pressure 血压 血圧 혈압측정', related:['heartrate','bmi','calorie'] },
