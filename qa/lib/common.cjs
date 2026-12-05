@@ -22,7 +22,10 @@ function serve(root, port) {
     if (!f.startsWith(root) && !f.startsWith(path.join(TOOLS_ROOT, 'apps'))) { r.writeHead(403); return r.end(); }
     fs.readFile(f, (e, d) => {
       if (e) { missing.set(p, (missing.get(p) || 0) + 1); r.writeHead(404); return r.end(); }
-      r.writeHead(200, { 'content-type': MT[path.extname(f).toLowerCase()] || 'application/octet-stream' });
+      const ext = path.extname(f).toLowerCase(), hd = { 'content-type': MT[ext] || 'application/octet-stream' };
+      // 운영 nginx 와 같은 스크립트 CSP(Report-Only/강제)를 붙여, 위반을 점검에서 잡는다(cspTrack)
+      if (ext === '.html') Object.assign(hd, scriptCsp());
+      r.writeHead(200, hd);
       r.end(d);
     });
   });
@@ -109,6 +112,25 @@ function progress(label, total) {
   return { tick() { done++; out(false); }, end() { out(true); if (tty && process.env.QA_PROGRESS !== '0') process.stderr.write('\n'); } };
 }
 
+/** 운영 보안 헤더(deploy/security-headers.conf)에서 스크립트 CSP 줄을 읽어 { 헤더이름: 값 } 으로 — 정책의 출처는 그 파일 하나 */
+let _csp;
+function scriptCsp() {
+  if (_csp) return _csp;
+  _csp = {};
+  const conf = fs.readFileSync(path.join(TOOLS_ROOT, 'deploy', 'security-headers.conf'), 'utf8');
+  for (const m of conf.matchAll(/^add_header (Content-Security-Policy(?:-Report-Only)?) "([^"]*script-src[^"]*)"/gm)) _csp[m[1].toLowerCase()] = m[2];
+  return _csp;
+}
+
+/** 브라우저 컨텍스트에 CSP 위반 감지 심기 — 위반 시 콘솔에 '[CSPV] 지시어 차단대상' 경고. 점검기는 콘솔에서 '[CSPV]'를 모은다 */
+async function cspTrack(ctx) {
+  await ctx.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) => {
+      console.warn('[CSPV] ' + (e.effectiveDirective || e.violatedDirective) + ' ' + (e.blockedURI || '(inline)') + (e.disposition === 'report' ? ' (report-only)' : ''));
+    });
+  });
+}
+
 /** 목록을 n개씩 동시에 처리(작업 순서·결과 순서는 보장하지 않음) */
 async function pool(list, n, fn) {
   let i = 0;
@@ -117,4 +139,4 @@ async function pool(list, n, fn) {
   }));
 }
 
-module.exports = { TOOLS_ROOT, QA_ROOT, serve, launch, registry, pageList, allow, EXTERNAL_BLOCK, gotoRetry, withTimeout, progress, pool };
+module.exports = { TOOLS_ROOT, QA_ROOT, serve, launch, registry, pageList, allow, EXTERNAL_BLOCK, gotoRetry, withTimeout, progress, pool, scriptCsp, cspTrack };

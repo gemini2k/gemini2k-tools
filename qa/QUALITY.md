@@ -45,7 +45,9 @@
 - 사용자 입력을 HTML로 넣을 때는 `textContent` 또는 DOMPurify. `eval`·`new Function`은 쓰지 않는다(인라인 `<script>` 본문만 검사, warn). 사용자가 직접 쓴 코드를 실행하는 기능처럼 불가피하면 allow.json에 사유를 적는다.
 - CSV 내보내기는 수식 주입 가드(`= + - @` 시작 셀 무력화).
 - 운영 응답 헤더(`deploy/security-headers.conf`): **HSTS · nosniff · Referrer-Policy · CSP(frame-ancestors/object-src/base-uri) · Permissions-Policy**, 서버 버전 비노출, HTTP→HTTPS 301.
-- 2단계 과제: CSP `script-src` 제한(인라인 스크립트 nonce/hash화 + AdSense 허용목록)은 Report-Only로 먼저 관찰한 뒤 강제한다.
+- **2단계(2026-12-05~, Report-Only 관찰 중)**: `script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: + Google(애드센스 검토·GA)`, `worker-src 'self' blob:` — 허용목록 밖 외부 스크립트 차단. 정책 원본은 `deploy/security-headers.conf` 한 곳이며, QA 정적 서버가 같은 헤더를 붙이고 `sweep` 이 위반을 **오류**로 잡는다(`headers` 는 라이브 헤더가 저장소와 같은지 확인). 관찰 기간 위반이 없으면 같은 정책을 `Content-Security-Policy` 로 옮겨 강제한다.
+  - 광고 게재를 켜기 전: 애드센스는 국가별 도메인에서도 스크립트를 불러오므로 허용목록 재점검(처리방침 개정과 함께).
+- 3단계 과제: `'unsafe-inline'` 제거(인라인 스크립트 5,667개 → nginx nonce 주입 또는 외부 파일화·해시) — 효과가 크지만 작업량이 큼.
 
 ### G. SEO·메타 — `static`
 - 모든 페이지에 `html lang`, `title`(70자 이내 권장), `description`, `viewport`, `canonical`. JSON-LD는 파싱 가능해야 한다.

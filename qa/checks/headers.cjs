@@ -26,6 +26,11 @@ module.exports = async function run() {
       const csp = h('content-security-policy');
       if (csp && !/object-src\s+'none'/.test(csp)) add(u, "CSP에 object-src 'none' 없음", 'warn');
       if (csp && !/base-uri/.test(csp)) add(u, 'CSP에 base-uri 없음', 'warn');
+      // 2단계: 스크립트 출처 허용목록(강제 또는 Report-Only 관찰 중) — deploy/security-headers.conf 와 같아야 한다
+      const want = require('../lib/common.cjs').scriptCsp();
+      const live = { 'content-security-policy': csp, 'content-security-policy-report-only': h('content-security-policy-report-only') };
+      for (const [k, v] of Object.entries(want)) if (!(live[k] || '').includes(v)) add(u, k + ' 의 script-src 가 저장소(deploy/security-headers.conf)와 다름 — 서버 snippet 미반영?');
+      if (!/script-src/.test(csp + live['content-security-policy-report-only'])) add(u, 'CSP script-src 없음(2단계 미적용)', 'warn');
       if (!/charset=utf-8/i.test(h('content-type'))) add(u, 'Content-Type 에 charset 없음', 'warn');
     } else if (!/nosniff/i.test(h('x-content-type-options'))) add(u, 'X-Content-Type-Options: nosniff 없음', 'warn');
   }
