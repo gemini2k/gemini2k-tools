@@ -352,6 +352,8 @@ for (const c of CATS) if (NOINDEX_CATS.has(CAT_SLUG[c])) NOINDEX_FILES.add('cat-
 // 레지스트리에서 숨긴 페이지(직접 주소로만 열림): 검색 제외 + sitemap 제외. tools.js 의 [숨김] 주석과 짝.
 const HIDDEN_FILES = ['webgis.html'];   // 2026-11-30 웹 GIS 플랫폼 링크 숨김
 for (const f of HIDDEN_FILES) NOINDEX_FILES.add(f);
+// 개인정보 처리방침·이용약관 이전 버전 보관 페이지(<page>-YYYYMMDD.html): 열람은 가능, 검색·sitemap 제외(2026-12-05)
+for (const f of fs.readdirSync(path.join(SRC, '_site'))) if (/^(privacy|terms)-\d{8}\.html$/.test(f)) NOINDEX_FILES.add(f);
 const ROBOTS_NOINDEX = '<meta name="robots" content="noindex,follow"/>';
 const addNoindex = html => html.indexOf('name="robots"') >= 0 ? html : html.replace('</head>', ROBOTS_NOINDEX + '</head>');
 const SITE = { ko: '빛의여행(gemini2k) 도구', en: 'gemini2k Tools', zh: 'gemini2k 工具', ja: 'gemini2k ツール' };

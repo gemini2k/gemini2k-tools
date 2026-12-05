@@ -293,6 +293,9 @@ input[type=range]{width:100%;accent-color:var(--accent);}
 .foot-in{max-width:var(--maxw);margin:0 auto;padding:2rem 1.4rem;display:flex;flex-wrap:wrap;gap:.8rem;
   align-items:center;color:var(--muted);font-size:.88rem;}
 .foot a{color:var(--muted);} .foot a:hover{color:var(--accent);}
+/* 개인정보 처리방침 링크: 시행령 제31조 제2항 — 글자 크기·색상 등으로 다른 고지와 구분 (2026-12-05) */
+.foot a.foot-policy{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+.foot a.foot-policy:hover{color:var(--accent-d);}
 .foot .sp{margin-left:auto;}
 .footcats{max-width:var(--maxw);margin:0 auto;padding:1.1rem 1.4rem 2rem;display:flex;flex-wrap:wrap;gap:.5rem .9rem;
   border-top:1px solid var(--border);}

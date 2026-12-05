@@ -1,7 +1,7 @@
 <!--META {"title":"Terms of Use — gemini2k Tools","desc":"Terms of Use of gemini2k Tools — free-of-charge terms, the reference-only nature of results, limitation of liability, advertising and copyright."}-->
 <h1>Terms of Use</h1>
     <p class="lead">Please read the following before using gemini2k Tools (<strong>gemini2k.co.kr</strong>, “this site”).</p>
-    <p class="upd">Effective date: November 30, 2026 (membership service clause added; previous version: November 8, 2026) · This English version is a translation for convenience; if it differs from the Korean original, the Korean version prevails.</p>
+    <p class="upd">Effective date: December 12, 2026 (announced December 5, 2026) · <a href="#history">Revision history and previous versions</a> · This English version is a translation for convenience; if it differs from the Korean original, the Korean version prevails.</p>
 
     <h2>1. The service</h2>
     <p>This site provides free web tools that help with text, calculation, conversion, data, privacy, geospatial and IT audit work. Anyone can use them without signing up, and some features such as saving and syncing work are offered through an optional free membership service.</p>
@@ -35,7 +35,7 @@
     </ul>
 
     <h2>6. Advertising</h2>
-    <p>To keep the service free, this site may display third-party ads such as Google AdSense. Ad content is determined by advertisers and ad networks, and this site is not responsible for transactions made through ads.</p>
+    <p><strong>No advertising of any kind is currently shown on this site, and it earns no advertising revenue.</strong> If third-party ads such as Google AdSense are introduced in the future to keep the service free, these Terms and the <a href="privacy.html">Privacy Policy</a> will be revised and announced beforehand. If ads are shown, their content is determined by advertisers and ad networks, and this site is not responsible for transactions made through ads.</p>
 
     <h2>7. Copyright and open source</h2>
     <p>Copyright in this site’s layout and explanatory text belongs to the operator. Some tools use open-source software under permissive licenses such as MIT and Apache, and license notices are shown in the relevant tool and source repository. Rights to what you create with the tools (converted files, generated images, etc.) belong to you.</p>
@@ -45,3 +45,11 @@
 
     <h2>9. Contact</h2>
     <p>Please use the <a href="contact.html">Contact</a> page or email <a href="mailto:gemini2k@naver.com">gemini2k@naver.com</a>.</p>
+
+    <h2 id="history">10. Revision history</h2>
+    <table class="ptable hist">
+      <tr><th>Effective</th><th>Main changes</th><th>Full text</th></tr>
+      <tr><td>Dec 12, 2026</td><td>Corrected the advertising clause (no ads currently shown); published revision history</td><td>Current</td></tr>
+      <tr><td>Nov 30, 2026</td><td>Added membership service clause</td><td><a href="terms-20261130.html">View</a></td></tr>
+      <tr><td>Nov 8, 2026</td><td>First version</td><td><a href="terms-20261108.html">View</a></td></tr>
+    </table>
