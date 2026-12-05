@@ -1,6 +1,6 @@
 // 전체 페이지 스윕(모바일 390px): JS 오류 · 가로 넘침 · 깨진 자산 · 셸 구성요소 · 접근성 기본
 'use strict';
-const { registry, pageList, EXTERNAL_BLOCK, gotoRetry } = require('../lib/common.cjs');
+const { registry, pageList, EXTERNAL_BLOCK, gotoRetry, withTimeout, progress } = require('../lib/common.cjs');
 
 // 페이지 안에서 실행: 접근성·구성 기본 점검
 const PROBE = () => {
@@ -57,6 +57,7 @@ module.exports = async function run({ dist, base, browser }) {
   const list = pageList(dist);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await ctx.route(EXTERNAL_BLOCK, (r) => r.abort());
+  const pr = progress('sweep', list.length);   // 1,500쪽+ 순차 = 30분대 → 진행 표시(2026-12-05)
   for (const u of list) {
     const pg = await ctx.newPage();
     const errs = [], cerrs = [], bad = [];
@@ -67,7 +68,7 @@ module.exports = async function run({ dist, base, browser }) {
     try {
       await gotoRetry(pg, base + u);
       await pg.waitForTimeout(300);
-      const i = await pg.evaluate(PROBE);
+      const i = await withTimeout(pg.evaluate(PROBE), 30000, '페이지 검사');
       const f = u.split('/').pop();
       const isLang = /^\/(en|zh|ja)\//.test(u);
       if (errs.length) add(u, 'JS 오류: ' + errs[0]);
@@ -84,8 +85,10 @@ module.exports = async function run({ dist, base, browser }) {
       if (i.dupIds.length) add(u, '중복 id: ' + i.dupIds.join(', '), 'warn');
       if (i.tiny.length) add(u, '24px 미만 터치 대상: ' + i.tiny.join(', '), 'warn');
     } catch (e) { add(u, '로드 실패: ' + String(e.message).slice(0, 100)); }
-    await pg.close();
+    await withTimeout(pg.close(), 15000, '탭 닫기').catch(() => {});
+    pr.tick();
   }
+  pr.end();
   await ctx.close();
   return { total: list.length, problems: P };
 };

@@ -86,4 +86,35 @@ function allow() {
   return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
 }
 
-module.exports = { TOOLS_ROOT, QA_ROOT, serve, launch, registry, pageList, allow, EXTERNAL_BLOCK, gotoRetry };
+/** 약속에 시간 제한 — 페이지 하나가 끝나지 않아 점검 전체가 무한정 멈추는 것을 막는다(2026-12-05) */
+function withTimeout(p, ms, what) {
+  let t;
+  return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('시간초과(' + Math.round(ms / 1000) + 's): ' + what)), ms); })])
+    .finally(() => clearTimeout(t));
+}
+
+/** 진행 표시 — 오래 걸리는 단계가 '멈춘 것'처럼 보이지 않게 stderr 로 주기 출력.
+ *  TTY 면 한 줄 갱신, 아니면(로그 파일 등) QA_PROGRESS_SEC(기본 30초)마다 한 줄. QA_PROGRESS=0 이면 끔. */
+function progress(label, total) {
+  const t0 = Date.now(), tty = process.stderr.isTTY, every = (Number(process.env.QA_PROGRESS_SEC) || 30) * 1000;
+  let done = 0, last = 0;
+  const fmt = () => { const s = Math.round((Date.now() - t0) / 1000); return `    · ${label} ${done}/${total} (${Math.floor(s / 60)}분${s % 60}초)`; };
+  const out = (force) => {
+    if (process.env.QA_PROGRESS === '0') return;
+    const now = Date.now();
+    if (tty) { if (force || now - last > 500) { process.stderr.write('\r' + fmt() + '   '); last = now; } }
+    else if (force || now - last >= every) { process.stderr.write(fmt() + '\n'); last = now; }
+  };
+  last = tty ? 0 : t0;
+  return { tick() { done++; out(false); }, end() { out(true); if (tty && process.env.QA_PROGRESS !== '0') process.stderr.write('\n'); } };
+}
+
+/** 목록을 n개씩 동시에 처리(작업 순서·결과 순서는 보장하지 않음) */
+async function pool(list, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(n, list.length)) }, async () => {
+    while (i < list.length) { const k = i++; await fn(list[k], k); }
+  }));
+}
+
+module.exports = { TOOLS_ROOT, QA_ROOT, serve, launch, registry, pageList, allow, EXTERNAL_BLOCK, gotoRetry, withTimeout, progress, pool };
