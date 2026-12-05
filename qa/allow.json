@@ -18,6 +18,18 @@
       "target": "codeeditor\\.html$",
       "issue": "eval/new Function",
       "reason": "코드 편집기의 '실행' 기능 = 사용자가 직접 쓴 JS를 자기 브라우저에서 실행(개발자도구 콘솔과 동일). 외부 입력·URL 파라미터는 실행하지 않음"
+    },
+    {
+      "check": "static",
+      "target": "^tools\\.js:(coord|csvmap|geoops|geojsoncsv|drawmap)$",
+      "issue": "없는 관련도구 key: webgis",
+      "reason": "웹 GIS 안내 페이지(webgis)를 2026-11-30 일시 숨김(1adb1c7, 레지스트리 주석 처리). 관련도구 렌더러는 없는 key를 건너뛰어 화면 영향 없음. 재공개 시 주석만 풀면 복구되도록 related 는 유지"
+    },
+    {
+      "check": "static",
+      "target": "src/gis/webgis\\.html$",
+      "issue": "고아",
+      "reason": "위와 같음(일시 숨김 페이지)"
     }
   ]
 }
