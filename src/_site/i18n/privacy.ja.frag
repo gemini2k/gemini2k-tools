@@ -1,7 +1,7 @@
 <!--META {"title":"プライバシーポリシー — gemini2k ツール","desc":"gemini2k ツール（gemini2k.co.kr）のプライバシーポリシー。入力データはサーバーに送信されず、現在広告は一切掲載していません。アクセス解析に Cookie を使用します。"}-->
 <h1>プライバシーポリシー</h1>
     <p class="lead">gemini2k ツール（<strong>gemini2k.co.kr</strong>、以下「本サイト」）は、韓国「個人情報保護法」第 30 条に基づき、個人情報の取り扱いについて以下のとおりお知らせします。本サイトは個人が非営利で運営しています。</p>
-    <p class="upd">施行日：2026 年 12 月 12 日（告知日：2026 年 12 月 5 日）· <a href="#history">改定履歴と以前のバージョン</a> · この日本語版は便宜上の翻訳です。韓国語の原文と異なる場合は韓国語版が優先します。</p>
+    <p class="upd">施行日：2026 年 12 月 19 日（告知日：2026 年 12 月 12 日）· <a href="#history">改定履歴と以前のバージョン</a> · この日本語版は便宜上の翻訳です。韓国語の原文と異なる場合は韓国語版が優先します。</p>
     <div class="notice"><strong>要約</strong> — ① ツールに入力した内容はブラウザ内でのみ処理され、サーバーには送信されません。② 会員登録は任意で、メールアドレス・氏名・電話番号は取得しません。③ <strong>現在、本サイトには広告を一切掲載していません。</strong> ④ アクセス統計のために Google Analytics の Cookie を使用しており、拒否できます。</div>
     <ol class="toc">
       <li><a href="#p1">基本方針</a></li><li><a href="#p2">処理目的・項目・根拠・保有期間</a></li><li><a href="#p3">処理委託と国外移転</a></li><li><a href="#p4">第三者提供</a></li><li><a href="#p5">破棄</a></li><li><a href="#p6">利用者の権利</a></li><li><a href="#p7">安全管理措置</a></li><li><a href="#p8">Cookie と広告</a></li><li><a href="#p9">外部サービスとリンク</a></li><li><a href="#p10">14 歳未満の児童</a></li><li><a href="#p11">自動化された決定</a></li><li><a href="#p12">個人情報保護責任者</a></li><li><a href="#p13">権利侵害の救済</a></li><li><a href="#history">変更と改定履歴</a></li>
@@ -44,7 +44,7 @@
     <p>本サイトは独自のサーバーを持たず、以下の事業者のクラウド基盤に会員情報の保存・処理を委託しています。これらの事業者は国外法人であるか国外で処理するため、個人情報保護法第 28 条の 8 第 1 項第 3 号（契約履行のための処理委託・保管であり、本ポリシーで公開）に基づき、以下のとおりお知らせします。</p>
     <table class="ptable">
       <tr><th>移転先（連絡先）</th><th>国・所在地</th><th>委託業務</th><th>移転項目</th></tr>
-      <tr><td>Cloudflare, Inc.<br/>(privacyquestions@cloudflare.com)</td><td>米国法人 · Cloudflare のデータセンター（リクエストは利用者に最も近いデータセンターで処理）</td><td>会員サーバー（Workers）・データベース（D1）の運用</td><td>2-B の会員情報すべて</td></tr>
+      <tr><td>Cloudflare, Inc.<br/>(privacyquestions@cloudflare.com)</td><td>米国法人 · データベース（D1）の保存場所：アジア太平洋（APAC）地域の Cloudflare データセンター（他地域への複製なし、具体的な国は Cloudflare が非公開） · リクエストは利用者に最も近いデータセンターで処理</td><td>会員サーバー（Workers）・データベース（D1）の運用</td><td>2-B の会員情報すべて</td></tr>
       <tr><td>Supabase Pte. Ltd.<br/>(privacy@supabase.com)</td><td>シンガポール法人 · 保存場所は韓国（ソウルリージョン）</td><td>ウェブ GIS データベースの運用</td><td>2-C のウェブ GIS 保存項目</td></tr>
       <tr><td>Render Services, Inc.<br/>(privacy@render.com)</td><td>米国法人 · 処理場所シンガポール</td><td>ウェブ GIS サーバーの運用</td><td>2-C のウェブ GIS 保存項目</td></tr>
       <tr><td>Vercel Inc.<br/>(privacy@vercel.com)</td><td>米国法人 · 処理場所は韓国（ソウルリージョン）</td><td>ウェブ GIS 画面の提供・リクエストの中継</td><td>2-C のウェブ GIS 保存項目（伝送過程）</td></tr>
@@ -115,7 +115,8 @@
     <p>本ポリシーは法令・サービスの変更に応じて改定されることがあり、変更時は施行 7 日前（利用者に不利な変更は 30 日前）から本ページで告知します。以前のバージョンは以下で閲覧できます。</p>
     <table class="ptable hist">
       <tr><th>施行日</th><th>告知日</th><th>主な変更</th><th>全文</th></tr>
-      <tr><td>2026.12.12</td><td>2026.12.5</td><td>現在広告を掲載していないことを明記、処理根拠・移転先の連絡先・移転時期を追加、Supabase の契約法人を訂正（Supabase Pte. Ltd.）、個人情報保護責任者と救済機関（大検察庁・警察庁）を補完、自動化された決定の項目を新設、Cookie の拒否方法を具体化、改定履歴を公開</td><td>現行</td></tr>
+      <tr><td>2026.12.19</td><td>2026.12.12</td><td>国外移転表の Cloudflare データベース（D1）の保存場所をアジア太平洋（APAC）地域と具体化</td><td>現行</td></tr>
+      <tr><td>2026.12.12</td><td>2026.12.5</td><td>現在広告を掲載していないことを明記、処理根拠・移転先の連絡先・移転時期を追加、Supabase の契約法人を訂正（Supabase Pte. Ltd.）、個人情報保護責任者と救済機関（大検察庁・警察庁）を補完、自動化された決定の項目を新設、Cookie の拒否方法を具体化、改定履歴を公開</td><td><a href="privacy-20261212.html">表示</a></td></tr>
       <tr><td>2026.12.7</td><td>2026.11.30</td><td>ウェブ GIS 連携（任意）と処理委託（Supabase・Render・Vercel）を追加</td><td><a href="privacy-20261207.html">表示</a></td></tr>
       <tr><td>2026.11.30</td><td>2026.11.29</td><td>会員サービス導入 — 会員情報・国外移転・権利・破棄・安全管理措置を追加</td><td><a href="privacy-20261130.html">表示</a></td></tr>
       <tr><td>2026.6.25</td><td>—</td><td>制定</td><td><a href="privacy-20260625.html">表示</a></td></tr>

@@ -1,7 +1,7 @@
 <!--META {"title":"隐私政策 — gemini2k 工具","desc":"gemini2k 工具（gemini2k.co.kr）隐私政策。输入的数据不会发送到服务器，目前不展示任何广告，访问分析会使用 Cookie。"}-->
 <h1>隐私政策</h1>
     <p class="lead">gemini2k 工具（<strong>gemini2k.co.kr</strong>，以下简称“本网站”）依据韩国《个人信息保护法》第 30 条，说明如下个人信息处理方式。本网站由个人以非营利方式运营。</p>
-    <p class="upd">生效日期：2026 年 12 月 12 日（公告日：2026 年 12 月 5 日）· <a href="#history">修订记录与旧版本</a> · 本中文版为便于阅读的译文，如与韩文原文不一致，以韩文版为准。</p>
+    <p class="upd">生效日期：2026 年 12 月 19 日（公告日：2026 年 12 月 12 日）· <a href="#history">修订记录与旧版本</a> · 本中文版为便于阅读的译文，如与韩文原文不一致，以韩文版为准。</p>
     <div class="notice"><strong>摘要</strong> — ① 您在工具中输入的内容仅在浏览器内处理，不会发送到服务器。② 注册会员为自愿，不收集电子邮箱、真实姓名或电话号码。③ <strong>本网站目前不展示任何广告。</strong> ④ 为统计访问使用 Google Analytics Cookie，您可以拒绝。</div>
     <ol class="toc">
       <li><a href="#p1">核心原则</a></li><li><a href="#p2">处理目的·项目·依据·保存期限</a></li><li><a href="#p3">委托处理与跨境转移</a></li><li><a href="#p4">向第三方提供</a></li><li><a href="#p5">销毁</a></li><li><a href="#p6">您的权利</a></li><li><a href="#p7">安全措施</a></li><li><a href="#p8">Cookie 与广告</a></li><li><a href="#p9">外部服务与链接</a></li><li><a href="#p10">未满 14 岁儿童</a></li><li><a href="#p11">自动化决策</a></li><li><a href="#p12">个人信息保护负责人</a></li><li><a href="#p13">权益救济</a></li><li><a href="#history">变更与修订记录</a></li>
@@ -44,7 +44,7 @@
     <p>本网站不自建服务器，而是委托以下云服务商存储和处理会员信息。由于它们是境外法人或在境外处理，依据《个人信息保护法》第 28 条之 8 第 1 款第 3 项（为履行合同所需的委托处理·保管，并在本政策中公开），说明如下。</p>
     <table class="ptable">
       <tr><th>接收方（联系方式）</th><th>国家·位置</th><th>委托业务</th><th>转移项目</th></tr>
-      <tr><td>Cloudflare, Inc.<br/>(privacyquestions@cloudflare.com)</td><td>美国法人 · Cloudflare 数据中心（请求在离用户最近的数据中心处理）</td><td>运行会员服务器（Workers）与数据库（D1）</td><td>2-B 的全部会员信息</td></tr>
+      <tr><td>Cloudflare, Inc.<br/>(privacyquestions@cloudflare.com)</td><td>美国法人 · 数据库（D1）存储位置：亚太（APAC）地区的 Cloudflare 数据中心（不复制到其他地区，具体国家 Cloudflare 未公开） · 请求在离用户最近的数据中心处理</td><td>运行会员服务器（Workers）与数据库（D1）</td><td>2-B 的全部会员信息</td></tr>
       <tr><td>Supabase Pte. Ltd.<br/>(privacy@supabase.com)</td><td>新加坡法人 · 存储于韩国（首尔区域）</td><td>运行网页 GIS 数据库</td><td>2-C 的网页 GIS 保存项目</td></tr>
       <tr><td>Render Services, Inc.<br/>(privacy@render.com)</td><td>美国法人 · 处理地新加坡</td><td>运行网页 GIS 服务器</td><td>2-C 的网页 GIS 保存项目</td></tr>
       <tr><td>Vercel Inc.<br/>(privacy@vercel.com)</td><td>美国法人 · 处理地韩国（首尔区域）</td><td>提供网页 GIS 页面与中继请求</td><td>2-C 的网页 GIS 保存项目（传输过程）</td></tr>
@@ -115,7 +115,8 @@
     <p>本政策可能因法律或服务变化而修订，变更将于生效前 7 日（对用户不利的变更为 30 日前）在本页公告。旧版本可在下方查阅。</p>
     <table class="ptable hist">
       <tr><th>生效日期</th><th>公告日</th><th>主要变更</th><th>全文</th></tr>
-      <tr><td>2026.12.12</td><td>2026.12.5</td><td>明确目前不展示广告；新增处理依据、接收方联系方式与转移时间；更正 Supabase 签约法人（Supabase Pte. Ltd.）；完善个人信息保护负责人及救济机构（大检察厅、警察厅）；新增自动化决策条款；细化 Cookie 拒绝方法；公开修订记录</td><td>现行</td></tr>
+      <tr><td>2026.12.19</td><td>2026.12.12</td><td>将跨境转移表中 Cloudflare 数据库（D1）的存储位置明确为亚太（APAC）地区</td><td>现行</td></tr>
+      <tr><td>2026.12.12</td><td>2026.12.5</td><td>明确目前不展示广告；新增处理依据、接收方联系方式与转移时间；更正 Supabase 签约法人（Supabase Pte. Ltd.）；完善个人信息保护负责人及救济机构（大检察厅、警察厅）；新增自动化决策条款；细化 Cookie 拒绝方法；公开修订记录</td><td><a href="privacy-20261212.html">查看</a></td></tr>
       <tr><td>2026.12.7</td><td>2026.11.30</td><td>新增网页 GIS 联动（自愿）及委托处理（Supabase、Render、Vercel）</td><td><a href="privacy-20261207.html">查看</a></td></tr>
       <tr><td>2026.11.30</td><td>2026.11.29</td><td>引入会员服务 — 新增会员信息、跨境转移、权利、销毁与安全措施</td><td><a href="privacy-20261130.html">查看</a></td></tr>
       <tr><td>2026.6.25</td><td>—</td><td>首次制定</td><td><a href="privacy-20260625.html">查看</a></td></tr>
