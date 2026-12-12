@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>내 화면·브라우저 정보 확인 (해상도·DPR·뷰포트) — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="화면 해상도, 기기 픽셀 비율(DPR), 실제 픽셀 추정값, 브라우저 창(뷰포트) 크기, 색 깊이·HDR·색역, 다크 모드, 터치 지원, 언어·시간대, CPU 코어 수를 한눈에 봅니다. 브라우저에서만 동작합니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/screeninfo.html"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="내 화면·브라우저 정보 확인 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="해상도·DPR·뷰포트·HDR·다크모드·언어·시간대를 한눈에. 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/screeninfo.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
+<style>
+  .hero2{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem;}
+  .sbox{background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.55rem .4rem;text-align:center;}
+  .sbox .l{font-size:.72rem;color:var(--muted);font-weight:700;}.sbox .v{font-size:1.25rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  .grp{margin-bottom:1rem;}
+  .grp h3{font-size:.9rem;margin:0 0 .35rem;color:var(--accent);}
+  table.kv{width:100%;border-collapse:collapse;font-size:.86rem;}
+  table.kv th,table.kv td{border-bottom:1px dashed var(--border);padding:.32rem .2rem;text-align:left;vertical-align:top;}
+  table.kv th{color:var(--muted);font-weight:600;width:44%;}
+  table.kv td{font-family:var(--mono);overflow-wrap:anywhere;}
+  .acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
+  .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+@media(max-width:480px){.hero2{grid-template-columns:1fr;}}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"내 화면·브라우저 정보 확인","description":"화면 해상도, 기기 픽셀 비율, 뷰포트 크기, HDR·색역, 다크 모드, 언어·시간대 등 브라우저가 알려 주는 정보를 보여 줍니다.","url":"https://gemini2k.co.kr/screeninfo.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"빛의여행(gemini2k) 도구","url":"https://gemini2k.co.kr/"}}</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:720px;">
+  <h1 data-i18n="b_screeninfo_h1">내 화면·브라우저 정보 확인</h1>
+  <p class="sub" data-i18n="b_screeninfo_sub">화면 해상도, 기기 픽셀 비율, 브라우저 창 크기, 색 표현, 입력 방식, 언어·시간대처럼 브라우저가 이 페이지에 알려 주는 값을 한눈에 보여 줍니다.</p>
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_screeninfo_howto_title">사용 방법</b><ol><li data-i18n="b_screeninfo_howto1">페이지를 열면 바로 값이 표시됩니다</li><li data-i18n="b_screeninfo_howto2">창 크기를 바꾸거나 화면을 돌리면 값이 바로 바뀝니다</li><li data-i18n="b_screeninfo_howto3">[텍스트로 복사]를 눌러 문의·버그 신고에 붙여 넣습니다</li></ol></div></div>
+  <div class="card">
+    <div class="hero2">
+      <div class="sbox"><div class="l" data-i18n="b_screeninfo_k_screen">화면 해상도(CSS 픽셀)</div><div class="v" id="hScreen">-</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_screeninfo_k_phys">실제 픽셀 추정</div><div class="v" id="hPhys">-</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_screeninfo_k_viewport">브라우저 창(뷰포트)</div><div class="v" id="hView">-</div></div>
+    </div>
+    <div class="acts"><button class="btn" id="copy" type="button" data-i18n="b_screeninfo_copy">텍스트로 복사</button></div>
+    <div id="out"></div>
+    <div class="note" data-i18n="b_screeninfo_note">표시값은 브라우저가 알려 주는 값이라 실제 하드웨어와 다를 수 있습니다. 예를 들어 메모리는 개인정보 보호를 위해 반올림한 대략값으로만 알려 주고, 화면 배율·브라우저 확대에 따라 해상도 값이 달라집니다. 이 정보는 화면에만 표시되며 어디에도 전송되지 않습니다.</div>
+  </div>
+  <section class="toolhelp">
+    <h2>내 화면·브라우저 정보 확인 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>웹페이지가 읽을 수 있는 화면과 브라우저 정보를 한곳에 모아 보여 주는 도구입니다. 화면 해상도와 작업 영역, 기기 픽셀 비율(devicePixelRatio), 브라우저 창 안쪽 크기(뷰포트), 색 깊이와 HDR·넓은 색역 지원 여부, 다크 모드·움직임 줄이기 설정, 터치·마우스 같은 입력 방식, 언어와 시간대, CPU 논리 코어 수 등을 표시합니다. 창 크기를 바꾸거나 기기를 돌리면 값이 바로 갱신됩니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>반응형 웹 화면이 어느 크기에서 깨지는지 확인하며 뷰포트 너비를 볼 때</li>
+      <li>원격 지원·버그 신고 때 상대방에게 내 화면 환경을 정확히 알려 줄 때</li>
+      <li>노트북 화면 배율(125%, 150%) 때문에 해상도가 다르게 보이는 이유를 알고 싶을 때</li>
+      <li>모니터가 HDR이나 넓은 색역으로 브라우저에 인식되는지 확인할 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>페이지를 열면 맨 위 세 칸에 화면 해상도, 실제 픽셀 추정값, 브라우저 창 크기가 표시됩니다.</li>
+      <li>아래 표에서 화면, 창, 색·표시, 입력, 브라우저·시스템 항목을 확인합니다.</li>
+      <li>[텍스트로 복사]를 누르면 모든 항목이 한 줄에 하나씩 클립보드에 복사됩니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>화면 해상도는 CSS 픽셀 단위입니다. 실제 화면이 1920×1080인 노트북에서 Windows 화면 배율을 125%로 쓰면 화면 해상도는 1536×864, 기기 픽셀 비율은 1.25로 나오고, 둘을 곱한 1920×1080이 실제 픽셀 추정값이 됩니다. 아이폰처럼 기기 픽셀 비율이 3인 기기에서 화면이 393×852로 나오면 실제 패널은 1179×2556입니다. 작업 영역은 작업 표시줄·독을 뺀 크기이고, 뷰포트는 주소창과 탭을 뺀 웹페이지 영역입니다. ‘HDR 표시’가 ‘예’이면 브라우저가 HDR 출력을 할 수 있다고 판단한 것이고, 색역이 p3이면 일반(sRGB)보다 넓은 색을 표시할 수 있다는 뜻입니다.</p>
+    <h3>주의할 점</h3>
+    <p>여기 나오는 값은 하드웨어를 직접 잰 것이 아니라 브라우저가 알려 주는 값입니다. 브라우저 확대·축소가 100%가 아니면 기기 픽셀 비율이 함께 바뀌어 실제 픽셀 추정값이 틀릴 수 있으니 Ctrl+0으로 확대 비율을 되돌린 뒤 보세요. 메모리(deviceMemory)는 개인정보 보호를 위해 0.25, 0.5, 1, 2, 4, 8GB처럼 2의 거듭제곱 값으로 반올림되고 상한이 있어(보통 8GB), 실제 메모리가 32GB여도 8로 나오는 경우가 많습니다. CPU 코어 수도 브라우저가 줄여서 알려 주는 경우가 있습니다. Firefox·Safari는 메모리, 네트워크, 사용자 에이전트 클라이언트 힌트 같은 일부 항목을 지원하지 않아 ‘지원 안 함’으로 표시됩니다. 여러 모니터를 쓰면 현재 창이 있는 모니터 기준으로 표시됩니다.</p>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>모니터는 4K인데 해상도가 2560×1440으로 나와요.</dt>
+      <dd>운영체제 화면 배율을 150%로 쓰고 있을 가능성이 큽니다. 이때 기기 픽셀 비율이 1.5로 나오고, 실제 픽셀 추정값은 3840×2160이 됩니다. 웹페이지는 배율을 적용한 CSS 픽셀 기준으로 화면을 그립니다.</dd>
+      <dt>이 정보로 저를 식별할 수 있나요?</dt>
+      <dd>각 값은 어느 웹사이트나 읽을 수 있는 공개 정보이고 이 도구는 값을 화면에 보여 주기만 합니다. 다만 여러 값을 조합하면 브라우저 핑거프린팅에 쓰일 수 있어 일부 브라우저는 값을 일부러 뭉뚱그려 알려 줍니다.</dd>
+    </dl>
+  </section>
+</div>
+<script src="tool-shell.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var hi=null; // userAgentData 고엔트로피 값(비동기)
+  function mq(q){try{return window.matchMedia(q).matches;}catch(e){return false;}}
+  function yn(b){return b?t('b_screeninfo_yes'):t('b_screeninfo_no');}
+  function na(){return t('b_screeninfo_na');}
+  function firstMatch(list,feat){for(var i=0;i<list.length;i++){if(mq('('+feat+': '+list[i]+')'))return list[i];}return na();}
+  function r2(n){return Math.round(n*100)/100;}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function collect(){
+    var s=window.screen||{}, dpr=window.devicePixelRatio||1, vv=window.visualViewport, nav=navigator;
+    var ori=s.orientation?(s.orientation.type+' ('+s.orientation.angle+'°)'):(typeof window.orientation==='number'?window.orientation+'°':na());
+    var tz='-'; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'-';}catch(e){}
+    var off=-new Date().getTimezoneOffset(), offS='UTC'+(off>=0?'+':'-')+String(Math.floor(Math.abs(off)/60)).padStart(2,'0')+':'+String(Math.abs(off)%60).padStart(2,'0');
+    var conn=nav.connection, uad=nav.userAgentData;
+    var G=[];
+    G.push({h:'b_screeninfo_g_screen',r:[
+      ['b_screeninfo_k_screen',s.width+' × '+s.height],
+      ['b_screeninfo_k_avail',s.availWidth+' × '+s.availHeight],
+      ['b_screeninfo_k_dpr',r2(dpr)],
+      ['b_screeninfo_k_phys',Math.round(s.width*dpr)+' × '+Math.round(s.height*dpr)],
+      ['b_screeninfo_k_orient',ori],
+      ['b_screeninfo_k_extended',typeof s.isExtended==='boolean'?yn(s.isExtended):na()]
+    ]});
+    G.push({h:'b_screeninfo_g_window',r:[
+      ['b_screeninfo_k_viewport',window.innerWidth+' × '+window.innerHeight],
+      ['b_screeninfo_k_client',document.documentElement.clientWidth+' × '+document.documentElement.clientHeight],
+      ['b_screeninfo_k_vv',vv?(r2(vv.width)+' × '+r2(vv.height)+' (scale '+r2(vv.scale)+')'):na()],
+      ['b_screeninfo_k_outer',window.outerWidth+' × '+window.outerHeight]
+    ]});
+    G.push({h:'b_screeninfo_g_color',r:[
+      ['b_screeninfo_k_depth',s.colorDepth+' bit'+(s.pixelDepth&&s.pixelDepth!==s.colorDepth?' (pixelDepth '+s.pixelDepth+')':'')],
+      ['b_screeninfo_k_gamut',firstMatch(['rec2020','p3','srgb'],'color-gamut')],
+      ['b_screeninfo_k_hdr',yn(mq('(dynamic-range: high)'))],
+      ['b_screeninfo_k_scheme',mq('(prefers-color-scheme: dark)')?t('b_screeninfo_dark'):t('b_screeninfo_light')],
+      ['b_screeninfo_k_motion',mq('(prefers-reduced-motion: reduce)')?t('b_screeninfo_reduce'):t('b_screeninfo_nopref')],
+      ['b_screeninfo_k_contrast',firstMatch(['more','less','custom','no-preference'],'prefers-contrast')],
+      ['b_screeninfo_k_forced',yn(mq('(forced-colors: active)'))]
+    ]});
+    G.push({h:'b_screeninfo_g_input',r:[
+      ['b_screeninfo_k_touch',(nav.maxTouchPoints||0)],
+      ['b_screeninfo_k_pointer',firstMatch(['fine','coarse','none'],'pointer')+' / any: '+[mq('(any-pointer: fine)')?'fine':'',mq('(any-pointer: coarse)')?'coarse':''].filter(Boolean).join(', ')],
+      ['b_screeninfo_k_hover',firstMatch(['hover','none'],'hover')]
+    ]});
+    G.push({h:'b_screeninfo_g_system',r:[
+      ['b_screeninfo_k_lang',(nav.languages&&nav.languages.length?nav.languages.join(', '):nav.language)||'-'],
+      ['b_screeninfo_k_tz',tz+' ('+offS+')'],
+      ['b_screeninfo_k_cores',nav.hardwareConcurrency||na()],
+      ['b_screeninfo_k_mem',nav.deviceMemory?nav.deviceMemory+' GB':na()],
+      ['b_screeninfo_k_online',yn(nav.onLine)],
+      ['b_screeninfo_k_cookie',yn(nav.cookieEnabled)],
+      ['b_screeninfo_k_net',conn&&conn.effectiveType?(conn.effectiveType+(conn.downlink?' · ~'+conn.downlink+' Mbps':'')+(conn.rtt!=null?' · RTT '+conn.rtt+'ms':'')):na()],
+      ['b_screeninfo_k_brands',uad&&uad.brands?uad.brands.filter(function(b){return !/Not.?A.?Brand/i.test(b.brand);}).map(function(b){return b.brand+' '+b.version;}).join(', ')||'-':na()],
+      ['b_screeninfo_k_platform',uad?(uad.platform||'-')+(hi&&hi.platformVersion?' '+hi.platformVersion:'')+(hi&&hi.architecture?' · '+hi.architecture+(hi.bitness?' '+hi.bitness+'bit':''):'')+(uad.mobile?' · mobile':''):na()],
+      ['b_screeninfo_k_ua',nav.userAgent]
+    ]});
+    return G;
+  }
+  function render(){
+    var G=collect(), s=window.screen, dpr=window.devicePixelRatio||1;
+    $('hScreen').textContent=s.width+' × '+s.height;
+    $('hPhys').textContent=Math.round(s.width*dpr)+' × '+Math.round(s.height*dpr);
+    $('hView').textContent=window.innerWidth+' × '+window.innerHeight;
+    $('out').innerHTML=G.map(function(g){
+      return '<div class="grp"><h3>'+esc(t(g.h))+'</h3><table class="kv">'+g.r.map(function(r){return '<tr><th>'+esc(t(r[0]))+'</th><td>'+esc(r[1])+'</td></tr>';}).join('')+'</table></div>';
+    }).join('');
+  }
+  function asText(){
+    return collect().map(function(g){return '['+t(g.h)+']\n'+g.r.map(function(r){return t(r[0])+': '+r[1];}).join('\n');}).join('\n\n');
+  }
+  function toast(m){var el=$('toast');if(!el)return;el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},1500);}
+  $('copy').addEventListener('click',function(){
+    var txt=asText();
+    function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(t('toast.copied'));}catch(e){}document.body.removeChild(ta);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(t('toast.copied'));},fallback);}else fallback();
+  });
+  var pend=null; function schedule(){if(pend)return;pend=requestAnimationFrame(function(){pend=null;render();});}
+  window.addEventListener('resize',schedule);
+  window.addEventListener('orientationchange',schedule);
+  window.addEventListener('online',schedule); window.addEventListener('offline',schedule);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',schedule);
+  ['(prefers-color-scheme: dark)','(prefers-reduced-motion: reduce)','(dynamic-range: high)','(forced-colors: active)','(pointer: fine)','(hover: hover)','(color-gamut: p3)'].forEach(function(q){
+    try{var m=window.matchMedia(q); if(m.addEventListener)m.addEventListener('change',schedule); else if(m.addListener)m.addListener(schedule);}catch(e){}
+  });
+  // 기기 픽셀 비율 변화(브라우저 확대, 다른 모니터로 이동) 감지
+  (function watchDpr(){try{var m=window.matchMedia('(resolution: '+(window.devicePixelRatio||1)+'dppx)');var h=function(){schedule();watchDpr();};if(m.addEventListener)m.addEventListener('change',h,{once:true});}catch(e){}})();
+  if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
+    navigator.userAgentData.getHighEntropyValues(['platformVersion','architecture','bitness']).then(function(v){hi=v;render();}).catch(function(){});
+  }
+  window.onI18n=render;
+  render();
+})();
+</script>
+</body>
+</html>

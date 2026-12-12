@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>연차 계산기 (입사일·회계연도 기준) — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="입사일과 기준일로 근로기준법 제60조에 따른 연차 유급휴가 발생일과 일수를 계산합니다. 1년 미만 월 단위 연차, 근속 가산(최대 25일), 회계연도 기준 비례 계산, 잔여 연차까지. 브라우저에서만 처리됩니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/annualleave.html"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="연차 계산기 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="입사일로 연차 발생일·일수·잔여 연차 계산. 회계연도 기준 비교. 참고용. 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/annualleave.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
+<style>
+  .fld{margin-bottom:1rem;}.fld label{font-weight:700;font-size:.85rem;color:var(--muted);display:block;margin-bottom:.35rem;}
+  .fld input,.fld select{width:100%;padding:.6rem .8rem;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);color:var(--text);font-family:inherit;font-size:1.05rem;box-sizing:border-box;}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+  .big{text-align:center;margin:1.3rem 0 .4rem;}.big .n{font-size:2.2rem;font-weight:800;color:var(--accent);}.big .u{font-size:.95rem;color:var(--muted);}
+  .big .s{font-size:.95rem;margin-top:.3rem;color:var(--text);}
+  .lines{font-size:.95rem;line-height:2;}.lines .r{display:flex;justify-content:space-between;gap:.8rem;border-bottom:1px dashed var(--border);}.lines .r span:last-child{text-align:right;}
+  .warn{margin-top:1rem;font-size:.85rem;line-height:1.6;border:1px solid var(--border);border-left:3px solid #f59e0b;border-radius:10px;padding:.7rem .9rem;color:var(--text);}
+  .tblw{overflow-x:auto;margin-top:1rem;}
+  .al-tbl{width:100%;border-collapse:collapse;font-size:.88rem;}
+  .al-tbl th,.al-tbl td{padding:.4rem .45rem;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+  .al-tbl th{color:var(--muted);font-weight:700;font-size:.8rem;}
+  .al-tbl td.num{text-align:right;font-weight:700;}
+  .al-tbl tr.fut td{color:var(--muted);font-style:italic;}
+  .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+@media(max-width:480px){.row{grid-template-columns:1fr;}.al-tbl{font-size:.8rem;}}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"연차 계산기","description":"입사일과 기준일로 근로기준법에 따른 연차 유급휴가 발생일·일수·잔여 연차를 계산합니다.","url":"https://gemini2k.co.kr/annualleave.html","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"빛의여행(gemini2k) 도구","url":"https://gemini2k.co.kr/"}}</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:600px;">
+  <h1 data-i18n="b_annualleave_h1">연차 계산기</h1>
+  <p class="sub" data-i18n="b_annualleave_sub">입사일을 넣으면 근로기준법 제60조에 따라 연차가 언제, 며칠씩 생기는지 계산합니다(참고용).</p>
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_annualleave_howto_title">사용 방법</b><ol><li data-i18n="b_annualleave_howto1">입사일과 기준일(기본값 오늘)을 고릅니다</li><li data-i18n="b_annualleave_howto2">회사가 연차를 1월 1일에 일괄 부여하면 회계연도 기준을 고릅니다</li><li data-i18n="b_annualleave_howto3">이번 연차 기간에 쓴 일수를 넣으면 남은 연차가 나옵니다</li><li data-i18n="b_annualleave_howto4">아래 표에서 발생일별 연차 일수를 확인합니다</li></ol></div></div>
+  <div class="card">
+    <div class="row"><div class="fld"><label for="join" data-i18n="b_annualleave_lbl_join">입사일</label><input id="join" type="date"/></div><div class="fld"><label for="base" data-i18n="b_annualleave_lbl_base">기준일</label><input id="base" type="date"/></div></div>
+    <div class="row"><div class="fld"><label for="mode" data-i18n="b_annualleave_lbl_mode">산정 방식</label><select id="mode"><option value="hire" data-i18n="b_annualleave_mode_hire">입사일 기준(법정)</option><option value="fiscal" data-i18n="b_annualleave_mode_fiscal">회계연도 기준(1월 1일)</option></select></div><div class="fld"><label for="used" data-i18n="b_annualleave_lbl_used">이번 기간에 사용한 연차(일, 선택)</label><input id="used" type="number" min="0" step="0.5" inputmode="decimal" value="0"/></div></div>
+    <div class="big"><div class="n" id="avail">-</div><div class="u" data-i18n="b_annualleave_res_avail">지금 쓸 수 있는 연차(이번 기간 발생분)</div><div class="s" id="remain"></div></div>
+    <div class="lines">
+      <div class="r"><span data-i18n="b_annualleave_stat_service">근속기간</span><span id="svc">-</span></div>
+      <div class="r"><span data-i18n="b_annualleave_stat_total">기준일까지 발생한 연차 합계</span><span id="tot">-</span></div>
+      <div class="r"><span data-i18n="b_annualleave_stat_next">다음 연차 발생</span><span id="nxt">-</span></div>
+      <div class="r" id="cmpRow" style="display:none"><span data-i18n="b_annualleave_stat_cmp">같은 기간 입사일 기준 합계</span><span id="cmp">-</span></div>
+    </div>
+    <div class="warn" id="fiscalWarn" style="display:none" data-i18n="b_annualleave_warn_fiscal">회계연도 기준은 회사 관행입니다. 퇴사 시점에 입사일 기준으로 계산한 연차보다 적으면 그 차이를 정산하는 것이 일반적인 해석입니다. 정확한 판단은 고용노동부 상담센터(국번 없이 1350)에 확인하세요.</div>
+    <div class="tblw"><table class="al-tbl"><thead><tr><th data-i18n="b_annualleave_th_date">발생일</th><th data-i18n="b_annualleave_th_kind">구분</th><th data-i18n="b_annualleave_th_days" style="text-align:right">일수</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="note" data-i18n="b_annualleave_note">1년 미만(또는 출근율 80% 미만)이면 1개월 개근마다 1일(최대 11일), 1년간 80% 이상 출근하면 15일, 3년 이상이면 2년마다 1일씩 더해 최대 25일입니다. 출근율은 모두 충족했다고 가정하며, 실제 연차는 출근율·휴직·회사 규정에 따라 달라질 수 있는 참고용 계산입니다. 모든 계산은 브라우저에서만 이루어집니다.</div>
+  </div>
+  <section class="toolhelp">
+    <h2>연차 계산기 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>입사일과 기준일을 넣으면 근로기준법 제60조에 따라 연차 유급휴가가 언제, 며칠씩 생기는지 계산합니다. 입사 첫해에는 1개월 개근할 때마다 1일씩 최대 11일이 생기고, 1년 근로를 마치면 15일이 생깁니다. 3년 이상 계속 근로하면 최초 1년을 넘는 근속연수 2년마다 1일이 더해져 최대 25일까지 늘어납니다. 식으로 쓰면 근속 n년째 연차 = 15 + (n − 1) ÷ 2의 몫이고, 25일을 넘지 않습니다. 회사가 1월 1일에 일괄 부여하는 회계연도 기준으로도 계산해 입사일 기준과 비교할 수 있습니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>입사 후 첫해에 연차가 언제부터 며칠 생기는지 확인할 때</li>
+      <li>근속연수가 늘면서 올해 연차가 몇 일인지 확인할 때</li>
+      <li>회사가 회계연도 기준으로 주는 연차가 입사일 기준보다 적은지 비교할 때</li>
+      <li>올해 쓴 연차를 빼고 남은 연차를 계산할 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>'입사일'과 '기준일'을 고릅니다. 기준일은 처음에 오늘로 채워져 있습니다.</li>
+      <li>'산정 방식'에서 입사일 기준(법정) 또는 회계연도 기준(1월 1일)을 고릅니다.</li>
+      <li>이번 연차 기간에 이미 쓴 일수가 있으면 '이번 기간에 사용한 연차'에 넣습니다. 반차는 0.5로 넣으면 됩니다.</li>
+      <li>지금 쓸 수 있는 연차, 남은 연차, 근속기간, 발생 합계, 다음 발생일과 발생 내역 표가 나옵니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>예 1(입사일 기준): 2023년 3월 2일 입사, 기준일 2026년 12월 12일이면 첫해에 2023년 4월 2일부터 2024년 2월 2일까지 매달 1일씩 11일이 생기고, 2024년 3월 2일(1년)에 15일, 2025년 3월 2일(2년)에 15일, 2026년 3월 2일(3년)에 16일이 생겨 발생 합계는 11 + 15 + 15 + 16 = 57일입니다. 지금 쓸 수 있는 연차는 2026년 3월 2일에 생긴 16일이고, 이번 기간에 5일을 썼다면 남은 연차는 11일입니다. 다음 발생은 2027년 3월 2일(4년) 16일, 그다음 2028년 3월 2일(5년)이 17일입니다.</p>
+    <p>예 2(회계연도 기준): 2025년 7월 1일 입사면 입사 연도 재직일수가 7월 1일~12월 31일 184일이므로 2026년 1월 1일에 15 × 184 ÷ 365 ≈ 7.56일이 생깁니다. 첫해 월 단위 11일(2025년 8월 1일~2026년 6월 1일)을 더하면 기준일 2026년 12월 12일까지 18.56일입니다. 같은 기간 입사일 기준으로는 11일 + 2026년 7월 1일 15일 = 26일이라, 이 시점에 퇴사하면 차이가 정산 대상이 될 수 있습니다. 회계연도 기준의 다음 발생은 2027년 1월 1일 15일입니다.</p>
+    <h3>주의할 점</h3>
+    <p>이 도구는 매년 출근율 80% 이상, 첫해에는 매달 개근했다고 가정합니다. 업무상 부상·질병으로 쉰 기간, 출산전후휴가, 육아휴직 기간 등은 출근한 것으로 봅니다(제60조 제7항). 연차는 1년간 쓰지 않으면 소멸하고, 첫해 월 단위로 생긴 연차는 최초 1년의 근로가 끝날 때까지 쓰지 않으면 소멸합니다(제60조 제8항). 다만 회사가 제61조의 사용 촉진 절차를 밟지 않았다면 쓰지 못한 연차는 수당으로 받을 수 있습니다. 발생일은 해당 기간을 채운 다음 날(예: 3월 2일 입사면 다음 해 3월 2일)로 표시합니다. 회계연도 기준에서 비례분의 소수점 처리와 근속 가산 시점은 회사 규정마다 다를 수 있으며, 이 도구는 입사 연도를 근속연수에 넣지 않고(1월 1일 입사는 넣음) 계산합니다. 5인 미만 사업장은 연차 규정이 적용되지 않습니다.</p>
+    <h3>근거 법령·출처</h3>
+    <ul class="srcs">
+      <li><a href="https://www.law.go.kr/법령/근로기준법/제60조" target="_blank" rel="noopener noreferrer">근로기준법 제60조(연차 유급휴가)</a> — 국가법령정보센터</li>
+      <li><a href="https://www.law.go.kr/법령/근로기준법/제61조" target="_blank" rel="noopener noreferrer">근로기준법 제61조(연차 유급휴가의 사용 촉진)</a> — 국가법령정보센터</li>
+      <li><a href="https://www.moel.go.kr" target="_blank" rel="noopener noreferrer">고용노동부</a> — 상담센터 국번 없이 1350</li>
+    </ul>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>입사 1년이 되면 월 단위 11일과 15일을 합쳐 26일을 쓸 수 있나요?</dt>
+      <dd>발생 합계로는 26일이지만, 첫해 월 단위 11일은 최초 1년 근로가 끝날 때까지 쓰지 않으면 소멸합니다. 그래서 1년이 지난 시점에 새로 쓸 수 있는 연차는 15일입니다. 소멸 전에 쓰지 못한 부분은 사용 촉진 여부에 따라 수당 정산 대상이 될 수 있습니다.</dd>
+      <dt>회사가 1월 1일 기준으로 연차를 주는데 불법인가요?</dt>
+      <dd>노무 관리 편의상 회계연도 기준으로 운영하는 회사가 많습니다. 다만 근로자에게 입사일 기준보다 불리하면 안 되므로, 퇴사할 때 입사일 기준으로 다시 계산해 적으면 차이를 정산하는 것이 일반적인 해석입니다.</dd>
+      <dt>근속 21년이면 연차가 며칠인가요?</dt>
+      <dd>15 + (21 − 1) ÷ 2 = 25일입니다. 25일이 한도라서 그 뒤로는 더 늘지 않습니다.</dd>
+    </dl>
+  </section>
+</div>
+<script src="tool-shell.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function tr(k,o){var s=t(k);for(var p in o)s=s.split('{'+p+'}').join(o[p]);return s;}
+  function loc(){var l=typeof curLang==='function'?curLang():'ko';return{ko:'ko-KR',en:'en-US',zh:'zh-CN',ja:'ja-JP'}[l]||'ko-KR';}
+  function pd(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
+  function p2(n){return(n<10?'0':'')+n;}
+  function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+  function fd(d){return ymd(d)+' ('+d.toLocaleDateString(loc(),{weekday:'short'})+')';}
+  function addM(d,n){var y=d.getFullYear(),m=d.getMonth()+n,last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(d.getDate(),last));}
+  function dd(a,b){return Math.round((b-a)/864e5);}
+  function r2(x){return Math.round(x*100)/100;}
+  function nd(x){return r2(x).toLocaleString(loc())+t('b_annualleave_unit_day');}
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function annual(n){return Math.min(25,15+Math.floor((n-1)/2));}
+  // 입사일 기준: 월 단위 11회 + 매 근속 1년마다 연차. future 1건까지 포함
+  function hireRows(j,b){
+    var rows=[],k,n,d;
+    for(k=1;k<=11;k++){rows.push({d:addM(j,k),n:1,kind:'m',k:k});}
+    for(n=1;n<=80;n++){d=addM(j,12*n);rows.push({d:d,n:annual(n),kind:'y',k:n});if(d>b)break;}
+    return rows;
+  }
+  // 회계연도 기준: 월 단위 11회 + 입사 다음 해 1/1 비례분 + 이후 매 1/1
+  function fiscalRows(j,b){
+    var rows=[],k,Y,y0=j.getFullYear(),jan1=(j.getMonth()===0&&j.getDate()===1);
+    for(k=1;k<=11;k++){rows.push({d:addM(j,k),n:1,kind:'m',k:k});}
+    var dIn=dd(j,new Date(y0,11,31))+1;
+    rows.push({d:new Date(y0+1,0,1),n:Math.min(15,15*dIn/365),kind:'p',k:dIn});
+    if(new Date(y0+1,0,1)<=b){
+      for(Y=y0+2;Y<=y0+81;Y++){var n=(Y-y0)-(jan1?0:1);var d=new Date(Y,0,1);rows.push({d:d,n:annual(n),kind:'y',k:n});if(d>b)break;}
+    }
+    rows.sort(function(a,c){return a.d-c.d;});
+    return rows;
+  }
+  function svcText(j,b){
+    var y=0;while(addM(j,12*(y+1))<=b)y++;
+    var m=0;while(addM(j,12*y+m+1)<=b)m++;
+    var d=dd(addM(j,12*y+m),b);
+    return tr('b_annualleave_fmt_service',{y:y,m:m,d:d});
+  }
+  function kindText(r){
+    if(r.kind==='m')return tr('b_annualleave_kind_month',{k:r.k});
+    if(r.kind==='p')return tr('b_annualleave_kind_prorate',{k:r.k});
+    return tr('b_annualleave_kind_year',{k:r.k});
+  }
+  function sumTo(rows,b){var s=0;rows.forEach(function(r){if(r.d<=b)s+=r.n;});return s;}
+  function calc(){
+    var j=pd($('join').value),b=pd($('base').value),mode=$('mode').value;
+    var clear=function(msg){$('avail').textContent=msg;['svc','tot','nxt','cmp'].forEach(function(id){$(id).textContent='-';});$('remain').textContent='';$('tb').innerHTML='';$('fiscalWarn').style.display='none';$('cmpRow').style.display='none';};
+    if(!j||!b){clear('-');return;}
+    if(b<j){clear(t('b_annualleave_err_date'));return;}
+    var hr=hireRows(j,b),rows=mode==='fiscal'?fiscalRows(j,b):hr;
+    var firstEnd=addM(j,12),avail=0,i,lastY=null;
+    for(i=0;i<rows.length;i++){var r=rows[i];if(r.d>b)continue;if(r.kind!=='m')lastY=r;}
+    if(b<firstEnd){rows.forEach(function(r){if(r.kind==='m'&&r.d<=b)avail+=r.n;});}
+    if(lastY){
+      if(mode==='fiscal'){if(lastY.d.getFullYear()===b.getFullYear())avail+=lastY.n;}
+      else avail+=lastY.n;
+    }
+    var used=Math.max(0,+$('used').value||0);
+    $('avail').textContent=nd(avail);
+    $('remain').textContent=used>0?tr('b_annualleave_fmt_remain',{u:nd(used),r:nd(avail-used)}):'';
+    $('svc').textContent=svcText(j,b);
+    var tot=sumTo(rows,b);$('tot').textContent=nd(tot);
+    var nx=null,nxn=0;for(i=0;i<rows.length;i++){if(rows[i].d>b){nx=rows[i];break;}}
+    if(nx)rows.forEach(function(r){if(+r.d===+nx.d)nxn+=r.n;});
+    $('nxt').textContent=nx?tr('b_annualleave_fmt_next',{d:fd(nx.d),n:nd(nxn)}):'-';
+    if(mode==='fiscal'){
+      var ht=sumTo(hr,b);$('cmpRow').style.display='';$('cmp').textContent=nd(ht);$('fiscalWarn').style.display='';
+    }else{$('cmpRow').style.display='none';$('fiscalWarn').style.display='none';}
+    var h='';
+    rows.forEach(function(r){var fut=r.d>b;if(fut&&+r.d!==+nx.d)return;
+      h+='<tr'+(fut?' class="fut"':'')+'><td>'+esc(fd(r.d))+'</td><td>'+esc(kindText(r))+(fut?' · '+esc(t('b_annualleave_tag_future')):'')+'</td><td class="num">'+esc(nd(r.n))+'</td></tr>';});
+    $('tb').innerHTML=h;
+  }
+  window.onI18n=calc;
+  var now=new Date();$('base').value=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()));
+  $('join').value=ymd(new Date(now.getFullYear()-3,now.getMonth(),1));
+  ['join','base','mode','used'].forEach(function(id){$(id).addEventListener('input',calc);$(id).addEventListener('change',calc);});
+  calc();
+})();
+</script>
+</body>
+</html>

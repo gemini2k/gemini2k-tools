@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>마우스 클릭·더블클릭 테스트 (채터링·휠·폴링레이트) — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="마우스 왼쪽·가운데·오른쪽·앞으로·뒤로 버튼과 휠 입력을 확인하고, 한 번 눌렀는데 두 번 눌리는 채터링(더블클릭 불량)과 폴링레이트를 측정합니다. 브라우저에서만 동작합니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/mousetest.html"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="마우스 클릭·더블클릭 테스트 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="버튼·휠 입력, 더블클릭 불량(채터링), 폴링레이트 확인. 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/mousetest.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
+<style>
+  .pad{position:relative;height:260px;border:2px dashed var(--border);border-radius:12px;background:var(--input-bg);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:.9rem;padding:1rem;user-select:none;-webkit-user-select:none;touch-action:none;cursor:crosshair;}
+  .pad.active{border-color:var(--accent);}
+  .btns{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin:.9rem 0;}
+  .mb{border:1px solid var(--border);border-radius:10px;padding:.5rem .3rem;text-align:center;background:var(--surface);transition:background .08s;}
+  .mb .n{font-weight:700;font-size:.82rem;}
+  .mb .c{font-size:1.3rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .mb .x{font-size:.7rem;color:var(--muted);line-height:1.5;font-variant-numeric:tabular-nums;}
+  .mb.down{background:var(--accent-fill);border-color:var(--accent-fill);}
+  .mb.down .n,.mb.down .c,.mb.down .x{color:#fff;}
+  .mb.bad{border-color:var(--t-red);box-shadow:0 0 0 1px var(--t-red) inset;}
+  .mb .warn{color:var(--t-red);font-weight:700;}
+  .row2{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;}
+  .sbox{background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.45rem;text-align:center;}
+  .sbox .l{font-size:.7rem;color:var(--muted);font-weight:700;}.sbox .v{font-size:1.15rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.9rem 0;font-size:.85rem;}
+  .bar input[type=range]{width:140px;}
+  .log{font-family:var(--mono);font-size:.78rem;line-height:1.55;max-height:180px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:var(--input-bg);}
+  .log .w{color:var(--t-red);font-weight:700;}
+  h3.mini{font-size:.9rem;margin:.9rem 0 .4rem;}
+  .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+@media(max-width:560px){.btns{grid-template-columns:repeat(3,1fr);}.row2{grid-template-columns:1fr 1fr;}}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"마우스 클릭·더블클릭 테스트","description":"마우스 버튼·휠 입력, 더블클릭 불량(채터링), 폴링레이트를 확인합니다.","url":"https://gemini2k.co.kr/mousetest.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"빛의여행(gemini2k) 도구","url":"https://gemini2k.co.kr/"}}</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:720px;">
+  <h1 data-i18n="b_mousetest_h1">마우스 클릭·더블클릭 테스트</h1>
+  <p class="sub" data-i18n="b_mousetest_sub">마우스 버튼 다섯 개와 휠이 제대로 입력되는지, 한 번 눌렀는데 두 번 눌리는 채터링이 있는지, 폴링레이트가 얼마인지 확인합니다.</p>
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_mousetest_howto_title">사용 방법</b><ol><li data-i18n="b_mousetest_howto1">점선 상자 안에서 각 버튼을 한 번씩 천천히 눌러 봅니다</li><li data-i18n="b_mousetest_howto2">빨간 경고가 뜨면 아주 짧은 간격으로 두 번 눌린 것입니다(채터링 의심)</li><li data-i18n="b_mousetest_howto3">상자 안에서 휠을 굴리고, 마우스를 빠르게 움직여 폴링레이트를 봅니다</li></ol></div></div>
+  <div class="card">
+    <div class="pad" id="pad" data-i18n="b_mousetest_pad">이 상자 안에서 클릭·휠·이동을 해 보세요</div>
+    <div class="btns" id="btns"></div>
+    <div class="row2">
+      <div class="sbox"><div class="l" data-i18n="b_mousetest_wheel_up">휠 위로</div><div class="v" id="wUp">0</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_mousetest_wheel_down">휠 아래로</div><div class="v" id="wDown">0</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_mousetest_wheel_side">휠 좌우(틸트)</div><div class="v" id="wSide">0</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_mousetest_wheel_delta">마지막 deltaY</div><div class="v" id="wDelta">-</div></div>
+    </div>
+    <div class="row2" style="margin-top:.5rem">
+      <div class="sbox"><div class="l" data-i18n="b_mousetest_rate_now">폴링레이트(현재)</div><div class="v" id="rNow">-</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_mousetest_rate_max">폴링레이트(최대)</div><div class="v" id="rMax">-</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_mousetest_dbl">더블클릭 인식</div><div class="v" id="dbl">0</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_mousetest_chatter_total">채터링 의심</div><div class="v" id="chTotal">0</div></div>
+    </div>
+    <div class="bar">
+      <label for="thr" data-i18n="b_mousetest_thr">채터링 판정 기준</label>
+      <input id="thr" type="range" min="20" max="200" step="5" value="80"/>
+      <b id="thrV">80ms</b>
+      <button class="btn btn-ghost" id="reset" type="button" data-i18n="b_mousetest_reset">초기화</button>
+    </div>
+    <h3 class="mini" data-i18n="b_mousetest_log_title">입력 기록 (최근 40개)</h3>
+    <div class="log" id="log"></div>
+    <div class="note" data-i18n="b_mousetest_note">채터링 판정은 같은 버튼이 기준 시간보다 짧은 간격으로 다시 눌린 경우입니다. 사람이 일부러 빠르게 연타해도 보통 80ms보다 짧기는 어렵습니다. 폴링레이트는 브라우저가 전달하는 이동 이벤트 수로 어림한 값이라 실제 사양보다 낮게 나올 수 있습니다. 모든 입력은 브라우저에서만 처리됩니다.</div>
+  </div>
+  <section class="toolhelp">
+    <h2>마우스 클릭·더블클릭 테스트 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>마우스의 왼쪽·가운데(휠 클릭)·오른쪽 버튼과 측면의 뒤로·앞으로 버튼이 눌리는지, 휠이 위아래·좌우로 굴러가는지를 확인하는 도구입니다. 같은 버튼이 아주 짧은 간격으로 두 번 눌리면 채터링(한 번 눌렀는데 두 번 클릭되는 고장)으로 의심해 빨간색으로 표시합니다. 마우스를 움직일 때 브라우저가 받는 이동 이벤트 수로 폴링레이트(초당 보고 횟수)도 어림합니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>한 번 클릭했는데 폴더가 열리거나 드래그가 끊기는 증상이 있을 때</li>
+      <li>중고 마우스를 사고팔기 전에 버튼과 휠을 점검할 때</li>
+      <li>게이밍 마우스의 폴링레이트 설정(125·500·1000Hz)이 실제로 바뀌었는지 볼 때</li>
+      <li>측면 버튼이 운영체제나 프로그램 설정 때문에 다른 동작으로 바뀌어 있지 않은지 확인할 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>점선 상자 안에 마우스 포인터를 두고 각 버튼을 한 번씩, 천천히 누릅니다. 위쪽 칸의 숫자가 1씩 올라가야 정상입니다.</li>
+      <li>한 버튼을 1~2분 정도 평소처럼 여러 번 클릭해 봅니다. 채터링은 가끔씩만 나타나는 경우가 많습니다.</li>
+      <li>상자 안에서 휠을 위아래로 한 칸씩 굴려 보고, 틸트 휠이 있으면 좌우로도 밀어 봅니다.</li>
+      <li>상자 안에서 마우스를 원을 그리듯 빠르게 계속 움직이면 폴링레이트가 표시됩니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>각 버튼 칸의 '간격'은 같은 버튼을 직전에 누른 때부터 이번에 누른 때까지의 시간입니다. 사람이 아주 빠르게 연타해도 보통 100ms 안팎이므로, 한 번만 눌렀는데 15ms·30ms처럼 짧은 간격이 찍히면 스위치 접점이 떨려 두 번 입력된 채터링일 가능성이 큽니다. 기준은 80ms로 시작하고, 일부러 빠르게 연타하는 사람이라면 50ms 정도로 낮춰 오판을 줄이세요. 폴링레이트는 1초 동안 들어온 이동 보고 수입니다. 1000Hz 마우스를 빠르게 움직였을 때 900~1000 근처가 나오면 정상이고, 125 근처에 머무르면 마우스 설정이 125Hz이거나 브라우저가 이벤트를 합쳐서 전달하고 있는 것입니다. 천천히 움직이면 보고할 이동량이 없어 숫자가 낮게 나오므로 최대값을 기준으로 봅니다.</p>
+    <h3>주의할 점</h3>
+    <p>뒤로·앞으로 버튼은 상자 안에서 누르면 페이지 이동을 막도록 처리했지만, 브라우저나 마우스 전용 프로그램에 따라 막히지 않고 이전 페이지로 이동할 수 있습니다. 마우스 프로그램에서 측면 버튼에 다른 기능(복사, DPI 전환 등)을 지정했다면 브라우저에는 버튼 입력이 아예 오지 않습니다. 가운데 버튼과 오른쪽 버튼의 기본 동작(자동 스크롤, 메뉴)은 상자 안에서만 막습니다. 폴링레이트는 브라우저·운영체제가 이벤트를 화면 갱신 주기에 맞춰 묶어 보내는 경우가 있어 실제 사양보다 낮게 보일 수 있으니 대략적인 확인용으로만 쓰세요.</p>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>더블클릭 인식 숫자는 무엇인가요?</dt>
+      <dd>운영체제의 더블클릭 속도 설정에 따라 브라우저가 더블클릭으로 판정한 횟수입니다. 보통 왼쪽 버튼만 집계됩니다. 일부러 두 번 클릭하지 않았는데 이 숫자가 올라가면 채터링을 의심할 수 있습니다.</dd>
+      <dt>채터링이 나오면 마우스를 바꿔야 하나요?</dt>
+      <dd>스위치 접점이 닳거나 오염된 경우가 많아 교체나 스위치 수리가 필요할 수 있습니다. 일부 게이밍 마우스는 전용 프로그램에서 디바운스 시간을 늘려 증상을 줄일 수 있으니 먼저 확인해 보세요.</dd>
+    </dl>
+  </section>
+</div>
+<script src="tool-shell.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var NAMES=['b_mousetest_btn0','b_mousetest_btn1','b_mousetest_btn2','b_mousetest_btn3','b_mousetest_btn4'];
+  var st, wheel, dblCount, chTotal, logLines, rMax, moveTimes;
+  function resetAll(){
+    st=[0,1,2,3,4].map(function(){return {down:false,cnt:0,last:0,gap:null,min:null,ch:0};});
+    wheel={up:0,down:0,side:0,delta:null}; dblCount=0; chTotal=0; logLines=[]; rMax=0; moveTimes=[];
+    $('log').innerHTML=''; renderAll();
+  }
+  function thr(){return +$('thr').value;}
+  function fmt(ms){return ms==null?'-':(ms<10?ms.toFixed(1):Math.round(ms))+'ms';}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function renderBtns(){
+    $('btns').innerHTML=st.map(function(s,i){
+      return '<div class="mb'+(s.down?' down':'')+(s.ch?' bad':'')+'"><div class="n">'+esc(t(NAMES[i]))+'</div><div class="c">'+s.cnt+'</div>'+
+        '<div class="x">'+esc(t('b_mousetest_gap'))+' '+fmt(s.gap)+'<br/>'+esc(t('b_mousetest_min'))+' '+fmt(s.min)+'<br/>'+(s.ch?'<span class="warn">'+esc(t('b_mousetest_chatter'))+' '+s.ch+'</span>':'&nbsp;')+'</div></div>';
+    }).join('');
+  }
+  function renderAll(){
+    renderBtns();
+    $('wUp').textContent=wheel.up; $('wDown').textContent=wheel.down; $('wSide').textContent=wheel.side;
+    $('wDelta').textContent=wheel.delta==null?'-':wheel.delta;
+    $('dbl').textContent=dblCount; $('chTotal').textContent=chTotal; $('rMax').textContent=rMax?rMax+'Hz':'-';
+    $('thrV').textContent=thr()+'ms';
+  }
+  function log(html){logLines.unshift(html); if(logLines.length>40)logLines.length=40; $('log').innerHTML=logLines.join('');}
+  var pad=$('pad');
+  function inPad(e){return pad.contains(e.target);}
+  pad.addEventListener('mousedown',function(e){
+    e.preventDefault(); var b=e.button; if(b<0||b>4)return;
+    var s=st[b], now=e.timeStamp||performance.now(), warn=false;
+    if(s.last){ s.gap=now-s.last; if(s.min==null||s.gap<s.min)s.min=s.gap; if(s.gap<thr()){s.ch++;chTotal++;warn=true;} }
+    s.last=now; s.cnt++; s.down=true;
+    log('<div'+(warn?' class="w"':'')+'>↓ '+esc(t(NAMES[b]))+(s.gap!=null?'  +'+fmt(s.gap):'')+(warn?'  ⚠ '+esc(t('b_mousetest_chatter')):'')+'</div>');
+    renderAll();
+  });
+  window.addEventListener('mouseup',function(e){
+    var b=e.button; if(b<0||b>4)return;
+    if(inPad(e)&&(b===3||b===4))e.preventDefault();
+    if(st[b].down){st[b].down=false;renderBtns();}
+  });
+  ['auxclick','click'].forEach(function(ev){pad.addEventListener(ev,function(e){if(e.button===3||e.button===4||e.button===1)e.preventDefault();});});
+  pad.addEventListener('contextmenu',function(e){e.preventDefault();});
+  pad.addEventListener('dblclick',function(e){e.preventDefault();dblCount++;log('<div>⇊ '+esc(t('b_mousetest_dbl'))+' ('+esc(t(NAMES[e.button]||NAMES[0]))+')</div>');renderAll();});
+  pad.addEventListener('wheel',function(e){
+    e.preventDefault();
+    if(e.deltaY<0)wheel.up++; else if(e.deltaY>0)wheel.down++;
+    if(e.deltaX!==0&&Math.abs(e.deltaX)>=Math.abs(e.deltaY))wheel.side++;
+    wheel.delta=(Math.round(e.deltaY*100)/100)+(e.deltaMode===1?' line':e.deltaMode===2?' page':'');
+    renderAll();
+  },{passive:false});
+  // 폴링레이트: 최근 1초 동안 받은 이동 보고(합쳐진 이벤트 포함) 수
+  pad.addEventListener('pointermove',function(e){
+    if(e.pointerType&&e.pointerType!=='mouse')return;
+    var list=(typeof e.getCoalescedEvents==='function')?e.getCoalescedEvents():null;
+    if(!list||!list.length)list=[e];
+    for(var i=0;i<list.length;i++)moveTimes.push(list[i].timeStamp||e.timeStamp);
+  });
+  pad.addEventListener('mouseenter',function(){pad.classList.add('active');});
+  pad.addEventListener('mouseleave',function(){pad.classList.remove('active');});
+  setInterval(function(){
+    var now=performance.now(), cut=now-1000;
+    while(moveTimes.length&&moveTimes[0]<cut)moveTimes.shift();
+    var n=moveTimes.length;
+    $('rNow').textContent=n?n+'Hz':'-';
+    if(n>rMax){rMax=n;$('rMax').textContent=rMax+'Hz';}
+  },250);
+  window.addEventListener('blur',function(){st.forEach(function(s){s.down=false;});renderBtns();});
+  $('thr').addEventListener('input',function(){$('thrV').textContent=thr()+'ms';});
+  $('reset').addEventListener('click',resetAll);
+  window.onI18n=renderAll;
+  resetAll();
+})();
+</script>
+</body>
+</html>

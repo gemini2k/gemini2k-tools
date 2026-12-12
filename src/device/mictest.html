@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>마이크 테스트 (입력 레벨·파형·녹음 확인) — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="마이크가 소리를 받는지 입력 레벨(dBFS)과 파형으로 확인하고, 5초 녹음 후 바로 들어 봅니다. 장치 선택, 에코 제거·잡음 억제 설정 확인. 녹음은 서버로 보내지 않고 브라우저에서만 처리됩니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/mictest.html"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="마이크 테스트 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="입력 레벨·파형·5초 녹음으로 마이크 점검. 업로드 없이 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/mictest.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
+<style>
+  .acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.8rem;}
+  .fld{margin-bottom:.8rem;}.fld label{font-weight:700;font-size:.85rem;color:var(--muted);display:block;margin-bottom:.35rem;}
+  .fld select{width:100%;padding:.55rem .7rem;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.95rem;}
+  .msg{font-size:.86rem;line-height:1.55;padding:.55rem .75rem;border-radius:8px;margin-bottom:.8rem;border:1px solid var(--border);display:none;}
+  .msg.err{display:block;border-color:var(--t-red);color:var(--t-red);}
+  .msg.ok{display:block;color:var(--text);}
+  .meter{position:relative;height:26px;border-radius:8px;background:var(--input-bg);border:1px solid var(--border);overflow:hidden;}
+  .meter .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(to right,#16a34a 0%,#16a34a 70%,#eab308 85%,#dc2626 100%);background-size:var(--mw,100%) 100%;}
+  .meter .pk{position:absolute;top:0;bottom:0;width:3px;background:var(--text);left:0;display:none;}
+  .scale{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin:.2rem 0 .6rem;font-family:var(--mono);}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;}
+  .sbox{background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.45rem;text-align:center;}
+  .sbox .l{font-size:.7rem;color:var(--muted);font-weight:700;}.sbox .v{font-size:1.15rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .sbox.clip .v{color:var(--t-red);}
+  canvas#wave{display:block;width:100%;height:110px;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);margin:.8rem 0;}
+  .opts{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.86rem;margin:.5rem 0;}
+  .opts label{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;}
+  .opts label.dis{opacity:.5;cursor:default;}
+  .warn{font-size:.8rem;color:var(--t-amber);line-height:1.5;margin:.2rem 0 .6rem;}
+  h3.mini{font-size:.9rem;margin:1rem 0 .4rem;}
+  audio{width:100%;margin-top:.5rem;}
+  table.kv{width:100%;border-collapse:collapse;font-size:.85rem;}
+  table.kv th,table.kv td{border-bottom:1px dashed var(--border);padding:.3rem .2rem;text-align:left;}
+  table.kv th{color:var(--muted);font-weight:600;width:46%;}
+  table.kv td{font-family:var(--mono);overflow-wrap:anywhere;}
+  .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"마이크 테스트","description":"마이크 입력 레벨과 파형을 보고 5초 녹음으로 소리를 확인합니다. 브라우저에서만 처리됩니다.","url":"https://gemini2k.co.kr/mictest.html","applicationCategory":"MultimediaApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"빛의여행(gemini2k) 도구","url":"https://gemini2k.co.kr/"}}</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:640px;">
+  <h1 data-i18n="b_mictest_h1">마이크 테스트</h1>
+  <p class="sub" data-i18n="b_mictest_sub">마이크가 소리를 제대로 받는지 입력 레벨과 파형으로 확인하고, 5초 동안 녹음해 바로 들어 봅니다.</p>
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_mictest_howto_title">사용 방법</b><ol><li data-i18n="b_mictest_howto1">[마이크 시작]을 누르고 브라우저의 마이크 권한 요청을 허용합니다</li><li data-i18n="b_mictest_howto2">말을 하면서 레벨 막대와 파형이 움직이는지 봅니다</li><li data-i18n="b_mictest_howto3">마이크가 여러 개면 목록에서 바꿔 봅니다</li><li data-i18n="b_mictest_howto4">[5초 녹음]으로 녹음한 뒤 재생해 음질을 확인합니다</li></ol></div></div>
+  <div class="card">
+    <div class="msg" id="msg" role="status"></div>
+    <div class="acts">
+      <button class="btn" id="start" type="button" data-i18n="b_mictest_start">마이크 시작</button>
+      <button class="btn btn-ghost" id="stop" type="button" disabled data-i18n="b_mictest_stop">중지</button>
+    </div>
+    <div class="fld"><label for="dev" data-i18n="b_mictest_device">마이크 장치</label><select id="dev" disabled><option value="" data-i18n="b_mictest_device_none">시작하면 장치 목록이 표시됩니다</option></select></div>
+    <div class="opts" id="opts">
+      <label id="lEc"><input type="checkbox" id="oEc" checked/><span data-i18n="b_mictest_ec">에코 제거</span></label>
+      <label id="lNs"><input type="checkbox" id="oNs" checked/><span data-i18n="b_mictest_ns">잡음 억제</span></label>
+      <label id="lAgc"><input type="checkbox" id="oAgc" checked/><span data-i18n="b_mictest_agc">자동 음량 조절</span></label>
+    </div>
+    <div class="meter" id="meter"><div class="fill" id="fill"></div><div class="pk" id="pk"></div></div>
+    <div class="scale"><span>-60</span><span>-48</span><span>-36</span><span>-24</span><span>-12</span><span>0 dBFS</span></div>
+    <div class="nums">
+      <div class="sbox"><div class="l" data-i18n="b_mictest_rms">평균 레벨(RMS)</div><div class="v" id="vRms">-</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_mictest_peak">최대(피크 유지)</div><div class="v" id="vPk">-</div></div>
+      <div class="sbox" id="clipBox"><div class="l" data-i18n="b_mictest_clip">클리핑</div><div class="v" id="vClip">-</div></div>
+    </div>
+    <canvas id="wave" aria-label="파형"></canvas>
+    <div class="opts"><label><input type="checkbox" id="loop"/><span data-i18n="b_mictest_loop">내 목소리 듣기(실시간)</span></label></div>
+    <div class="warn" data-i18n="b_mictest_loop_warn">스피커로 들으면 소리가 다시 마이크로 들어가 ‘삐’ 하는 하울링이 생길 수 있습니다. 이어폰이나 헤드폰을 끼고 켜세요.</div>
+    <div class="acts"><button class="btn btn-ghost" id="rec" type="button" disabled data-i18n="b_mictest_rec">5초 녹음</button><span id="recMsg" style="font-size:.86rem;color:var(--muted)"></span></div>
+    <audio id="player" controls style="display:none"></audio>
+    <h3 class="mini" data-i18n="b_mictest_settings">마이크 실제 설정값</h3>
+    <table class="kv" id="setTbl"></table>
+    <div class="note" data-i18n="b_mictest_note">소리와 녹음은 이 브라우저 안에서만 처리되며 서버로 전송되거나 저장되지 않습니다. 녹음 파일은 페이지를 닫으면 사라집니다. 레벨은 에코 제거·잡음 억제·자동 음량 조절이 적용된 뒤의 값입니다.</div>
+  </div>
+  <section class="toolhelp">
+    <h2>마이크 테스트 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>컴퓨터나 휴대폰에 연결된 마이크가 소리를 받는지 바로 확인하는 도구입니다. 들어오는 소리의 크기를 dBFS(디지털 최대값 대비 데시벨) 단위의 레벨 막대와 숫자로, 시간에 따른 변화를 파형으로 보여 줍니다. 5초 녹음 후 재생, 내 목소리를 실시간으로 듣는 기능이 있고, 브라우저가 실제로 적용한 샘플레이트·채널 수·에코 제거·잡음 억제·자동 음량 조절 설정도 표시합니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>화상회의나 온라인 강의 전에 마이크가 제대로 잡히는지 확인할 때</li>
+      <li>상대방이 내 목소리가 작다거나 지직거린다고 할 때 원인을 찾을 때</li>
+      <li>노트북 내장 마이크와 헤드셋 마이크 중 어느 쪽 음질이 나은지 비교할 때</li>
+      <li>새로 산 USB 마이크가 운영체제와 브라우저에서 인식되는지 볼 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>[마이크 시작]을 누르고 주소창 근처에 뜨는 권한 요청에서 ‘허용’을 고릅니다.</li>
+      <li>평소 말하는 크기로 말하면서 레벨 막대와 파형이 함께 움직이는지 봅니다.</li>
+      <li>마이크가 여러 개면 ‘마이크 장치’에서 바꿉니다. 바꾸면 곧바로 새 장치로 다시 연결됩니다.</li>
+      <li>[5초 녹음]을 누르고 말한 뒤 아래 재생기로 들어 봅니다. 에코 제거 등의 설정을 끄고 켜며 차이를 비교할 수 있습니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>dBFS는 디지털로 담을 수 있는 최대 크기를 0으로 둔 값이라 항상 0 이하입니다. 평균 레벨(RMS)이 신호 최대값의 10분의 1이면 -20 dBFS, 순간 최대값(피크)이 절반이면 약 -6 dBFS로 표시됩니다. 대화할 때 평균 -30~-15 dBFS, 피크 -12~-3 dBFS 정도면 무난한 크기입니다. 평균이 -50 dBFS 아래에 머무르면 너무 작게 들어오는 것이니 운영체제의 마이크 입력 음량을 올리거나 마이크를 입에 가까이 두세요. ‘클리핑’에 ‘감지’가 뜨면 소리가 최대치를 넘어 찌그러진 것이므로 입력 음량을 낮춥니다. 말을 하지 않는데도 레벨이 -40 dBFS 위에 머무르면 주변 소음이나 기기 잡음이 큰 편입니다.</p>
+    <h3>주의할 점</h3>
+    <p>마이크 사용은 https로 접속한 페이지에서만 가능합니다. 레벨은 브라우저가 에코 제거·잡음 억제·자동 음량 조절을 적용한 뒤의 값이어서, 자동 음량 조절이 켜져 있으면 작은 소리도 크게 올라와 보일 수 있습니다. 실제 회의 프로그램은 자체 처리 방식을 쓰므로 결과가 똑같지 않을 수 있습니다. 브라우저와 기기에 따라 일부 설정은 바꿀 수 없거나 바꿔도 적용되지 않으며, 그때는 ‘실제 설정값’ 표에 브라우저가 적용한 값이 그대로 표시됩니다. 실시간 듣기는 수십~수백 ms 지연이 있을 수 있습니다. 다른 탭으로 옮겨도 마이크는 계속 켜져 있으니, 다 쓰면 [중지]를 누르세요. 페이지를 닫으면 자동으로 꺼집니다.</p>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>권한 요청에서 ‘차단’을 눌렀어요. 다시 허용하려면?</dt>
+      <dd>크롬·엣지에서는 주소창 왼쪽의 사이트 정보 아이콘(자물쇠 또는 조절 아이콘)을 누르고 ‘사이트 설정’ 또는 권한 항목에서 마이크를 ‘허용’으로 바꾼 뒤 페이지를 새로 고칩니다. Windows의 ‘설정 → 개인 정보 및 보안 → 마이크’, macOS의 ‘시스템 설정 → 개인정보 보호 및 보안 → 마이크’에서 브라우저 접근이 꺼져 있어도 같은 오류가 납니다.</dd>
+      <dt>“다른 프로그램이 사용 중”이라는 오류가 나요.</dt>
+      <dd>브라우저가 장치를 열지 못했다는 뜻(NotReadableError)입니다. 다른 프로그램이 마이크를 독점하고 있거나 드라이버에 문제가 있는 경우가 많습니다. 회의 프로그램·녹음 프로그램을 닫고, USB 마이크라면 다시 꽂은 뒤 시도해 보세요.</dd>
+      <dt>장치 목록에 이름이 안 나와요.</dt>
+      <dd>브라우저는 마이크 권한을 허용하기 전에는 장치 이름을 알려 주지 않습니다. [마이크 시작]으로 권한을 허용하면 이름이 표시됩니다.</dd>
+    </dl>
+  </section>
+</div>
+<script src="tool-shell.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var stream=null, ctx=null, src=null, analyser=null, loopGain=null, raf=0, buf=null, rec=null, recTimer=null, recUrl=null, holdDb=-Infinity, holdT=0, clipT=0, msgKey=null, msgExtra='';
+  var md=navigator.mediaDevices;
+  var sup=(md&&md.getSupportedConstraints)?md.getSupportedConstraints():{};
+  [['echoCancellation','oEc','lEc'],['noiseSuppression','oNs','lNs'],['autoGainControl','oAgc','lAgc']].forEach(function(a){ if(md&&!sup[a[0]]){$(a[1]).disabled=true;$(a[2]).classList.add('dis');} });
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function setMsg(key,cls,extra){msgKey=key;msgExtra=extra||'';var m=$('msg');if(!key){m.className='msg';m.textContent='';return;}m.className='msg '+cls;m.textContent=t(key)+(msgExtra?' ('+msgExtra+')':'');m._cls=cls;}
+  function errKey(e){
+    var n=e&&e.name;
+    if(n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError')return 'b_mictest_err_denied';
+    if(n==='NotFoundError'||n==='DevicesNotFoundError')return 'b_mictest_err_notfound';
+    if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')return 'b_mictest_err_busy';
+    if(n==='OverconstrainedError')return 'b_mictest_err_constraint';
+    return 'b_mictest_err_other';
+  }
+  function constraints(devId){
+    var a={};
+    if(devId)a.deviceId={exact:devId};
+    if(sup.echoCancellation)a.echoCancellation=$('oEc').checked;
+    if(sup.noiseSuppression)a.noiseSuppression=$('oNs').checked;
+    if(sup.autoGainControl)a.autoGainControl=$('oAgc').checked;
+    return {audio:a,video:false};
+  }
+  function db(v){return v>0?20*Math.log10(v):-Infinity;}
+  function fmtDb(d){return isFinite(d)?d.toFixed(1)+' dB':'-∞ dB';}
+  function pct(d){return Math.max(0,Math.min(100,(d+60)/60*100));}
+  var bgCol='#fff', acCol='#1D4ED8';
+  function sizeCanvas(){var c=$('wave'),r=window.devicePixelRatio||1;c.width=Math.max(100,Math.round(c.clientWidth*r));c.height=Math.round(110*r);
+    bgCol=getComputedStyle(c).backgroundColor||'#fff'; acCol=(getComputedStyle(document.documentElement).getPropertyValue('--accent')||'').trim()||'#1D4ED8';
+    var g=c.getContext('2d');g.fillStyle=bgCol;g.fillRect(0,0,c.width,c.height);}
+  function loop(){
+    raf=requestAnimationFrame(loop);
+    if(!analyser)return;
+    analyser.getFloatTimeDomainData(buf);
+    var sum=0,pk=0,mn=1,mx=-1;
+    for(var i=0;i<buf.length;i++){var v=buf[i];sum+=v*v;var a=v<0?-v:v;if(a>pk)pk=a;if(v<mn)mn=v;if(v>mx)mx=v;}
+    var rms=Math.sqrt(sum/buf.length), rDb=db(rms), pDb=db(pk), now=performance.now();
+    if(pDb>holdDb||now-holdT>1500){ if(pDb>holdDb){holdDb=pDb;holdT=now;} else {holdDb=Math.max(pDb,holdDb-0.6);} }
+    if(pk>=0.99)clipT=now;
+    var w=pct(rDb); $('fill').style.width=w+'%'; $('fill').style.setProperty('--mw',(w>0?100/w*100:100)+'%');
+    var pkEl=$('pk'); pkEl.style.display=isFinite(holdDb)?'block':'none'; pkEl.style.left='calc('+pct(holdDb)+'% - 2px)';
+    $('vRms').textContent=fmtDb(rDb); $('vPk').textContent=fmtDb(holdDb);
+    var clipping=now-clipT<1000; $('clipBox').classList.toggle('clip',clipping); $('vClip').textContent=clipping?t('b_mictest_clip_yes'):t('b_mictest_clip_no');
+    // 스크롤 파형
+    var c=$('wave'), g=c.getContext('2d'), step=Math.max(1,Math.round(2*(window.devicePixelRatio||1))), H=c.height, mid=H/2;
+    g.drawImage(c,-step,0);
+    g.fillStyle=bgCol; g.fillRect(c.width-step,0,step,H);
+    g.fillStyle=clipping?'#dc2626':acCol;
+    var y1=mid-mx*mid, y2=mid-mn*mid; g.fillRect(c.width-step,Math.min(y1,y2),step,Math.max(1,Math.abs(y2-y1)));
+  }
+  function renderSettings(){
+    var tb=$('setTbl');
+    if(!stream){tb.innerHTML='<tr><td style="font-family:inherit;color:var(--muted)">'+esc(t('b_mictest_not_started'))+'</td></tr>';return;}
+    var tr=stream.getAudioTracks()[0], s=tr&&tr.getSettings?tr.getSettings():{};
+    function v(x){return x===undefined?t('b_mictest_na'):(x===true?'on':x===false?'off':String(x));}
+    var rows=[[t('b_mictest_s_label'),tr?tr.label||'-':'-'],['sampleRate',s.sampleRate?s.sampleRate+' Hz':v(undefined)],['AudioContext sampleRate',ctx?ctx.sampleRate+' Hz':'-'],['channelCount',v(s.channelCount)],['sampleSize',s.sampleSize?s.sampleSize+' bit':v(undefined)],['latency',s.latency!=null?Math.round(s.latency*1000)+' ms':v(undefined)],['echoCancellation',v(s.echoCancellation)],['noiseSuppression',v(s.noiseSuppression)],['autoGainControl',v(s.autoGainControl)]];
+    tb.innerHTML=rows.map(function(r){return '<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>';}).join('');
+  }
+  function fillDevices(){
+    if(!md||!md.enumerateDevices)return;
+    md.enumerateDevices().then(function(list){
+      var sel=$('dev'), cur=stream&&stream.getAudioTracks()[0]?(stream.getAudioTracks()[0].getSettings().deviceId||''):sel.value;
+      var mics=list.filter(function(d){return d.kind==='audioinput';});
+      if(!mics.length)return;
+      sel.innerHTML=mics.map(function(d,i){return '<option value="'+esc(d.deviceId)+'">'+esc(d.label||(t('b_mictest_mic')+' '+(i+1)))+'</option>';}).join('');
+      if(cur)sel.value=cur; sel.disabled=false;
+    }).catch(function(){});
+  }
+  function stopAll(){
+    cancelAnimationFrame(raf); raf=0;
+    if(rec&&rec.state!=='inactive'){try{rec.stop();}catch(e){}} clearInterval(recTimer);
+    if(stream){stream.getTracks().forEach(function(tr){tr.stop();});stream=null;}
+    if(ctx){try{ctx.close();}catch(e){} ctx=null;} analyser=null; src=null; loopGain=null;
+    $('start').disabled=false; $('stop').disabled=true; $('rec').disabled=true; $('recMsg').textContent='';
+    $('fill').style.width='0'; $('pk').style.display='none'; $('vRms').textContent='-'; $('vPk').textContent='-'; $('vClip').textContent='-'; $('clipBox').classList.remove('clip');
+    renderSettings();
+  }
+  function start(devId){
+    if(!window.isSecureContext||!md||!md.getUserMedia){setMsg('b_mictest_err_insecure','err');return;}
+    var keepLoop=$('loop').checked;
+    stopAll(); setMsg('b_mictest_asking','ok'); $('start').disabled=true;
+    // 사용자 클릭 안에서 AudioContext를 만들어야 자동재생 정책에 막히지 않는다
+    var AC=window.AudioContext||window.webkitAudioContext; ctx=new AC();
+    md.getUserMedia(constraints(devId)).then(function(s){
+      stream=s;
+      if(ctx.state==='suspended')ctx.resume().catch(function(){});
+      src=ctx.createMediaStreamSource(s); analyser=ctx.createAnalyser(); analyser.fftSize=2048; buf=new Float32Array(analyser.fftSize);
+      src.connect(analyser);
+      loopGain=ctx.createGain(); loopGain.gain.value=keepLoop?1:0; src.connect(loopGain); loopGain.connect(ctx.destination);
+      holdDb=-Infinity; clipT=0; sizeCanvas();
+      $('stop').disabled=false; $('rec').disabled=!window.MediaRecorder;
+      setMsg('b_mictest_running','ok');
+      s.getAudioTracks()[0].addEventListener('ended',function(){setMsg('b_mictest_ended','err');stopAll();});
+      renderSettings(); fillDevices(); loop();
+    }).catch(function(e){ if(ctx){try{ctx.close();}catch(x){} ctx=null;} $('start').disabled=false; setMsg(errKey(e),'err',e&&e.name); });
+  }
+  function pickMime(){var c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];for(var i=0;i<c.length;i++){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(c[i]))return c[i];}return '';}
+  $('rec').addEventListener('click',function(){
+    if(!stream||!window.MediaRecorder)return;
+    var mime=pickMime(), chunks=[];
+    try{rec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){setMsg('b_mictest_err_rec','err');return;}
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+    rec.onstop=function(){
+      clearInterval(recTimer); $('rec').disabled=!stream; $('recMsg').textContent=chunks.length?t('b_mictest_rec_done'):'';
+      if(!chunks.length)return;
+      if(recUrl)URL.revokeObjectURL(recUrl);
+      recUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||mime||'audio/webm'}));
+      var p=$('player'); p.src=recUrl; p.style.display='block';
+    };
+    rec.start(); $('rec').disabled=true;
+    var left=5; $('recMsg').textContent=t('b_mictest_rec_ing').replace('{n}',left);
+    recTimer=setInterval(function(){left--; if(left<=0){clearInterval(recTimer); if(rec.state!=='inactive')rec.stop();} else $('recMsg').textContent=t('b_mictest_rec_ing').replace('{n}',left);},1000);
+  });
+  $('start').addEventListener('click',function(){start($('dev').value||'');});
+  $('stop').addEventListener('click',function(){stopAll();setMsg('b_mictest_stopped','ok');});
+  $('dev').addEventListener('change',function(){if(stream)start(this.value);});
+  ['oEc','oNs','oAgc'].forEach(function(id){$(id).addEventListener('change',function(){if(stream)start($('dev').value||'');});});
+  $('loop').addEventListener('change',function(){if(loopGain)loopGain.gain.value=this.checked?1:0;});
+  if(md&&md.addEventListener)md.addEventListener('devicechange',function(){if(stream)fillDevices();});
+  window.addEventListener('pagehide',stopAll);
+  window.addEventListener('resize',function(){if(stream)sizeCanvas();});
+  window.onI18n=function(){renderSettings(); if(msgKey)setMsg(msgKey,$('msg')._cls,msgExtra);};
+  if(!window.isSecureContext||!md||!md.getUserMedia)setMsg('b_mictest_err_insecure','err');
+  sizeCanvas(); renderSettings();
+})();
+</script>
+</body>
+</html>

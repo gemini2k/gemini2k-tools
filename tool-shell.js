@@ -30,7 +30,7 @@
 
   // 카테고리 푸터 내비 — 전 페이지에서 카테고리 랜딩페이지로 연결(내부링크·크롤성). 레지스트리 카테고리와 동기.
   var CATNAV = [['text','텍스트'],['calc','계산기'],['convert','변환기'],['gen','생성기'],['image','이미지'],
-    ['pdf','PDF'],['doc','문서'],['dev','개발자'],['data','데이터'],['viz','시각화'],['time','시간'],
+    ['pdf','PDF'],['doc','문서'],['dev','개발자'],['data','데이터'],['viz','시각화'],['time','시간'],['device','기기·미디어'],
     ['pii','개인정보'],['security','보안·진단'],['audit','감리·검증'],['gis','GIS'],['health','건강'],
     ['game','게임'],['fortune','심리·운세']];
   var CATNAV_HTML = '<nav class="footcats" aria-label="categories">'

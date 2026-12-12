@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>웹캠(카메라) 테스트 (해상도·FPS·스냅샷) — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="웹캠이 켜지는지 화면으로 확인하고 실제 해상도, 초당 프레임(FPS), 지원 최대 해상도를 봅니다. 좌우 반전, 전체 화면, PNG 스냅샷 저장. 영상은 서버로 보내지 않고 브라우저에서만 처리됩니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/camtest.html"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="웹캠(카메라) 테스트 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="웹캠 화면·실제 해상도·FPS 확인, 스냅샷 저장. 업로드 없이 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/camtest.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
+<style>
+  .acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.8rem;}
+  .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem;}
+  .fld{margin-bottom:.8rem;min-width:0;}.fld label{font-weight:700;font-size:.85rem;color:var(--muted);display:block;margin-bottom:.35rem;}
+  .fld select{width:100%;padding:.55rem .7rem;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.95rem;}
+  .msg{font-size:.86rem;line-height:1.55;padding:.55rem .75rem;border-radius:8px;margin-bottom:.8rem;border:1px solid var(--border);display:none;}
+  .msg.err{display:block;border-color:var(--t-red);color:var(--t-red);}
+  .msg.ok{display:block;color:var(--text);}
+  .vwrap{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;}
+  .vwrap video{width:100%;height:100%;object-fit:contain;display:block;}
+  .vwrap video.mirror{transform:scaleX(-1);}
+  .vwrap .ph{position:absolute;color:#cbd5e1;font-size:.9rem;text-align:center;padding:1rem;}
+  .vwrap .fps{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font:600 12px var(--mono);padding:.2rem .45rem;border-radius:6px;display:none;}
+  .vwrap:fullscreen{border-radius:0;aspect-ratio:auto;}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.8rem 0;}
+  .sbox{background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.45rem;text-align:center;}
+  .sbox .l{font-size:.7rem;color:var(--muted);font-weight:700;}.sbox .v{font-size:1.1rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .opts{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.86rem;margin:.6rem 0;align-items:center;}
+  .opts label{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;}
+  h3.mini{font-size:.9rem;margin:1rem 0 .4rem;}
+  table.kv{width:100%;border-collapse:collapse;font-size:.85rem;}
+  table.kv th,table.kv td{border-bottom:1px dashed var(--border);padding:.3rem .2rem;text-align:left;}
+  table.kv th{color:var(--muted);font-weight:600;width:46%;}
+  table.kv td{font-family:var(--mono);overflow-wrap:anywhere;}
+  .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+@media(max-width:520px){.row{grid-template-columns:1fr 1fr;}.row .fld:first-child{grid-column:1/-1;}}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"웹캠(카메라) 테스트","description":"웹캠 화면과 실제 해상도, 초당 프레임을 확인하고 스냅샷을 저장합니다. 브라우저에서만 처리됩니다.","url":"https://gemini2k.co.kr/camtest.html","applicationCategory":"MultimediaApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"빛의여행(gemini2k) 도구","url":"https://gemini2k.co.kr/"}}</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:760px;">
+  <h1 data-i18n="b_camtest_h1">웹캠(카메라) 테스트</h1>
+  <p class="sub" data-i18n="b_camtest_sub">웹캠이 켜지는지 화면으로 확인하고, 실제로 적용된 해상도와 초당 프레임 수(FPS)를 봅니다. 스냅샷을 PNG로 저장할 수 있습니다.</p>
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_camtest_howto_title">사용 방법</b><ol><li data-i18n="b_camtest_howto1">[카메라 시작]을 누르고 카메라 권한 요청을 허용합니다</li><li data-i18n="b_camtest_howto2">카메라가 여러 대면 목록에서 고르고, 원하는 해상도를 선택합니다</li><li data-i18n="b_camtest_howto3">아래 표에서 실제 해상도와 FPS를 확인합니다</li><li data-i18n="b_camtest_howto4">[스냅샷 저장]으로 현재 화면을 PNG 파일로 내려받습니다</li></ol></div></div>
+  <div class="card">
+    <div class="msg" id="msg" role="status"></div>
+    <div class="acts">
+      <button class="btn" id="start" type="button" data-i18n="b_camtest_start">카메라 시작</button>
+      <button class="btn btn-ghost" id="stop" type="button" disabled data-i18n="b_camtest_stop">중지</button>
+      <button class="btn btn-ghost" id="snap" type="button" disabled data-i18n="b_camtest_snap">스냅샷 저장</button>
+      <button class="btn btn-ghost" id="fs" type="button" disabled data-i18n="b_camtest_fs">전체 화면</button>
+    </div>
+    <div class="row">
+      <div class="fld"><label for="dev" data-i18n="b_camtest_device">카메라 장치</label><select id="dev" disabled><option value="" data-i18n="b_camtest_device_none">시작하면 장치 목록이 표시됩니다</option></select></div>
+      <div class="fld"><label for="res" data-i18n="b_camtest_res">요청 해상도</label><select id="res"><option value="" data-i18n="b_camtest_res_auto">기본값</option><option value="640x480">480p</option><option value="1280x720">720p</option><option value="1920x1080">1080p</option><option value="2560x1440">1440p</option><option value="3840x2160">4K</option></select></div>
+      <div class="fld"><label for="fpsReq" data-i18n="b_camtest_fpsreq">요청 FPS</label><select id="fpsReq"><option value="" data-i18n="b_camtest_res_auto">기본값</option><option value="15">15</option><option value="30">30</option><option value="60">60</option></select></div>
+    </div>
+    <div class="vwrap" id="vwrap"><video id="vid" class="mirror" autoplay playsinline muted></video><div class="ph" id="ph" data-i18n="b_camtest_ph">카메라가 꺼져 있습니다</div><div class="fps" id="fpsTag"></div></div>
+    <div class="opts"><label><input type="checkbox" id="mirror" checked/><span data-i18n="b_camtest_mirror">좌우 반전(거울처럼 보기)</span></label></div>
+    <div class="nums">
+      <div class="sbox"><div class="l" data-i18n="b_camtest_n_res">실제 해상도</div><div class="v" id="nRes">-</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_camtest_n_fps">측정 FPS</div><div class="v" id="nFps">-</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_camtest_n_max">지원 최대</div><div class="v" id="nMax">-</div></div>
+    </div>
+    <h3 class="mini" data-i18n="b_camtest_settings">카메라 실제 설정값</h3>
+    <table class="kv" id="setTbl"></table>
+    <div class="note" data-i18n="b_camtest_note">카메라 영상은 이 브라우저 안에서만 표시되며 서버로 전송되거나 저장되지 않습니다. 스냅샷은 내 기기에 바로 내려받아집니다. 요청 해상도는 희망값이라 카메라가 지원하지 않으면 가까운 값으로 바뀝니다.</div>
+  </div>
+  <section class="toolhelp">
+    <h2>웹캠(카메라) 테스트 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>노트북 내장 카메라나 USB 웹캠이 켜지는지 화면으로 바로 확인하는 도구입니다. 브라우저가 실제로 적용한 해상도와 프레임 레이트, 카메라 방향(전면·후면)을 표시하고, 화면에 실제로 그려지는 초당 프레임 수를 따로 측정합니다. 카메라가 알려 주는 지원 최대 해상도도 함께 볼 수 있습니다. 좌우 반전, 전체 화면, PNG 스냅샷 저장 기능이 있습니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>화상회의나 비대면 시험·면접 전에 카메라가 잘 나오는지 확인할 때</li>
+      <li>새로 산 웹캠이 광고한 1080p·60fps로 실제 동작하는지 볼 때</li>
+      <li>화상회의에서 내 화면이 끊긴다는 말을 들었을 때 카메라 FPS를 점검할 때</li>
+      <li>카메라가 여러 대 연결된 컴퓨터에서 어느 장치가 어느 카메라인지 구분할 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>[카메라 시작]을 누르고 권한 요청에서 ‘허용’을 고릅니다.</li>
+      <li>‘카메라 장치’에서 장치를 바꾸거나, ‘요청 해상도’와 ‘요청 FPS’를 고르면 그 조건으로 다시 연결합니다.</li>
+      <li>‘실제 해상도’, ‘측정 FPS’, 아래 설정값 표를 확인합니다.</li>
+      <li>[스냅샷 저장]을 누르면 현재 프레임이 카메라 원래 해상도의 PNG 파일로 저장됩니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>‘요청 해상도’를 1080p로 골랐는데 실제 해상도가 1280×720으로 나오면 카메라나 드라이버가 1080p를 지원하지 않거나, USB 대역폭이 부족해 낮은 해상도가 선택된 것입니다. 설정값 표의 frameRate는 카메라와 맺은 약속값이고, 측정 FPS는 실제로 새 프레임이 들어온 횟수입니다. 설정은 30인데 측정값이 15 전후로 나오면 방이 어두워 카메라가 노출 시간을 늘린 경우가 많습니다. 조명을 밝히면 다시 30에 가까워지는지 확인해 보세요. ‘지원 최대’는 카메라가 알려 주는 최대 해상도(가로×세로)와 최대 FPS입니다.</p>
+    <h3>주의할 점</h3>
+    <p>카메라 사용은 https로 접속한 페이지에서만 가능합니다. 좌우 반전은 화면에서만 뒤집어 보여 주는 것으로, 다른 사람에게 전송되는 영상에는 영향이 없습니다. 스냅샷은 반전이 켜져 있으면 화면과 같게 뒤집어 저장합니다. 지원 최대값과 측정 FPS는 브라우저에 따라 표시되지 않을 수 있습니다(Firefox 등). 다른 탭으로 옮겨도 카메라는 계속 켜져 있으니, 다 쓰면 [중지]를 누르세요. 페이지를 닫으면 자동으로 꺼집니다. 일부 노트북은 카메라 차단 스위치나 키(F키 중 카메라 그림)로 카메라를 물리적으로 끌 수 있으니 화면이 검게만 나오면 먼저 확인하세요.</p>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>권한을 거부했어요. 다시 허용하려면?</dt>
+      <dd>크롬·엣지에서는 주소창 왼쪽의 사이트 정보 아이콘(자물쇠 또는 조절 아이콘)을 누르고 ‘사이트 설정’ 또는 권한 항목에서 카메라를 ‘허용’으로 바꾼 뒤 새로 고칩니다. Windows ‘설정 → 개인 정보 및 보안 → 카메라’, macOS ‘시스템 설정 → 개인정보 보호 및 보안 → 카메라’에서 브라우저 접근이 꺼져 있어도 권한 오류가 납니다.</dd>
+      <dt>“카메라를 열 수 없습니다(NotReadableError)”라고 나와요.</dt>
+      <dd>다른 프로그램이 카메라를 쓰고 있을 때 가장 흔하게 나는 오류입니다. Zoom·Teams 같은 회의 프로그램, 다른 브라우저 탭, 카메라 앱을 모두 닫고 다시 시도하세요. 그래도 안 되면 USB를 다시 꽂거나 컴퓨터를 다시 시작해 보세요.</dd>
+      <dt>화면이 검게만 나옵니다.</dt>
+      <dd>렌즈 덮개, 노트북의 카메라 차단 스위치를 먼저 확인하세요. 장치 목록에 가상 카메라(OBS Virtual Camera 등)가 선택되어 있으면 그 프로그램이 영상을 보내지 않을 때 검은 화면이 나옵니다.</dd>
+    </dl>
+  </section>
+</div>
+<script src="tool-shell.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var md=navigator.mediaDevices, vid=$('vid'), stream=null, msgKey=null, msgExtra='', fpsTimer=null, frames=0, lastT=0, vfcId=0, rafId=0, lastMediaTime=-1, fpsVal=null;
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function setMsg(key,cls,extra){msgKey=key;msgExtra=extra||'';var m=$('msg');if(!key){m.className='msg';m.textContent='';return;}m.className='msg '+cls;m.textContent=t(key)+(msgExtra?' ('+msgExtra+')':'');m._cls=cls;}
+  function errKey(e){
+    var n=e&&e.name;
+    if(n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError')return 'b_camtest_err_denied';
+    if(n==='NotFoundError'||n==='DevicesNotFoundError')return 'b_camtest_err_notfound';
+    if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')return 'b_camtest_err_busy';
+    if(n==='OverconstrainedError')return 'b_camtest_err_constraint';
+    return 'b_camtest_err_other';
+  }
+  function constraints(devId){
+    var v={}, r=$('res').value, f=$('fpsReq').value;
+    if(devId)v.deviceId={exact:devId};
+    if(r){var p=r.split('x');v.width={ideal:+p[0]};v.height={ideal:+p[1]};}
+    if(f)v.frameRate={ideal:+f};
+    return {video:Object.keys(v).length?v:true,audio:false};
+  }
+  function track(){return stream?stream.getVideoTracks()[0]:null;}
+  function renderInfo(){
+    var tb=$('setTbl'), tr=track();
+    if(!tr){tb.innerHTML='<tr><td style="font-family:inherit;color:var(--muted)">'+esc(t('b_camtest_not_started'))+'</td></tr>';$('nRes').textContent='-';$('nMax').textContent='-';return;}
+    var s=tr.getSettings?tr.getSettings():{}, c=(tr.getCapabilities?tr.getCapabilities():null)||{};
+    function v(x){return x===undefined||x===null||x===''?t('b_camtest_na'):String(x);}
+    var w=s.width||vid.videoWidth, h=s.height||vid.videoHeight;
+    $('nRes').textContent=w&&h?w+'×'+h:'-';
+    $('nMax').textContent=c.width&&c.height&&c.width.max?c.width.max+'×'+c.height.max+(c.frameRate&&c.frameRate.max?' · '+Math.round(c.frameRate.max)+'fps':''):t('b_camtest_na');
+    var face=s.facingMode?(s.facingMode==='user'?t('b_camtest_face_user'):s.facingMode==='environment'?t('b_camtest_face_env'):s.facingMode):undefined;
+    var rows=[[t('b_camtest_s_label'),tr.label||'-'],['width × height',w&&h?w+' × '+h:v()],['frameRate',s.frameRate?Math.round(s.frameRate*100)/100+' fps':v()],['aspectRatio',s.aspectRatio?Math.round(s.aspectRatio*1000)/1000:v()],['facingMode',v(face)],['resizeMode',v(s.resizeMode)],['video element',vid.videoWidth?vid.videoWidth+' × '+vid.videoHeight:'-']];
+    tb.innerHTML=rows.map(function(r){return '<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>';}).join('');
+  }
+  // FPS 측정: requestVideoFrameCallback(새 프레임마다 호출) 우선, 없으면 currentTime 변화로 어림
+  function startFps(){
+    frames=0; lastT=performance.now(); lastMediaTime=-1; fpsVal=null;
+    if('requestVideoFrameCallback' in HTMLVideoElement.prototype){
+      var cb=function(){frames++; if(stream)vfcId=vid.requestVideoFrameCallback(cb);}; vfcId=vid.requestVideoFrameCallback(cb);
+    } else {
+      var rf=function(){ if(!stream)return; if(vid.currentTime!==lastMediaTime){lastMediaTime=vid.currentTime;frames++;} rafId=requestAnimationFrame(rf);}; rafId=requestAnimationFrame(rf);
+    }
+    clearInterval(fpsTimer);
+    fpsTimer=setInterval(function(){var now=performance.now();fpsVal=frames*1000/(now-lastT);frames=0;lastT=now;
+      var txt=(Math.round(fpsVal*10)/10)+' fps'; $('nFps').textContent=txt; var tg=$('fpsTag'); tg.textContent=txt; tg.style.display='block'; renderInfo();},1000);
+  }
+  function stopFps(){clearInterval(fpsTimer);fpsTimer=null;if(vfcId&&vid.cancelVideoFrameCallback)vid.cancelVideoFrameCallback(vfcId);vfcId=0;cancelAnimationFrame(rafId);rafId=0;$('fpsTag').style.display='none';$('nFps').textContent='-';}
+  function fillDevices(){
+    if(!md||!md.enumerateDevices)return;
+    md.enumerateDevices().then(function(list){
+      var sel=$('dev'), tr=track(), cur=tr&&tr.getSettings?(tr.getSettings().deviceId||''):sel.value;
+      var cams=list.filter(function(d){return d.kind==='videoinput';});
+      if(!cams.length)return;
+      sel.innerHTML=cams.map(function(d,i){return '<option value="'+esc(d.deviceId)+'">'+esc(d.label||(t('b_camtest_cam')+' '+(i+1)))+'</option>';}).join('');
+      if(cur)sel.value=cur; sel.disabled=false;
+    }).catch(function(){});
+  }
+  function stopAll(){
+    stopFps();
+    if(stream){stream.getTracks().forEach(function(tr){tr.stop();});stream=null;}
+    vid.srcObject=null; $('ph').style.display='';
+    $('start').disabled=false; $('stop').disabled=true; $('snap').disabled=true; $('fs').disabled=true;
+    renderInfo();
+  }
+  function start(devId){
+    if(!window.isSecureContext||!md||!md.getUserMedia){setMsg('b_camtest_err_insecure','err');return;}
+    stopAll(); setMsg('b_camtest_asking','ok'); $('start').disabled=true;
+    md.getUserMedia(constraints(devId)).then(function(s){
+      stream=s; vid.srcObject=s; $('ph').style.display='none';
+      var p=vid.play(); if(p&&p.catch)p.catch(function(){});
+      $('stop').disabled=false; $('snap').disabled=false; $('fs').disabled=!($('vwrap').requestFullscreen||$('vwrap').webkitRequestFullscreen);
+      setMsg('b_camtest_running','ok');
+      s.getVideoTracks()[0].addEventListener('ended',function(){setMsg('b_camtest_ended','err');stopAll();});
+      vid.onloadedmetadata=renderInfo; vid.onresize=renderInfo;
+      renderInfo(); fillDevices(); startFps();
+    }).catch(function(e){ $('start').disabled=false; setMsg(errKey(e),'err',e&&e.name); });
+  }
+  function pad2(n){return (n<10?'0':'')+n;}
+  $('snap').addEventListener('click',function(){
+    if(!stream||!vid.videoWidth)return;
+    var c=document.createElement('canvas'); c.width=vid.videoWidth; c.height=vid.videoHeight;
+    var g=c.getContext('2d'); if($('mirror').checked){g.translate(c.width,0);g.scale(-1,1);} g.drawImage(vid,0,0,c.width,c.height);
+    var d=new Date(), fn='webcam-'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes())+pad2(d.getSeconds())+'.png';
+    c.toBlob(function(b){ if(!b)return; var u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},4000); },'image/png');
+  });
+  $('fs').addEventListener('click',function(){var w=$('vwrap');(w.requestFullscreen||w.webkitRequestFullscreen).call(w);});
+  $('mirror').addEventListener('change',function(){vid.classList.toggle('mirror',this.checked);});
+  $('start').addEventListener('click',function(){start($('dev').value||'');});
+  $('stop').addEventListener('click',function(){stopAll();setMsg('b_camtest_stopped','ok');});
+  ['dev','res','fpsReq'].forEach(function(id){$(id).addEventListener('change',function(){if(stream)start($('dev').value||'');});});
+  if(md&&md.addEventListener)md.addEventListener('devicechange',function(){if(stream)fillDevices();});
+  window.addEventListener('pagehide',stopAll);
+  window.onI18n=function(){renderInfo(); if(msgKey)setMsg(msgKey,$('msg')._cls,msgExtra);};
+  if(!window.isSecureContext||!md||!md.getUserMedia)setMsg('b_camtest_err_insecure','err');
+  renderInfo();
+})();
+</script>
+</body>
+</html>

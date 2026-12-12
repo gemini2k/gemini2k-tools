@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>키보드 테스트 (키 입력·동시입력 확인) — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="키를 누르면 화면의 한국어 키보드 배열에서 해당 키가 켜집니다. 안 눌리는 키, 동시 입력(롤오버) 개수, key·code·keyCode 값을 확인합니다. 설치 없이 브라우저에서만 동작합니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/keytest.html"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="키보드 테스트 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="안 눌리는 키·동시 입력 개수·키 코드 확인. 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/keytest.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
+<style>
+  .kbwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:.3rem;}
+  .kb{position:relative;min-width:640px;width:100%;user-select:none;-webkit-user-select:none;}
+  .key{position:absolute;box-sizing:border-box;padding:1px;}
+  .key span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text);font-size:.72rem;line-height:1.1;text-align:center;font-weight:600;overflow:hidden;transition:background .08s;}
+  .key small{font-size:.62rem;color:var(--muted);font-weight:500;}
+  .key.done span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+  .key.down span{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff;}
+  .key.down small{color:#fff;}
+  .bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.8rem;}
+  .bar label{font-size:.85rem;display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.9rem 0;}
+  .sbox{background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.5rem;text-align:center;}
+  .sbox .l{font-size:.72rem;color:var(--muted);font-weight:700;}.sbox .v{font-size:1.35rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+  table.kv{width:100%;border-collapse:collapse;font-size:.85rem;}
+  table.kv th,table.kv td{border-bottom:1px dashed var(--border);padding:.3rem .2rem;text-align:left;}
+  table.kv th{color:var(--muted);font-weight:600;width:42%;}
+  table.kv td{font-family:var(--mono);overflow-wrap:anywhere;}
+  .log{font-family:var(--mono);font-size:.78rem;line-height:1.55;max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:var(--input-bg);}
+  .log .up{color:var(--muted);}
+  .other{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.5rem;min-height:1.4rem;}
+  .other code{font-size:.75rem;border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:.1rem .4rem;}
+  h3.mini{font-size:.9rem;margin:.2rem 0 .4rem;}
+  .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+@media(max-width:640px){.two{grid-template-columns:1fr;}.stats{grid-template-columns:1fr 1fr 1fr;}.sbox .v{font-size:1.1rem;}}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"키보드 테스트","description":"화면의 한국어 키보드 배열로 안 눌리는 키, 동시 입력 개수, 키 코드 값을 확인합니다.","url":"https://gemini2k.co.kr/keytest.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"빛의여행(gemini2k) 도구","url":"https://gemini2k.co.kr/"}}</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:1000px;">
+  <h1 data-i18n="b_keytest_h1">키보드 테스트</h1>
+  <p class="sub" data-i18n="b_keytest_sub">키를 누르면 아래 키보드 그림에서 해당 키가 켜집니다. 한 번이라도 눌린 키는 색이 남아 있어 안 눌리는 키를 쉽게 찾을 수 있습니다.</p>
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_keytest_howto_title">사용 방법</b><ol><li data-i18n="b_keytest_howto1">이 페이지를 클릭한 뒤 키보드의 키를 하나씩 눌러 봅니다</li><li data-i18n="b_keytest_howto2">색이 남지 않은 키가 입력되지 않은 키입니다</li><li data-i18n="b_keytest_howto3">여러 키를 한꺼번에 눌러 동시 입력 개수를 확인합니다</li><li data-i18n="b_keytest_howto4">[초기화]로 처음부터 다시 시작합니다</li></ol></div></div>
+  <div class="card">
+    <div class="bar">
+      <label><input type="checkbox" id="optNum" checked/><span data-i18n="b_keytest_opt_numpad">숫자 키패드 표시</span></label>
+      <label><input type="checkbox" id="optBlock" checked/><span data-i18n="b_keytest_opt_block">브라우저 기본 동작 막기(Tab·스페이스·방향키 등)</span></label>
+      <button class="btn btn-ghost" id="reset" type="button" data-i18n="b_keytest_reset">초기화</button>
+    </div>
+    <div class="kbwrap"><div class="kb" id="kb" aria-label="키보드 배열"></div></div>
+    <div class="stats">
+      <div class="sbox"><div class="l" data-i18n="b_keytest_stat_tested">확인한 키</div><div class="v" id="sTested">0 / 0</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_keytest_stat_held">지금 누른 키</div><div class="v" id="sHeld">0</div></div>
+      <div class="sbox"><div class="l" data-i18n="b_keytest_stat_max">최대 동시 입력</div><div class="v" id="sMax">0</div></div>
+    </div>
+    <div class="two">
+      <div>
+        <h3 class="mini" data-i18n="b_keytest_last_title">마지막 입력</h3>
+        <table class="kv" id="lastTbl"></table>
+      </div>
+      <div>
+        <h3 class="mini" data-i18n="b_keytest_log_title">입력 기록 (최근 30개)</h3>
+        <div class="log" id="log"></div>
+        <h3 class="mini" style="margin-top:.8rem" data-i18n="b_keytest_other_title">그림에 없는 키</h3>
+        <div class="other" id="other"></div>
+      </div>
+    </div>
+    <div class="note" data-i18n="b_keytest_note">Windows 키, F11, Ctrl+W·Alt+Tab 같은 운영체제·브라우저 단축키와 Fn 키는 웹페이지가 받을 수 없어 표시되지 않을 수 있습니다. 한/영·한자 키가 오른쪽 Alt·Ctrl로 인식되는 키보드도 있습니다. 입력한 키는 어디에도 전송·저장되지 않고 브라우저에서만 처리됩니다.</div>
+  </div>
+  <section class="toolhelp">
+    <h2>키보드 테스트 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>키보드의 각 키가 제대로 입력되는지 화면에서 바로 확인하는 도구입니다. 한국어 표준 배열(한/영·한자 키 포함)과 기능키, 방향키, 숫자 키패드를 그림으로 보여 주고, 키를 누르는 동안은 진하게, 한 번이라도 눌린 뒤에는 옅은 색으로 표시를 남깁니다. 브라우저가 알려 주는 key, code, keyCode, location 값과 보조키 상태, 자동 반복 여부도 함께 보여 줍니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>중고 노트북·키보드를 사고팔 때 안 눌리는 키가 없는지 확인할 때</li>
+      <li>음료를 쏟은 뒤 특정 키가 먹통인지, 한 번 눌렀는데 두 번 입력되는지 볼 때</li>
+      <li>게임용 키보드가 여러 키 동시 입력(롤오버)을 몇 개까지 받는지 확인할 때</li>
+      <li>단축키 프로그램이나 웹 개발에 쓸 키 코드 값을 알아볼 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>페이지의 빈 곳을 한 번 클릭해 키 입력이 이 페이지로 오게 합니다.</li>
+      <li>키를 왼쪽 위부터 차례로 눌러 봅니다. 눌린 키는 색이 남습니다.</li>
+      <li>'확인한 키' 숫자로 진행 상황을 보고, 색이 남지 않은 키를 다시 눌러 봅니다.</li>
+      <li>숫자 키패드가 없는 텐키리스·노트북 키보드라면 '숫자 키패드 표시'를 끄면 전체 개수에서 빠집니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>'확인한 키'가 104 / 105처럼 하나 모자라면 색이 남지 않은 키를 찾아 다시 눌러 보세요. 여러 번 눌러도 반응이 없으면 그 키의 스위치나 회로 문제일 가능성이 큽니다. 다만 Windows 키나 Print Screen처럼 운영체제가 먼저 가로채는 키는 키보드가 정상이어도 표시되지 않을 수 있습니다. 동시 입력은 W·A·S·D와 스페이스처럼 실제로 함께 누를 키들을 동시에 누른 채 '최대 동시 입력' 값을 봅니다. 6이면 6키 롤오버, 10 이상이 나오면 사실상 N키 롤오버로 볼 수 있습니다. 저가형 키보드는 특정 조합에서 2~3개만 인식되기도 하는데, 이 경우 나중에 누른 키가 아예 표시되지 않습니다(고스팅 방지 회로가 입력을 막는 현상). 입력 기록에서 키를 한 번만 눌렀는데 같은 키의 '↓'가 아주 짧은 간격으로 두 번 찍히면 채터링(한 번 눌렀는데 두 번 입력)을 의심할 수 있습니다.</p>
+    <h3>주의할 점</h3>
+    <p>Windows 키, Fn 키, F11, Ctrl+W·Ctrl+T·Alt+Tab·Alt+F4처럼 운영체제나 브라우저가 먼저 처리하는 키와 조합은 웹페이지가 받을 수 없어 확인되지 않을 수 있습니다. 탭 닫기 같은 동작을 막지 않으므로 Ctrl·Cmd 조합을 누를 때는 조심하세요. 'Print Screen'은 Windows에서 키를 뗄 때만 신호가 오는 경우가 있어 뗀 시점에 표시됩니다. 한글 입력 상태에서는 key 값이 'Process', keyCode가 229로 나올 수 있는데, 이것은 입력기(IME)가 키를 처리 중이라는 뜻이고 code 값은 그대로 정확합니다. 키보드에 따라 한/영 키가 오른쪽 Alt로, 한자 키가 오른쪽 Ctrl로 인식되기도 합니다. 동시 입력 개수는 USB 연결 방식, 운영체제, 키 위치 조합에 따라 달라질 수 있으니 실제로 쓸 조합으로 확인하는 것이 정확합니다.</p>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>스페이스나 방향키를 누르면 화면이 스크롤돼요.</dt>
+      <dd>'브라우저 기본 동작 막기'가 켜져 있으면 Tab, 스페이스, 방향키, F5 같은 키의 스크롤·이동·새로고침이 일어나지 않습니다. 이 옵션을 끄면 키보드만으로 페이지를 이동할 수 있습니다. Ctrl이나 Cmd를 함께 누른 조합은 막지 않습니다.</dd>
+      <dt>키 하나를 눌렀는데 다른 키까지 켜집니다.</dt>
+      <dd>키보드 내부 회로가 합선되었거나 매크로·키 재배치 프로그램이 동작하는 경우입니다. 입력 기록에서 어떤 code가 함께 들어오는지 확인하고, 다른 컴퓨터에 연결해 같은 현상이 나는지 비교해 보세요.</dd>
+      <dt>숫자 키패드가 반응하지 않아요.</dt>
+      <dd>Num Lock이 꺼져 있으면 숫자 키패드의 키가 방향키·Home 등으로 동작해도 code 값은 Numpad로 들어오는 것이 보통입니다. 아예 표시가 없다면 Num Lock 상태를 바꿔 다시 눌러 보세요.</dd>
+    </dl>
+  </section>
+</div>
+<script src="tool-shell.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  // [code, 라벨, x, y, w, h, 보조라벨] — 단위: 키 1칸
+  var KEYS=[];
+  function add(code,label,x,y,w,h,sub){KEYS.push({c:code,l:label,x:x,y:y,w:w||1,h:h||1,s:sub||''});}
+  function row(list,x,y){list.forEach(function(k){add(k[0],k[1],x,y,k[2]||1,1,k[3]);x+=(k[2]||1);});}
+  // 기능키 줄
+  add('Escape','Esc',0,0);
+  ['F1','F2','F3','F4'].forEach(function(f,i){add(f,f,2+i,0);});
+  ['F5','F6','F7','F8'].forEach(function(f,i){add(f,f,6.5+i,0);});
+  ['F9','F10','F11','F12'].forEach(function(f,i){add(f,f,11+i,0);});
+  row([['Backquote','`',1,'~'],['Digit1','1',1,'!'],['Digit2','2',1,'@'],['Digit3','3',1,'#'],['Digit4','4',1,'$'],['Digit5','5',1,'%'],['Digit6','6',1,'^'],['Digit7','7',1,'&'],['Digit8','8',1,'*'],['Digit9','9',1,'('],['Digit0','0',1,')'],['Minus','-',1,'_'],['Equal','=',1,'+'],['Backspace','Backspace',2]],0,1.5);
+  row([['Tab','Tab',1.5],['KeyQ','Q',1,'ㅂ'],['KeyW','W',1,'ㅈ'],['KeyE','E',1,'ㄷ'],['KeyR','R',1,'ㄱ'],['KeyT','T',1,'ㅅ'],['KeyY','Y',1,'ㅛ'],['KeyU','U',1,'ㅕ'],['KeyI','I',1,'ㅑ'],['KeyO','O',1,'ㅐ'],['KeyP','P',1,'ㅔ'],['BracketLeft','[',1,'{'],['BracketRight',']',1,'}'],['Backslash','\\',1.5,'₩ |']],0,2.5);
+  row([['CapsLock','Caps Lock',1.75],['KeyA','A',1,'ㅁ'],['KeyS','S',1,'ㄴ'],['KeyD','D',1,'ㅇ'],['KeyF','F',1,'ㄹ'],['KeyG','G',1,'ㅎ'],['KeyH','H',1,'ㅗ'],['KeyJ','J',1,'ㅓ'],['KeyK','K',1,'ㅏ'],['KeyL','L',1,'ㅣ'],['Semicolon',';',1,':'],['Quote','\'',1,'&quot;'],['Enter','Enter',2.25]],0,3.5);
+  row([['ShiftLeft','Shift',2.25],['KeyZ','Z',1,'ㅋ'],['KeyX','X',1,'ㅌ'],['KeyC','C',1,'ㅊ'],['KeyV','V',1,'ㅍ'],['KeyB','B',1,'ㅠ'],['KeyN','N',1,'ㅜ'],['KeyM','M',1,'ㅡ'],['Comma',',',1,'&lt;'],['Period','.',1,'&gt;'],['Slash','/',1,'?'],['ShiftRight','Shift',2.75]],0,4.5);
+  row([['ControlLeft','Ctrl',1.25],['MetaLeft','Win',1.25],['AltLeft','Alt',1.25],['Lang2','한자',1],['Space','Space',5.5],['Lang1','한/영',1],['AltRight','Alt',1.25],['ContextMenu','Menu',1.25],['ControlRight','Ctrl',1.25]],0,5.5);
+  // 편집·방향키
+  add('PrintScreen','PrtSc',15.5,0);add('ScrollLock','ScrLk',16.5,0);add('Pause','Pause',17.5,0);
+  add('Insert','Ins',15.5,1.5);add('Home','Home',16.5,1.5);add('PageUp','PgUp',17.5,1.5);
+  add('Delete','Del',15.5,2.5);add('End','End',16.5,2.5);add('PageDown','PgDn',17.5,2.5);
+  add('ArrowUp','↑',16.5,4.5);add('ArrowLeft','←',15.5,5.5);add('ArrowDown','↓',16.5,5.5);add('ArrowRight','→',17.5,5.5);
+  // 숫자 키패드 (x>=19)
+  var NP=[['NumLock','Num',19,1.5],['NumpadDivide','/',20,1.5],['NumpadMultiply','*',21,1.5],['NumpadSubtract','-',22,1.5],
+    ['Numpad7','7',19,2.5],['Numpad8','8',20,2.5],['Numpad9','9',21,2.5],['NumpadAdd','+',22,2.5,1,2],
+    ['Numpad4','4',19,3.5],['Numpad5','5',20,3.5],['Numpad6','6',21,3.5],
+    ['Numpad1','1',19,4.5],['Numpad2','2',20,4.5],['Numpad3','3',21,4.5],['NumpadEnter','Ent',22,4.5,1,2],
+    ['Numpad0','0',19,5.5,2],['NumpadDecimal','.',21,5.5]];
+  NP.forEach(function(k){add(k[0],k[1],k[2],k[3],k[4]||1,k[5]||1);});
+
+  var tested={}, held={}, maxHeld=0, others={}, logLines=[], last=null, els={};
+  function showNum(){return $('optNum').checked;}
+  function visibleKeys(){var n=showNum();return KEYS.filter(function(k){return n||k.x<19;});}
+  function build(){
+    var kb=$('kb'), W=showNum()?23:18.5, H=6.5; kb.innerHTML=''; els={};
+    kb.style.aspectRatio=W+' / '+H; kb.style.minWidth=(showNum()?640:520)+'px';
+    visibleKeys().forEach(function(k){
+      var d=document.createElement('div'); d.className='key';
+      d.style.left=(k.x/W*100)+'%'; d.style.top=(k.y/H*100)+'%'; d.style.width=(k.w/W*100)+'%'; d.style.height=(k.h/H*100)+'%';
+      d.innerHTML='<span>'+(k.s?'<small>'+k.s+'</small>':'')+k.l.replace(/</g,'&lt;')+'</span>'; d.title=k.c;
+      els[k.c]=d; kb.appendChild(d); paint(k.c);
+    });
+    stats();
+  }
+  function paint(code){var d=els[code];if(!d)return;d.className='key'+(held[code]?' down':(tested[code]?' done':''));}
+  function stats(){
+    var vk=visibleKeys(), n=0; vk.forEach(function(k){if(tested[k.c])n++;});
+    $('sTested').textContent=n+' / '+vk.length; $('sHeld').textContent=Object.keys(held).length; $('sMax').textContent=maxHeld;
+  }
+  // 키보드에 따라 한/영·한자가 다른 code로 들어오는 경우 보정
+  function alias(e){ if(e.key==='HangulMode'||e.key==='KanaMode')return 'Lang1'; if(e.key==='HanjaMode')return 'Lang2'; return null; }
+  function mods(e){var m=[];if(e.shiftKey)m.push('Shift');if(e.ctrlKey)m.push('Ctrl');if(e.altKey)m.push('Alt');if(e.metaKey)m.push('Meta');
+    try{if(e.getModifierState('CapsLock'))m.push('CapsLock');if(e.getModifierState('NumLock'))m.push('NumLock');}catch(x){} return m.length?m.join(' + '):'-';}
+  function locName(l){return [t('b_keytest_loc0'),t('b_keytest_loc1'),t('b_keytest_loc2'),t('b_keytest_loc3')][l]||String(l);}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function renderLast(){
+    var tb=$('lastTbl');
+    if(!last){tb.innerHTML='<tr><td style="font-family:inherit;color:var(--muted)">'+esc(t('b_keytest_wait'))+'</td></tr>';return;}
+    var keyShow=last.key===' '?'(Space)':last.key;
+    var rows=[['key',keyShow],['code',last.code||'-'],['keyCode',last.keyCode],['location',last.location+' ('+locName(last.location)+')'],[t('b_keytest_f_mods'),last.mods],['repeat',last.repeat?t('b_keytest_yes'):t('b_keytest_no')],['isComposing',last.comp?t('b_keytest_yes'):t('b_keytest_no')]];
+    tb.innerHTML=rows.map(function(r){return '<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>';}).join('');
+  }
+  var t0=0;
+  function logIt(type,e){
+    var now=performance.now(), dt=t0?Math.round(now-t0):0; t0=now;
+    logLines.unshift('<div class="'+(type==='up'?'up':'')+'">'+(type==='up'?'↑ ':'↓ ')+esc(e.code||'?')+'  '+esc(e.key===' '?'Space':e.key)+(e.repeat?'  (repeat)':'')+'  +'+dt+'ms</div>');
+    if(logLines.length>30)logLines.length=30; $('log').innerHTML=logLines.join('');
+  }
+  function renderOther(){var k=Object.keys(others);$('other').innerHTML=k.length?k.map(function(c){return '<code>'+esc(c)+'</code>';}).join(''):'<span style="font-size:.8rem;color:var(--muted)">-</span>';}
+  function mark(code){ if(!code)return; tested[code]=true; if(!KEYS.some(function(k){return k.c===code;})){others[code]=true;renderOther();} }
+  function shouldBlock(e){
+    if(!$('optBlock').checked)return false;
+    if(e.ctrlKey||e.metaKey)return false;
+    var tg=e.target&&e.target.tagName; if(tg==='INPUT'&&e.target.type!=='checkbox')return false; if(tg==='TEXTAREA'||tg==='SELECT')return false;
+    return true;
+  }
+  window.addEventListener('keydown',function(e){
+    if(shouldBlock(e))e.preventDefault();
+    var code=e.code||alias(e); var a=alias(e);
+    if(code){held[code]=true;mark(code);paint(code);}
+    if(a&&a!==code){mark(a);paint(a);}
+    var n=Object.keys(held).length; if(n>maxHeld)maxHeld=n;
+    last={key:e.key,code:e.code,keyCode:e.keyCode,location:e.location,mods:mods(e),repeat:e.repeat,comp:e.isComposing};
+    renderLast(); if(!e.repeat)logIt('down',e); stats();
+  },true);
+  window.addEventListener('keyup',function(e){
+    if(shouldBlock(e))e.preventDefault();
+    var code=e.code||alias(e); var a=alias(e);
+    if(code){mark(code);delete held[code];paint(code);}
+    if(a&&a!==code){mark(a);paint(a);}
+    // Meta 키를 뗄 때 다른 키의 keyup이 오지 않는 브라우저 보정
+    if(code==='MetaLeft'||code==='MetaRight'){held={};Object.keys(els).forEach(paint);}
+    logIt('up',e); stats();
+  },true);
+  window.addEventListener('blur',function(){held={};Object.keys(els).forEach(paint);stats();});
+  $('optNum').addEventListener('change',build);
+  $('reset').addEventListener('click',function(){tested={};held={};maxHeld=0;others={};logLines=[];last=null;t0=0;$('log').innerHTML='';renderOther();renderLast();build();this.blur();});
+  window.onI18n=function(){renderLast();};
+  build(); renderLast(); renderOther();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>모니터 불량화소(데드픽셀) 테스트 — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="전체 화면을 검정·흰색·빨강·초록·파랑·회색 단색과 그라데이션으로 채워 모니터의 죽은 화소, 걸린 화소, 빛샘, 밴딩을 눈으로 찾습니다. 설치 없이 브라우저에서만 동작합니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/deadpixel.html"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="모니터 불량화소(데드픽셀) 테스트 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="전체 화면 단색·그라데이션으로 불량화소·빛샘·밴딩 확인. 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/deadpixel.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
+<style>
+  .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.5rem;margin:.6rem 0 1rem;}
+  .sw button{border:1px solid var(--border);border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:var(--surface);color:var(--text);font-family:inherit;font-size:.78rem;}
+  .sw button i{display:block;height:44px;border-bottom:1px solid var(--border);}
+  .sw button span{display:block;padding:.3rem .2rem;}
+  .sw button:hover{border-color:var(--accent);}
+  .opts{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.86rem;margin-bottom:.8rem;}
+  .opts label{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;}
+  .acts{display:flex;flex-wrap:wrap;gap:.5rem;}
+  .warnbox{border:1px solid var(--t-red);border-left:4px solid var(--t-red);border-radius:10px;padding:.75rem .9rem;font-size:.84rem;line-height:1.6;margin:.6rem 0;color:var(--text);}
+  .warnbox b{color:var(--t-red);}
+  .fx{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;font-size:.86rem;margin:.6rem 0;}
+  .fx select{padding:.35rem .5rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;}
+  h2.sec{font-size:1rem;margin:1.4rem 0 .3rem;}
+  .stage{position:fixed;inset:0;z-index:2147483000;background:#000;display:none;}
+  .stage.on{display:block;}
+  .stage.nocur{cursor:none;}
+  .stage .hint{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-size:14px;padding:.5rem .9rem;border-radius:8px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s;pointer-events:none;font-family:var(--font);}
+  .stage .hint.off,.stage .xbtn.off{opacity:0;}
+  .stage .xbtn{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer;transition:opacity .4s;z-index:2;}
+  .stage .fixbox{position:absolute;touch-action:none;cursor:move;outline:1px solid rgba(128,128,128,.6);}
+  .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"모니터 불량화소(데드픽셀) 테스트","description":"전체 화면 단색·그라데이션으로 모니터의 불량화소, 빛샘, 밴딩을 확인합니다.","url":"https://gemini2k.co.kr/deadpixel.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"빛의여행(gemini2k) 도구","url":"https://gemini2k.co.kr/"}}</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:720px;">
+  <h1 data-i18n="b_deadpixel_h1">모니터 불량화소(데드픽셀) 테스트</h1>
+  <p class="sub" data-i18n="b_deadpixel_sub">화면 전체를 단색과 그라데이션으로 채워 꺼진 점, 색이 고정된 점, 빛샘, 계단처럼 끊기는 색(밴딩)을 눈으로 찾습니다.</p>
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_deadpixel_howto_title">사용 방법</b><ol><li data-i18n="b_deadpixel_howto1">화면을 깨끗이 닦고 실내 조명을 약간 어둡게 합니다</li><li data-i18n="b_deadpixel_howto2">[전체 화면으로 시작]을 누르거나 아래 색 하나를 고릅니다</li><li data-i18n="b_deadpixel_howto3">클릭·스페이스·→ 키로 다음 색, ← 키로 이전 색, Esc로 끝냅니다</li><li data-i18n="b_deadpixel_howto4">각 색에서 주변과 다른 점이 있는지 화면 가까이에서 살펴봅니다</li></ol></div></div>
+  <div class="card">
+    <div class="opts">
+      <label><input type="checkbox" id="optCur" checked/><span data-i18n="b_deadpixel_opt_cursor">테스트 중 마우스 포인터 숨기기</span></label>
+      <label><input type="checkbox" id="optHint" checked/><span data-i18n="b_deadpixel_opt_hint">색 이름 잠깐 표시</span></label>
+    </div>
+    <div class="acts"><button class="btn" id="start" type="button" data-i18n="b_deadpixel_start">전체 화면으로 시작</button></div>
+    <div class="sw" id="sw"></div>
+    <h2 class="sec" data-i18n="b_deadpixel_fix_title">걸린 화소 깜빡이기 (선택)</h2>
+    <div class="warnbox" data-i18n-html="b_deadpixel_fix_warn"><b>광과민성 발작 주의.</b> 이 기능은 작은 사각형 안의 색을 빠르게 바꿉니다. 빛 깜빡임에 발작·두통·어지럼증을 겪은 적이 있거나 광과민성 뇌전증 병력이 있다면 사용하지 마세요. 사용 중 불편하면 즉시 Esc를 누르고 화면에서 눈을 떼세요. 색 변경은 초당 최대 3회로 제한되어 있습니다.</div>
+    <label style="display:flex;gap:.4rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" id="consent"/><span data-i18n="b_deadpixel_fix_consent">위 경고를 읽었고, 깜빡이는 화면을 보는 데 문제가 없음을 확인합니다.</span></label>
+    <div class="fx">
+      <label><span data-i18n="b_deadpixel_fix_speed">속도</span> <select id="fxSpeed"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select> <span data-i18n="b_deadpixel_fix_per_sec">회/초</span></label>
+      <label><span data-i18n="b_deadpixel_fix_size">사각형 크기</span> <select id="fxSize"><option value="60">60px</option><option value="120" selected>120px</option><option value="200">200px</option></select></label>
+      <label><span data-i18n="b_deadpixel_fix_time">자동 종료</span> <select id="fxTime"><option value="1">1</option><option value="5" selected>5</option><option value="10">10</option></select> <span data-i18n="b_deadpixel_fix_min">분</span></label>
+      <button class="btn btn-ghost" id="fxStart" type="button" disabled data-i18n="b_deadpixel_fix_start">깜빡이기 시작</button>
+    </div>
+    <div class="note" data-i18n="b_deadpixel_note">표시되는 화면은 이 브라우저가 그린 것이며, 어떤 정보도 전송·저장하지 않습니다. 깜빡이기 기능은 색이 고정된 ‘걸린 화소’에 가끔 효과가 있다고 알려진 방법일 뿐, 효과가 보장되지 않으며 완전히 꺼진 화소는 되살릴 수 없습니다.</div>
+  </div>
+  <div class="stage" id="stage" role="dialog" aria-label="테스트 화면"><div class="hint" id="hint"></div><button type="button" class="xbtn off" id="xbtn" aria-label="닫기" data-i18n-aria="b_deadpixel_close">✕</button></div>
+  <section class="toolhelp">
+    <h2>모니터 불량화소(데드픽셀) 테스트 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>모니터나 노트북 화면 전체를 한 가지 색으로 채워 불량화소를 찾는 도구입니다. 검정, 흰색, 빨강, 초록, 파랑, 노랑·하늘·자홍, 회색 세 단계, 그리고 회색·색상 그라데이션을 차례로 보여 줍니다. 단색 화면에서는 주변과 다른 점 하나가 잘 드러나고, 그라데이션에서는 색이 매끄럽게 이어지지 않고 띠처럼 끊기는 밴딩을 확인할 수 있습니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>새 모니터나 노트북을 받은 직후, 교환·반품 기한 안에 불량화소를 확인할 때</li>
+      <li>중고 모니터를 직거래로 살 때 현장에서 빠르게 점검할 때</li>
+      <li>검은 화면에서 모서리 빛샘이나 얼룩이 심한지 볼 때</li>
+      <li>화면 한 점이 계속 빨갛거나 초록으로 보여 원인을 가려낼 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>화면의 먼지를 닦아 둡니다. 먼지는 불량화소와 헷갈리기 쉽습니다.</li>
+      <li>[전체 화면으로 시작]을 누르면 검은 화면부터 시작합니다. 특정 색부터 보려면 아래 색 칸을 누릅니다.</li>
+      <li>화면을 클릭(터치)하거나 스페이스·Enter·→ 키를 누르면 다음 색으로 넘어갑니다. ← 키나 화면 왼쪽 가장자리(폭의 4분의 1) 클릭은 이전 색입니다.</li>
+      <li>Esc 키를 누르거나 오른쪽 위 ✕ 버튼(색이 바뀔 때 잠깐 보이고, 숨은 뒤에도 그 자리를 누르면 동작)을 누르면 끝납니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>흰색이나 밝은 색 화면에서 검은 점으로 보이는 화소는 꺼진 화소(데드 픽셀)입니다. 검은 화면에서 빨강·초록·파랑 또는 흰 점으로 빛나는 화소는 켜진 채 고정된 화소(핫·스턱 픽셀)입니다. 예를 들어 빨간 화면과 검은 화면에서는 정상인데 초록 화면에서만 검게 보이는 점이라면 그 화소의 초록 부분 하나만 꺼진 것입니다. 여러 화소가 모여 얼룩처럼 보이거나 검은 화면 가장자리가 밝게 번지는 것은 불량화소가 아니라 빛샘이나 패널 균일도 문제입니다. 회색 그라데이션에서 띠가 몇 개 보이는 정도는 8비트 패널에서 흔하지만, 뚜렷한 색띠가 생기면 색 프로필이나 화면 설정을 확인해 보세요.</p>
+    <h3>주의할 점</h3>
+    <p>이 도구는 화면을 보여 줄 뿐 불량 여부를 자동으로 판정하지 않습니다. 몇 개부터 교환 대상인지는 제조사마다 기준이 다르므로 구입처의 불량화소 정책을 확인하세요. 브라우저 화면 확대 비율이나 운영체제의 화면 배율과 상관없이 단색 화면은 모든 화소를 같은 색으로 채우지만, 그라데이션은 패널 비트 수 외에 브라우저·그래픽 드라이버 처리에도 영향을 받습니다. 아이폰 등 전체 화면 기능을 지원하지 않는 브라우저에서는 페이지 영역만 채워지므로 주소창 부분은 확인할 수 없습니다. 깜빡이기 기능은 광과민성 발작 위험이 있어 기본으로 꺼져 있고, 경고에 동의해야만 켤 수 있습니다. 웹 접근성 지침(WCAG)의 ‘초당 3회 이하 깜빡임’ 기준에 맞춰 색 변경을 초당 최대 3회로 제한하고, 깜빡이는 영역도 작은 사각형으로 한정했습니다.</p>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>깜빡이기로 불량화소를 고칠 수 있나요?</dt>
+      <dd>색이 고정된 걸린 화소 일부가 반응했다는 사례가 있을 뿐 효과가 입증된 방법은 아닙니다. 완전히 꺼진 화소는 하드웨어 결함이라 되살릴 수 없습니다. 보증 기간 안이라면 제조사 점검을 받는 편이 확실합니다.</dd>
+      <dt>Esc를 눌렀는데 색 화면이 남아 있어요.</dt>
+      <dd>브라우저 전체 화면이 풀리면 테스트 화면도 함께 닫히도록 되어 있습니다. 그래도 남아 있으면 Esc를 한 번 더 누르거나 화면 오른쪽 위 모서리의 ✕ 버튼 자리를 누르세요. 키보드가 없는 휴대폰·태블릿에서도 이 ✕ 버튼으로 닫을 수 있습니다.</dd>
+    </dl>
+  </section>
+</div>
+<script src="tool-shell.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var PATTERNS=[
+    {k:'black',bg:'#000'},{k:'white',bg:'#fff'},{k:'red',bg:'#f00'},{k:'green',bg:'#0f0'},{k:'blue',bg:'#00f'},
+    {k:'yellow',bg:'#ff0'},{k:'cyan',bg:'#0ff'},{k:'magenta',bg:'#f0f'},
+    {k:'gray25',bg:'#404040'},{k:'gray50',bg:'#808080'},{k:'gray75',bg:'#bfbfbf'},
+    {k:'grad',bg:'linear-gradient(to right,#000,#fff)'},
+    {k:'gradrgb',bg:'linear-gradient(to right,#000,#f00) top/100% 33.4% no-repeat,linear-gradient(to right,#000,#0f0) center/100% 33.4% no-repeat,linear-gradient(to right,#000,#00f) bottom/100% 33.4% no-repeat,#000'}
+  ];
+  var stage=$('stage'), hint=$('hint'), closeBtn=$('xbtn'), idx=0, mode=null, hintTimer=null, fx=null;
+  function name(p){return t('b_deadpixel_c_'+p.k);}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function renderSw(){
+    $('sw').innerHTML=PATTERNS.map(function(p,i){return '<button type="button" data-i="'+i+'"><i style="background:'+p.bg+'"></i><span>'+esc(name(p))+'</span></button>';}).join('');
+  }
+  $('sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)openStage('pat',+b.getAttribute('data-i'));});
+  function showHint(txt){
+    if(!$('optHint').checked&&mode==='pat'){hint.classList.add('off');return;}
+    hint.textContent=txt; hint.classList.remove('off'); closeBtn.classList.remove('off'); clearTimeout(hintTimer);
+    hintTimer=setTimeout(function(){hint.classList.add('off');closeBtn.classList.add('off');},2200);
+  }
+  function applyPat(){
+    var p=PATTERNS[idx]; stage.style.background=p.bg;
+    showHint((idx+1)+' / '+PATTERNS.length+'  '+name(p)+'  —  '+t('b_deadpixel_hint_keys'));
+  }
+  function openStage(m,i){
+    mode=m; idx=i||0; stage.classList.add('on'); stage.classList.toggle('nocur',m==='pat'&&$('optCur').checked);
+    document.documentElement.style.overflow='hidden';
+    if(stage.requestFullscreen){stage.requestFullscreen().catch(function(){});}
+    else if(stage.webkitRequestFullscreen){try{stage.webkitRequestFullscreen();}catch(x){}}
+    if(m==='pat')applyPat(); else startFix();
+    stage.focus&&stage.focus();
+  }
+  function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+  function closeStage(){
+    if(!mode)return; mode=null; stopFix();
+    stage.classList.remove('on'); stage.style.background='#000'; document.documentElement.style.overflow='';
+    if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+  }
+  function onFs(){ if(mode&&!fsEl()&&stage._wasFs)closeStage(); stage._wasFs=!!fsEl(); }
+  document.addEventListener('fullscreenchange',onFs); document.addEventListener('webkitfullscreenchange',onFs);
+  function step(d){idx=(idx+d+PATTERNS.length)%PATTERNS.length;applyPat();}
+  stage.addEventListener('click',function(e){
+    if(mode!=='pat')return;
+    var r=stage.getBoundingClientRect();
+    if(e.target===closeBtn)return;
+    step(e.clientX<r.left+r.width*0.25?-1:1);
+  });
+  document.addEventListener('keydown',function(e){
+    if(!mode)return;
+    if(e.key==='Escape'){closeStage();return;}
+    if(mode!=='pat'){e.preventDefault();return;}
+    if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();step(1);}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();step(-1);}
+  });
+  stage.addEventListener('contextmenu',function(e){if(mode==='pat'){e.preventDefault();step(-1);}});
+  // 걸린 화소 깜빡이기: 작은 사각형만, 초당 최대 3회 색 변경
+  var FXCOL=['#f00','#0f0','#00f','#fff','#000'];
+  function startFix(){
+    stage.style.background='#000'; stage.classList.remove('nocur');
+    var size=+$('fxSize').value, hz=Math.min(3,Math.max(1,+$('fxSpeed').value||2)), mins=+$('fxTime').value||5;
+    var box=document.createElement('div'); box.className='fixbox';
+    box.style.width=size+'px'; box.style.height=size+'px';
+    box.style.left=Math.max(0,(window.innerWidth-size)/2)+'px'; box.style.top=Math.max(0,(window.innerHeight-size)/2)+'px';
+    stage.appendChild(box);
+    var ci=0, drag=null;
+    box.addEventListener('pointerdown',function(e){drag={x:e.clientX-box.offsetLeft,y:e.clientY-box.offsetTop};box.setPointerCapture(e.pointerId);e.preventDefault();});
+    box.addEventListener('pointermove',function(e){if(!drag)return;box.style.left=Math.max(0,Math.min(window.innerWidth-size,e.clientX-drag.x))+'px';box.style.top=Math.max(0,Math.min(window.innerHeight-size,e.clientY-drag.y))+'px';});
+    box.addEventListener('pointerup',function(){drag=null;});
+    box.style.background=FXCOL[0];
+    fx={box:box,timer:setInterval(function(){ci=(ci+1)%FXCOL.length;box.style.background=FXCOL[ci];},Math.round(1000/hz)),
+        end:setTimeout(closeStage,mins*60000)};
+    showHint(t('b_deadpixel_fix_hint'));
+  }
+  function stopFix(){ if(!fx)return; clearInterval(fx.timer); clearTimeout(fx.end); if(fx.box.parentNode)fx.box.parentNode.removeChild(fx.box); fx=null; }
+  closeBtn.addEventListener('click',function(e){e.stopPropagation();closeStage();});
+  $('start').addEventListener('click',function(){openStage('pat',0);});
+  $('consent').addEventListener('change',function(){$('fxStart').disabled=!this.checked;});
+  $('fxStart').addEventListener('click',function(){ if(!$('consent').checked)return; openStage('fix'); });
+  window.addEventListener('pagehide',closeStage);
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&mode==='fix')closeStage();});
+  window.onI18n=function(){renderSw();};
+  renderSw();
+})();
+</script>
+</body>
+</html>

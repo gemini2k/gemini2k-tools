@@ -113,7 +113,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 const ldEscCat = s => s.replace(/</g,'\\u003c');
 const CAT_SLUG = { '텍스트':'text','계산기':'calc','심리·운세':'fortune','생성기':'gen','변환기':'convert',
   '이미지':'image','PDF':'pdf','감리·검증':'audit','보안·진단':'security','개발자':'dev','시간':'time',
-  '개인정보':'pii','GIS':'gis','데이터':'data','건강':'health','게임':'game','시각화':'viz','문서':'doc' };
+  '개인정보':'pii','GIS':'gis','데이터':'data','건강':'health','게임':'game','시각화':'viz','문서':'doc','기기·미디어':'device' };
 const CAT_BLURB = {
   text:'글자수 세기·텍스트 비교·대소문자 변환 등 글과 문서 작업을 돕는 도구',
   calc:'대출이자·퍼센트·부가세·평수 등 일상과 금융에 쓰는 계산기',
@@ -132,7 +132,8 @@ const CAT_BLURB = {
   health:'BMI·칼로리·심박수·수면 등 건강 참고 계산기(의료 조언 아님)',
   game:'2048·테트리스·3D 게임 등 브라우저에서 바로 즐기는 게임',
   viz:'차트·다이어그램·마인드맵·배색 등 시각화 도구',
-  doc:'엑셀↔CSV·워드·PPT·한글(HWPX) 텍스트 추출 등 문서 변환 도구'
+  doc:'엑셀↔CSV·워드·PPT·한글(HWPX) 텍스트 추출 등 문서 변환 도구',
+  device:'키보드·마우스·마이크·웹캠·모니터 점검과 음성 녹음·화면 녹화 등 기기·미디어 도구'
 };
 const CATS = []; TOOLS.forEach(t => { if (CATS.indexOf(t.cat) < 0) CATS.push(t.cat); });
 for (const c of CATS) if (!CAT_SLUG[c]) throw new Error('카테고리 슬러그 누락: ' + c);

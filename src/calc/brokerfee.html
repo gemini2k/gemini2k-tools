@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-site-verification" content="21lomLkO-jad8-GrfWyLlP2mW99lqPI9WTLL34GY1kU"/>
+<meta name="naver-site-verification" content="f9485999829eaa979c75b76aa887816429bb18f3"/>
+<title>부동산 중개보수(복비) 계산기 — 빛의여행(gemini2k) 도구</title>
+<meta name="description" content="매매·전세·월세 거래금액으로 공인중개사법 시행규칙의 상한요율·한도액에 따른 부동산 중개보수(복비) 상한을 계산합니다. 주택·오피스텔·상가·토지, 월세 환산, 부가세. 브라우저에서만 처리됩니다."/>
+<link rel="canonical" href="https://gemini2k.co.kr/brokerfee.html"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content="빛의여행(gemini2k) 도구"/>
+<meta property="og:title" content="부동산 중개보수(복비) 계산기 — 빛의여행(gemini2k) 도구"/><meta property="og:description" content="매매·전세·월세 복비 상한을 법정 요율표로 계산. 월세 환산·부가세 포함. 참고용. 브라우저에서만."/>
+<meta property="og:url" content="https://gemini2k.co.kr/brokerfee.html"/><meta property="og:image" content="https://gemini2k.co.kr/og.png"/>
+<link rel="stylesheet" href="/fonts/pretendard.css"/><link rel="stylesheet" href="style.css"/>
+<script src="ga.js"></script><script src="theme.js"></script><script src="i18n.js"></script><script src="tools.js"></script>
+<style>
+  .fld{margin-bottom:1rem;}.fld label{font-weight:700;font-size:.85rem;color:var(--muted);display:block;margin-bottom:.35rem;}
+  .fld input[type=text],.fld input[type=number],.fld select{width:100%;padding:.6rem .8rem;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);color:var(--text);font-family:inherit;font-size:1.05rem;box-sizing:border-box;}
+  .fld .rd{font-size:.82rem;color:var(--accent);margin-top:.25rem;min-height:1.1em;}
+  .chk{display:flex;align-items:center;gap:.45rem;font-size:.9rem;margin-bottom:1rem;cursor:pointer;}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+  .big{text-align:center;margin:1.3rem 0 .4rem;}.big .n{font-size:2.2rem;font-weight:800;color:var(--accent);}.big .u{font-size:.95rem;color:var(--muted);}
+  .lines{font-size:.95rem;line-height:2;}.lines .r{display:flex;justify-content:space-between;gap:.8rem;border-bottom:1px dashed var(--border);}.lines .r span:last-child{text-align:right;}
+  .warn{margin-top:1rem;font-size:.85rem;line-height:1.6;border:1px solid var(--border);border-left:3px solid #f59e0b;border-radius:10px;padding:.7rem .9rem;color:var(--text);}
+  .tblw{overflow-x:auto;margin-top:1rem;}
+  .bf-tbl{width:100%;border-collapse:collapse;font-size:.86rem;}
+  .bf-tbl th,.bf-tbl td{padding:.35rem .45rem;border-bottom:1px solid var(--border);text-align:left;}
+  .bf-tbl th{color:var(--muted);font-weight:700;font-size:.8rem;}
+  .bf-tbl tr.on td{background:var(--accent-soft);font-weight:700;}
+  .note{margin-top:1.2rem;font-size:.8rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;}
+@media(max-width:480px){.row{grid-template-columns:1fr;}}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5930096672475061" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"부동산 중개보수(복비) 계산기","description":"매매·전세·월세 거래금액으로 법정 상한요율과 한도액에 따른 중개보수 상한을 계산합니다.","url":"https://gemini2k.co.kr/brokerfee.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"빛의여행(gemini2k) 도구","url":"https://gemini2k.co.kr/"}}</script>
+</head>
+<body>
+<div class="toolwrap" style="max-width:600px;">
+  <h1 data-i18n="b_brokerfee_h1">부동산 중개보수(복비) 계산기</h1>
+  <p class="sub" data-i18n="b_brokerfee_sub">거래 종류와 금액을 넣으면 법정 상한요율과 한도액으로 중개보수 상한을 계산합니다(참고용).</p>
+  <div class="howto"><span class="ic">📖</span><div><b data-i18n="b_brokerfee_howto_title">사용 방법</b><ol><li data-i18n="b_brokerfee_howto1">중개 대상(주택·오피스텔·그 밖의 건축물)을 고릅니다</li><li data-i18n="b_brokerfee_howto2">매매·교환, 전세, 월세 중 거래 종류를 고릅니다</li><li data-i18n="b_brokerfee_howto3">매매가 또는 보증금과 월세를 원 단위로 입력합니다</li><li data-i18n="b_brokerfee_howto4">중개사와 합의한 요율이 있으면 넣고, 부가세 포함 여부를 고릅니다</li></ol></div></div>
+  <div class="card">
+    <div class="row">
+      <div class="fld"><label for="obj" data-i18n="b_brokerfee_lbl_obj">중개 대상</label><select id="obj"><option value="house" data-i18n="b_brokerfee_obj_house">주택(아파트·빌라·단독 등)</option><option value="ofc" data-i18n="b_brokerfee_obj_ofc">오피스텔(전용 85㎡ 이하·주거시설 갖춤)</option><option value="etc" data-i18n="b_brokerfee_obj_etc">그 밖의 건축물·토지(상가·사무실 등)</option></select></div>
+      <div class="fld"><label for="deal" data-i18n="b_brokerfee_lbl_deal">거래 종류</label><select id="deal"><option value="sale" data-i18n="b_brokerfee_deal_sale">매매·교환</option><option value="jeonse" data-i18n="b_brokerfee_deal_jeonse">전세</option><option value="wolse" data-i18n="b_brokerfee_deal_wolse">월세(보증금 + 월차임)</option></select></div>
+    </div>
+    <div class="row">
+      <div class="fld"><label for="amt" id="amtLbl" data-i18n="b_brokerfee_lbl_price">매매가(원)</label><input id="amt" type="text" inputmode="numeric" autocomplete="off" value="500,000,000"/><div class="rd" id="amtRd"></div></div>
+      <div class="fld" id="monWrap"><label for="mon" data-i18n="b_brokerfee_lbl_monthly">월세(원)</label><input id="mon" type="text" inputmode="numeric" autocomplete="off" value="0"/><div class="rd" id="monRd"></div></div>
+    </div>
+    <div class="row">
+      <div class="fld"><label for="rate" data-i18n="b_brokerfee_lbl_rate">협의 요율(%, 선택)</label><input id="rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="비우면 상한요율" data-i18n-ph="b_brokerfee_ph_rate"/></div>
+      <div class="fld"><label class="chk" style="margin-top:1.6rem"><input id="vat" type="checkbox"/><span data-i18n="b_brokerfee_lbl_vat">부가세 10% 포함(일반과세자 중개사)</span></label></div>
+    </div>
+    <div class="big"><div class="n" id="fee">-</div><div class="u" data-i18n="b_brokerfee_res_label">의뢰인 한쪽이 내는 중개보수 상한</div></div>
+    <div class="lines">
+      <div class="r"><span data-i18n="b_brokerfee_stat_base">거래금액(요율 적용 기준)</span><span id="base">-</span></div>
+      <div class="r"><span data-i18n="b_brokerfee_stat_rate">적용 요율</span><span id="rt">-</span></div>
+      <div class="r"><span data-i18n="b_brokerfee_stat_cap">한도액</span><span id="cap">-</span></div>
+      <div class="r"><span data-i18n="b_brokerfee_stat_both">양쪽 합계(각자 따로 부담)</span><span id="both">-</span></div>
+    </div>
+    <div class="warn" id="msg" style="display:none"></div>
+    <div class="tblw" id="tblw"><table class="bf-tbl"><thead><tr><th data-i18n="b_brokerfee_th_range">거래금액</th><th data-i18n="b_brokerfee_th_rate">상한요율</th><th data-i18n="b_brokerfee_th_cap">한도액</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="note" data-i18n="b_brokerfee_note">요율과 한도액은 법정 상한이며 실제 보수는 이 범위 안에서 중개사와 협의해 정합니다. 매도인·매수인(임대인·임차인)이 각각 따로 냅니다. 주택 요율은 시·도 조례로 정하므로 지역 조례를 함께 확인하세요. 참고용 계산이며, 모든 계산은 브라우저에서만 이루어집니다.</div>
+  </div>
+  <section class="toolhelp">
+    <h2>부동산 중개보수(복비) 계산기 사용 안내</h2>
+    <h3>무엇을 하는 도구인가</h3>
+    <p>부동산을 사고팔거나 전세·월세 계약을 할 때 공인중개사에게 내는 중개보수(흔히 복비)의 법정 상한을 계산합니다. 주택은 공인중개사법 시행규칙 제20조와 별표1의 상한요율·한도액표를 따르며, 중개보수는 거래금액 × 상한요율로 구하되 한도액이 있는 구간은 그 금액을 넘지 못합니다. 주거용 요건을 갖춘 오피스텔은 별표2의 요율(매매·교환 0.5%, 임대차 0.4%)을, 상가·사무실·토지 등 그 밖의 경우는 거래금액의 0.9% 이내 협의 상한을 씁니다.</p>
+    <h3>언제 쓰나</h3>
+    <ul>
+      <li>집을 사거나 팔기 전에 복비 예산을 잡을 때</li>
+      <li>월세 계약에서 거래금액을 어떻게 환산하는지 확인할 때</li>
+      <li>중개사가 제시한 보수가 법정 상한 안인지 확인할 때</li>
+      <li>부가세 포함 여부에 따라 실제로 낼 금액을 가늠할 때</li>
+    </ul>
+    <h3>사용 방법</h3>
+    <ol>
+      <li>'중개 대상'과 '거래 종류'를 고릅니다.</li>
+      <li>매매는 매매가, 전세는 전세보증금, 월세는 보증금과 월세를 원 단위로 넣습니다. 입력 아래에 억·만 단위로 읽어 줍니다.</li>
+      <li>중개사와 상한보다 낮은 요율로 합의했다면 '협의 요율'에 넣습니다. 상한을 넘는 값은 상한으로 계산합니다.</li>
+      <li>중개사무소가 일반과세자라 부가세를 따로 받는다면 '부가세 10% 포함'을 켭니다.</li>
+    </ol>
+    <h3>결과 해석</h3>
+    <p>예 1: 주택 매매 10억 원은 9억~12억 원 미만 구간이라 상한요율 0.5%, 한도액이 없으므로 10억 × 0.5% = 500만 원이 한쪽 상한입니다. 부가세를 더하면 550만 원이고, 매도인과 매수인이 각각 내므로 양쪽 합계는 1,000만 원(부가세 별도)입니다.</p>
+    <p>예 2: 주택 월세 보증금 1,000만 원, 월세 50만 원이면 거래금액은 1,000만 + 50만 × 100 = 6,000만 원입니다. 5천만~1억 원 미만 구간이라 0.4%를 적용하면 24만 원이고 한도액 30만 원보다 적으므로 24만 원이 상한입니다.</p>
+    <p>예 3: 보증금 500만 원, 월세 30만 원이면 500만 + 30만 × 100 = 3,500만 원으로 5천만 원 미만이므로 월차임에 70을 곱해 500만 + 30만 × 70 = 2,600만 원을 거래금액으로 씁니다. 0.5%를 적용한 13만 원이 한도액 20만 원보다 적어 13만 원이 상한입니다.</p>
+    <p>예 4: 주택 매매 1억 9천만 원은 0.5%를 곱하면 95만 원이지만 한도액이 80만 원이라 상한은 80만 원입니다.</p>
+    <h3>주의할 점</h3>
+    <p>표의 요율은 받을 수 있는 최대치이고, 실제 보수는 중개의뢰인과 중개사가 이 범위 안에서 협의해 정합니다. 교환 계약은 교환하는 두 부동산 중 큰 쪽 가액을 거래금액으로 넣으세요. 건축물 중 주택 면적이 2분의 1 이상이면 주택 요율을 씁니다(제20조 제6항). 오피스텔 요율은 전용면적 85㎡ 이하이면서 전용 부엌, 수세식 화장실, 목욕시설을 갖춘 경우에만 해당하며, 그렇지 않으면 '그 밖의 건축물'로 계산해야 합니다. 그 밖의 건축물·토지는 0.9%가 상한일 뿐이고 실제 요율은 협의로 정합니다. 원 단위 미만은 버렸고, 실비(권리관계 확인 비용 등)는 포함하지 않습니다. 주택 요율은 시·도 조례로 정하므로 서울 외 지역은 해당 시·도 조례를 확인하세요.</p>
+    <h3>근거 법령·출처</h3>
+    <ul class="srcs">
+      <li><a href="https://www.law.go.kr/법령/공인중개사법시행규칙/제20조" target="_blank" rel="noopener noreferrer">공인중개사법 시행규칙 제20조(중개보수 및 실비의 한도 등)</a> — 국가법령정보센터</li>
+      <li><a href="https://www.law.go.kr/자치법규/서울특별시주택중개보수등에관한조례" target="_blank" rel="noopener noreferrer">서울특별시 주택 중개보수 등에 관한 조례</a> — 국가법령정보센터(다른 시·도는 해당 조례 확인)</li>
+    </ul>
+    <h3>자주 묻는 질문</h3>
+    <dl class="faq">
+      <dt>복비는 매수인만 내나요?</dt>
+      <dd>아닙니다. 중개보수는 중개의뢰인 쌍방이 각각 냅니다. 이 계산기의 큰 숫자는 한쪽이 내는 상한이고, 양쪽 합계는 그 두 배입니다.</dd>
+      <dt>부가세는 꼭 따로 내야 하나요?</dt>
+      <dd>중개사무소가 일반과세자이면 중개보수와 별도로 부가세 10%를 받을 수 있습니다. 간이과세자는 부가세 처리 방식이 다르므로, 계약 전에 중개사무소의 사업자 유형과 부가세 포함 여부를 확인하세요.</dd>
+      <dt>전세를 월세로 바꾸면 복비가 줄어드나요?</dt>
+      <dd>월세 거래금액은 보증금 + 월세 × 100(합계가 5천만 원 미만이면 × 70)으로 환산하기 때문에 같은 집이라도 계약 조건에 따라 달라집니다. 두 조건을 각각 넣어 비교해 보세요.</dd>
+    </dl>
+  </section>
+</div>
+<script src="tool-shell.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function tr(k,o){var s=t(k);for(var p in o)s=s.split('{'+p+'}').join(o[p]);return s;}
+  function isKo(){return (typeof curLang==='function'?curLang():'ko')==='ko';}
+  function loc(){var l=typeof curLang==='function'?curLang():'ko';return{ko:'ko-KR',en:'en-US',zh:'zh-CN',ja:'ja-JP'}[l]||'ko-KR';}
+  var MAN=1e4,EOK=1e8;
+  // [상한 미만 금액, 요율(%), 한도액(없으면 0)] — 공인중개사법 시행규칙 별표1(주택)
+  var HOUSE={
+    sale:[[5e7,0.6,25e4],[2e8,0.5,80e4],[9e8,0.4,0],[12e8,0.5,0],[15e8,0.6,0],[Infinity,0.7,0]],
+    lease:[[5e7,0.5,20e4],[1e8,0.4,30e4],[6e8,0.3,0],[12e8,0.4,0],[15e8,0.5,0],[Infinity,0.6,0]]
+  };
+  function num(id){return +String($(id).value).replace(/[^0-9]/g,'')||0;}
+  function fmtInput(id){
+    var el=$(id),raw=String(el.value).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'');var v=raw?(+raw).toLocaleString('ko-KR'):'';if(el.value===v)return;
+    var foc=document.activeElement===el,pos=foc?el.selectionStart:0,dig=String(el.value).slice(0,pos).replace(/[^0-9]/g,'').length;
+    el.value=v;
+    if(foc){var i=0,c=0;while(i<v.length&&c<dig){if(/[0-9]/.test(v[i]))c++;i++;}try{el.setSelectionRange(i,i);}catch(e){}}
+  }
+  function kor(n){
+    n=Math.floor(n);if(!isKo())return n.toLocaleString(loc())+t('b_brokerfee_unit_won');
+    if(n===0)return '0원';
+    var e=Math.floor(n/EOK),m=Math.floor((n%EOK)/MAN),r=n%MAN,s=[];
+    if(e)s.push(e.toLocaleString('ko-KR')+'억');if(m)s.push(m.toLocaleString('ko-KR')+'만');if(r)s.push(r.toLocaleString('ko-KR'));
+    return s.join(' ')+'원';
+  }
+  function won(n){return Math.floor(n).toLocaleString(loc())+t('b_brokerfee_unit_won');}
+  function rangeLabel(lo,hi){
+    if(lo===0)return tr('b_brokerfee_rng_under',{a:kor(hi)});
+    if(hi===Infinity)return tr('b_brokerfee_rng_over',{a:kor(lo)});
+    return tr('b_brokerfee_rng_between',{a:kor(lo),b:kor(hi)});
+  }
+  function calc(){
+    fmtInput('amt');fmtInput('mon');
+    var obj=$('obj').value,deal=$('deal').value,amt=num('amt'),mon=num('mon');
+    var wol=deal==='wolse';
+    $('monWrap').style.display=wol?'':'none';
+    $('amtLbl').textContent=t(deal==='sale'?'b_brokerfee_lbl_price':'b_brokerfee_lbl_deposit');
+    $('amtRd').textContent=amt?kor(amt):'';$('monRd').textContent=(wol&&mon)?kor(mon):'';
+    // 거래금액(제20조 제5항)
+    var base=amt,conv='';
+    if(wol&&mon>0){base=amt+mon*100;conv=tr('b_brokerfee_conv100',{d:won(amt),m:won(mon)});
+      if(base<5e7){base=amt+mon*70;conv=tr('b_brokerfee_conv70',{d:won(amt),m:won(mon)});}}
+    var kind=deal==='sale'?'sale':'lease',upper,cap=0,tbl=null,idx=-1,i;
+    if(obj==='house'){tbl=HOUSE[kind];for(i=0;i<tbl.length;i++){if(base<tbl[i][0]){idx=i;break;}}upper=tbl[idx][1];cap=tbl[idx][2];}
+    else if(obj==='ofc'){upper=kind==='sale'?0.5:0.4;}
+    else{upper=0.9;}
+    var rIn=$('rate').value,rate=upper,msgs=[];
+    if(rIn!==''&&+rIn>=0){rate=+rIn;if(rate>upper){rate=upper;msgs.push(tr('b_brokerfee_msg_over',{u:upper}));}}
+    if(obj==='etc')msgs.push(t('b_brokerfee_msg_etc'));
+    if(obj==='ofc')msgs.push(t('b_brokerfee_msg_ofc'));
+    var fee=Math.floor(base*Math.round(rate*1000)/100000+1e-6),capped=false;
+    if(cap&&fee>cap){fee=cap;capped=true;}
+    if(capped)msgs.push(tr('b_brokerfee_msg_capped',{c:won(cap)}));
+    var vat=$('vat').checked,pay=vat?Math.floor(fee*1.1):fee;
+    $('fee').textContent=base>0?won(pay):'-';
+    $('base').textContent=base>0?won(base)+(conv?' ('+conv+')':''):'-';
+    $('rt').textContent=rate.toLocaleString(loc(),{maximumFractionDigits:3})+'%'+(rate<upper?' '+tr('b_brokerfee_upper_is',{u:upper}):'');
+    $('cap').textContent=cap?won(cap):t('b_brokerfee_cap_none');
+    $('both').textContent=base>0?won(pay*2)+(vat?' '+t('b_brokerfee_vat_incl'):''):'-';
+    var m=$('msg');if(msgs.length){m.textContent=msgs.join(' ');m.style.display='';}else{m.textContent='';m.style.display='none';}
+    // 요율표
+    var h='';
+    if(tbl){var lo=0;tbl.forEach(function(r,k){h+='<tr'+(k===idx?' class="on"':'')+'><td>'+rangeLabel(lo,r[0])+'</td><td>'+r[1]+'%</td><td>'+(r[2]?won(r[2]):t('b_brokerfee_cap_none'))+'</td></tr>';lo=r[0];});}
+    else{h='<tr class="on"><td>'+t('b_brokerfee_rng_all')+'</td><td>'+upper+'%'+(obj==='etc'?' '+t('b_brokerfee_within'):'')+'</td><td>'+t('b_brokerfee_cap_none')+'</td></tr>';}
+    $('tb').innerHTML=h;
+  }
+  window.onI18n=calc;
+  ['obj','deal','amt','mon','rate','vat'].forEach(function(id){$(id).addEventListener('input',calc);$(id).addEventListener('change',calc);});
+  calc();
+})();
+</script>
+</body>
+</html>
