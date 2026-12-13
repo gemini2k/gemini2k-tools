@@ -360,3 +360,22 @@ input[type=range]{width:100%;accent-color:var(--accent);}
 /* ── 접근성 보정(2026-11-30, qa a11y) ── */
 .muted a, .lic a{text-decoration:underline;}                       /* 본문 속 링크는 색만으로 구분하지 않음(WCAG 1.4.1) */
 .ol-viewport .ol-control button{min-width:24px;min-height:24px;}   /* OpenLayers 확대·축소 버튼 터치 대상 24px(WCAG 2.5.8) */
+
+/* ── 휴대폰(터치 화면) 보정(2026-12-13) ──
+   ① 입력칸 글자 16px: 아이폰은 16px보다 작은 입력칸을 누르면 화면을 확대한다.
+   ② 누르는 곳 44px 안팎: 머리·뒤로·푸터 링크와 작은 버튼(애플 HIG 44pt, WCAG 2.5.5).
+   마우스 화면(PC)은 그대로 두려고 터치 기기에만 적용한다. 외부 편집기(Ace·JSONEditor·Quill·OpenLayers) 내부는 건드리지 않는다. */
+@media (hover:none) and (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=file]):not(.ace_text-input),
+  select, textarea:not(.ace_text-input){font-size:16px!important;}
+  .top-in{padding-top:.25rem;padding-bottom:.25rem;}
+  .logo{min-width:44px;min-height:44px;}
+  .top nav a, .back, .foot a, .foot-policy{display:inline-flex;align-items:center;min-height:44px;}
+  .foot a{min-width:44px;justify-content:center;}
+  .fav{width:40px;height:40px;top:.35rem;right:.35rem;}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.ace_text-input), select{min-height:40px;}
+  .footcats{gap:0 .4rem;}
+  .footcats a{display:inline-flex;align-items:center;min-height:40px;padding:0 .3rem;}
+  button:not(.jsoneditor-button):not([class*="ql-"]):not([class*="ace_"]){min-height:40px;min-width:40px;}
+  summary{min-height:40px;display:list-item;padding:.5rem 0;}
+}

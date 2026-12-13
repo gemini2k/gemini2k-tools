@@ -29,6 +29,7 @@
   .crow:first-child{border-top:none;} .crow input{flex:1;min-width:0;padding:.45rem .55rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;}
   .crow select{padding:.45rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;}
   .crow .del{border:none;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem;}
+  .crow select{flex:0 1 48%;min-width:0;} /* 휴대폰에서 열 이름 칸이 눌려 사라지지 않게(2026-12-13) */
   .opts{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:1rem;}
   .opts label{display:inline-flex;gap:.4rem;align-items:center;margin:0;font-weight:600;font-size:.9rem;}
   .opts input[type=number]{width:90px;padding:.5rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:inherit;}
